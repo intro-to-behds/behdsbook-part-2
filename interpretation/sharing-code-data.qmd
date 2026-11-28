@@ -2,10 +2,6 @@
 
 _Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*._
 
-:::{.callout-warning}
-## Draft
-This chapter is a **draft**, written on 28 November 2026 and not yet reviewed by the instructor. It may be substantially rewritten.
-:::
 
 <!-- 28 Nov 2026 (Claude), at the instructor's request: new chapter, last of Interpreting Evidence. Brief: the importance of code and data sharing for reproducibility, with a critical and mature stance. Code: licences, GitHub (link to Part 1), sharing analysis code is usually not a problem in behavioural data science, but not dismissed (the code of a health app). Data: sharing should be the default, but identifiability and ethics are real risks that depend on the data, and a responsible pipeline considers privacy. It expands, without repeating, "Personal and sensitive data", "Anonymisation and pseudonymisation", "Open Science and data sharing" and "Open materials, data, and code" in behav/research-ethics.qmd, which link here. The mood study is the running example of that chapter. References checked online on 28 Nov 2026 (DOIs, years, the figures quoted). To review. -->
 
