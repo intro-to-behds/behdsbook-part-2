@@ -1,0 +1,343 @@
+# Sharing Code and Data {#sec-sharing-code-data}
+
+_Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*._
+
+:::{.callout-warning}
+## Draft
+This chapter is a **draft**, written on 28 November 2026 and not yet reviewed by the instructor. It may be substantially rewritten.
+:::
+
+<!-- 28 Nov 2026 (Claude), at the instructor's request: new chapter, last of Interpreting Evidence. Brief: the importance of code and data sharing for reproducibility, with a critical and mature stance. Code: licences, GitHub (link to Part 1), sharing analysis code is usually not a problem in behavioural data science, but not dismissed (the code of a health app). Data: sharing should be the default, but identifiability and ethics are real risks that depend on the data, and a responsible pipeline considers privacy. It expands, without repeating, "Personal and sensitive data", "Anonymisation and pseudonymisation", "Open Science and data sharing" and "Open materials, data, and code" in behav/research-ethics.qmd, which link here. The mood study is the running example of that chapter. References checked online on 28 Nov 2026 (DOIs, years, the figures quoted). To review. -->
+
+```{r, message=FALSE, warning=FALSE}
+#| cache: false
+library(tidyverse)
+# the chunks of this chapter depend on each other and run in seconds: no cache
+knitr::opts_chunk$set(cache = FALSE)
+```
+
+```{r}
+#| echo: false
+navy <- "#001238"
+```
+
+The previous chapter ended with a list of practices that make evidence more credible. One of them was to share the code, the materials and, as far as privacy allows, the data. This chapter looks at that advice more closely. Sharing is what turns *reproducible* (@tbl-three-r) from a claim into something other people can check: if the data and the code are available, anyone can run the analysis again and see whether they get the same numbers.
+
+The case for sharing is strong, and this chapter makes it. But sharing is also often presented as a simple good, to be done as widely as possible, and it is not that simple. Shared code that does not run checks nothing. Code comes with legal conditions that decide what others may do with it, and sometimes there are good reasons not to make it public. Data come from people, and a dataset that looks anonymous may still identify some of them. None of this is an argument against sharing. This chapter is about how to share well.
+
+## Sharing is not the same as being checkable {#sec-sharing-not-enough}
+
+For a long time, the usual promise in psychology articles was that the data were "available from the authors on request". In 2006, Wicherts and colleagues tested that promise: they e-mailed the authors of 141 articles recently published in journals of the American Psychological Association, asking for the data to reanalyse them. Despite repeated requests, they received the data of only about a quarter of the studies, although the authors had committed, under the ethical principles of that association, to share their data with other researchers for reanalysis. Fifteen years later, a study across nine scientific disciplines reached the same conclusion: "available on request" often means not available, and the authors suggested that journals should stop accepting it (Tedersoo et al., 2021).
+
+Sharing data publicly solves that problem, but not all the others. When the journal *Cognition* made open data mandatory in 2015, the proportion of articles with a data-availability statement rose from about a quarter to about three quarters. Hardwicke and colleagues (2018) then looked inside the shared files. Many of them could not be reused, because files were missing or the variables were not explained. For the articles whose data could be reused, the team tried to reproduce the main numbers. In many articles they succeeded only with the original authors' help, and in more than a third of them at least one value could not be reproduced at all. The conclusions of the articles were not seriously affected, but nobody could have known that without trying.
+
+Code has the same problem. Trisovic and colleagues (2022) collected more than 9,000 R scripts shared with published studies in the Harvard Dataverse repository and simply ran them. About three quarters of them stopped with an error. After some automatic cleaning of the code, more than half still failed. Many of the errors were mundane, such as packages that were not installed or files that could not be found, and could have been prevented with good coding practices.
+
+What matters, then, is whether someone else can use what was shared. Shared material is useful when it comes with:
+
+- a **README** that says what is in each file and in which order the scripts are run;
+- a **codebook** that defines every variable, its units and its codes (what does `cond = 2` mean? are missing values coded as `NA` or as `-99`?);
+- **relative paths** inside a project, never paths like `C:/Users/anna/Desktop/final_v3.csv`;
+- the **package versions** used, for instance recorded with the `renv` package, because a function can change its behaviour from one version to the next.
+
+The chapter on [reproducible projects](https://intro-to-behds.github.io/behdsbook-part-1/productivity/reproducible-projects.html) in Part 1 shows how to organise a project in this way. A project organised like that is already most of the way to being shareable.
+
+## Sharing code {#sec-sharing-code}
+
+### Where to share it
+
+The most common place to share code is [GitHub](https://github.com), introduced in the chapter on [Git and GitHub](https://intro-to-behds.github.io/behdsbook-part-1/productivity/git.html) in Part 1. Because Git keeps the whole history of a project, others can see not only the final version of the code but how it got there. The Open Science Framework ([OSF](https://osf.io)) is common in psychology, and it can hold the code together with the preregistration, the materials and the data.
+
+One limitation matters for science: GitHub is not an archive. A repository can be changed, renamed or deleted at any time, so a link in an article may point to code that no longer matches the paper, or to nothing at all. For the version of the code behind a published result, it is better to deposit a copy in a repository that keeps it permanently and gives it a DOI, such as [Zenodo](https://zenodo.org), which can archive a GitHub release automatically, or OSF.
+
+### Licences {#sec-licences}
+
+Putting code on the internet does not, by itself, allow anyone to use it. In most countries, the person who writes a piece of code automatically holds its copyright. If a repository has no licence, the default is *all rights reserved*: others can read the code, and GitHub's terms let them view and fork a public repository on GitHub, but they have no right to reuse it in their own work. This surprises many researchers, who think that public means free to use. A **licence** is the text, usually in a file called `LICENSE`, that says what others may do with the code and under which conditions.
+
+Licences for code fall into two broad families (@tbl-licences). **Permissive** licences, such as MIT and Apache 2.0, let anyone reuse and modify the code, including in closed commercial software, as long as the original copyright notice is kept. **Copyleft** licences, such as the GNU General Public Licence (GPL), also let anyone reuse and modify the code, but anyone who distributes a modified version must release it under the same licence, with its source code. Copyleft keeps derived software open; permissive licences maximise reuse, including by companies who will not share their changes. Neither is better in general: it is a choice about what we want to happen to our work.
+
+| Licence | Family | Others may | Main condition | Typical use |
+|---|---|---|---|---|
+| MIT | Permissive | reuse, modify, include in closed software | keep the copyright notice | analysis scripts, small packages |
+| Apache 2.0 | Permissive | as MIT, with an explicit patent licence | keep the notice, state the changes | larger software projects |
+| GPL-3 | Copyleft | reuse, modify | distributed modified versions stay GPL, with source code | R and many R packages |
+| AGPL-3 | Copyleft | as GPL | also applies when the software runs as an online service | web applications |
+| CC BY 4.0 | Creative Commons | reuse, adapt | credit the authors | text, figures, data (not code) |
+| CC0 | Public domain | anything | none | data |
+| No licence | — | read it | all rights reserved | — |
+
+: Common licences for code and data, simplified. The exact conditions are in the text of each licence. {#tbl-licences}
+
+Some practical consequences follow.
+
+- **Our code depends on other people's code, and their licences.** R itself and many of its packages are released under the GPL. Running them in an analysis does not oblige us to release our script under the GPL. The conditions apply when we *distribute* code that includes or modifies theirs, for example a package that copies a function from a GPL package. Not all licences can be combined: GPL code cannot be included in software distributed under a closed licence.
+- **Creative Commons licences are for text, figures and data, not for code.** Creative Commons itself advises against using them for software. This book is released under CC BY-NC-SA: anyone can reuse and adapt it, with credit and under the same licence, but not for commercial purposes. The *non-commercial* condition is a common choice for teaching material, but it is also a source of ambiguity (is a course paid for by a company commercial?), which is why it is usually discouraged for data and code meant to be reused.
+- **We may not be the ones choosing.** Code written as part of a job usually belongs to the employer. Universities, research hospitals and companies have their own rules on intellectual property, and funders or industrial partners may require a specific licence or forbid release altogether. Before putting a licence on code written at work, check who owns it.
+- **Copied code has a licence too.** Code copied from an answer on Stack Overflow is released under a Creative Commons licence (CC BY-SA) that asks for credit, and most people who copy it do not give it. Credit applies to code as much as to text (see *Credit and conflicts of interest* in @sec-research-ethics). For code written with an AI assistant, the legal situation is still unsettled, and assistants can reproduce code from the material they were trained on (see [AI and responsible coding](https://intro-to-behds.github.io/behdsbook-part-1/productivity/ai-assisted-coding.html) in Part 1).
+
+This is not legal advice, and the details of licences fill books. Two resources are a good start: the website [choosealicense.com](https://choosealicense.com), run by GitHub, and the short guide by Morin, Urban and Sliz (2012), written for scientists who write code.
+
+### Usually the easy part
+
+In behavioural data science, the code we most often need to share is the code of an analysis: the scripts that read the data of a study, clean them, fit the models and produce the figures and tables of the report. For this kind of code, sharing is rarely a real problem. It has little commercial value, it usually contains no secret method, and its main use for others is exactly the one we want: checking how a result was obtained. A permissive licence such as MIT is a sensible default.
+
+The most common reason researchers give for not sharing analysis code is that it is not good enough: messy, uncommented, full of dead ends. Nick Barnes (2010), a software engineer, answered that working code is good enough to share, because code that does its job, however rough, lets others check it and learn from it. Knowing that others will read our code also tends to make us write it more carefully. Errors that others find are errors that would otherwise stay in the published results.
+
+The real risks in sharing analysis code are more mundane, and they are about what the code contains by accident:
+
+- **passwords and keys**: the password of a database, or the key of an online service written directly in the script;
+- **personal information in paths and comments**: `read_csv("C:/Users/anna.rossi/...")`, or a comment such as `# P017 is the patient who dropped out after the hospital admission`;
+- **data inside the code**: a few rows pasted into a script while debugging, or a vector of participant codes typed by hand;
+- **files that were never meant to be shared**: `.Rhistory`, cached results, exported tables with participant-level data.
+
+The [`.gitignore` file](https://intro-to-behds.github.io/behdsbook-part-1/productivity/git.html) described in Part 1 keeps such files out of a repository. A last read of the code before publishing, with these questions in mind, is worth the time. Once something has been pushed to a public repository, deleting it later does not remove it from the history, nor from copies that others have made.
+
+### When the code is the product {#sec-code-product}
+
+The picture changes when the code is not the analysis behind a claim but a product. Imagine a mental-health app, developed by a company with a university hospital, that asks users a few questions every day, combines their answers with their sleep and activity data, and flags those at risk of depression so that a clinician can contact them. The code that computes the risk score is the result of years of work and investment. There can be legitimate reasons not to publish it:
+
+- **Investment.** The company paid for its development, and publishing it would let competitors copy it for free. Licences, patents and commercial software are legitimate ways of protecting and funding work (see *Open materials, data, and code* in @sec-research-ethics).
+- **Regulation.** In the European Union, software intended to diagnose or monitor a disease can be a medical device under the Medical Device Regulation (Regulation (EU) 2017/745), and it must be certified before use. What is certified is one specific version of the software. A modified copy, made by anyone from the published code, is not certified, even if it looks identical to its users.
+- **Security and misuse.** Code that handles health data, or connects to a server that holds them, is a target. Publishing it can help attackers find weaknesses, although it can also help others find and fix them first, and keeping code secret is a weak protection on its own. Knowing exactly how the score is computed could also help people manipulate it, for example to avoid being flagged.
+
+None of these reasons can be dismissed. But notice what the code does: it decides which people receive attention from a clinician and which do not. The more a piece of code affects people's lives, the *more* important it is that someone other than its authors can check it. Errors in such code are not hypothetical. In 2020, the simulation code behind one of the epidemic models that influenced the British government's decision to impose a lockdown was released under public pressure and sharply criticised by software engineers as messy and hard to follow. An independent check later ran it again and found that it reproduced the published results (Chawla, 2020). The criticism and the reassurance were both possible only because the code was available.
+
+Between publishing everything and publishing nothing there are intermediate solutions:
+
+- **Independent checking.** Someone outside the team runs the code and certifies that it reproduces the reported results, without the code being made public. CODECHECK (Nüst & Eglen, 2021), the initiative that checked the epidemic model above, does this for scientific articles.
+- **Access for those who must check.** Regulators, reviewers or auditors can examine the code under a confidentiality agreement.
+- **Open method, closed product.** The scientific claims about the app, for instance how well the risk score predicts a clinical diagnosis, can be published with their data analysis code, together with a full description of the score, while the code of the app itself remains closed.
+- **Open by choice.** Some public health software is open precisely to earn trust. The Italian COVID-19 contact-tracing app *Immuni* was released in 2020 with the source code of the app on GitHub, under the AGPL, so that anyone could check what it did with users' data.
+
+The distinction that matters is between **the code behind a scientific claim** and **the code of a product**. The first should be shared, because a claim that cannot be checked is weaker evidence. The second may have good reasons to stay closed, but then the claims made about it need some other form of independent checking.
+
+## Sharing data {#sec-sharing-data}
+
+### Sharing should be the default
+
+Most behavioural datasets can be shared, and should be. A dataset of reaction times and accuracy from a Stroop task, with a participant code, an age band and the experimental condition, says almost nothing about any person. Sharing it costs little, and it allows others to check the analysis, combine it with other studies in a meta-analysis (@sec-credible-evidence), or ask new questions. It also respects the time participants gave: data that sit on one computer are used once, and lost when the computer is replaced.
+
+Shared data are useful if they can be found and understood, which is the point of the FAIR principles and of a data management plan (both in @sec-research-ethics): a repository that gives the dataset a DOI (OSF, Zenodo, or a field-specific archive), a codebook, and a licence. For data, CC BY (reuse with credit) or CC0 (no conditions) are the usual choices.
+
+### Removing names is not enough
+
+The difficulty is that a dataset can identify people without containing their names. @sec-research-ethics showed this with three rows: there are no names, but very few people are 34-year-old paediatric nurses living on the Venice Lido. Variables like these, harmless one by one but identifying in combination, are called **quasi-identifiers**: age, sex, postcode, occupation, dates, places.
+
+How quickly do combinations of quasi-identifiers single people out? Faster than intuition suggests. Using census data, Latanya Sweeney (2000) estimated that about 87% of people in the United States could be uniquely identified by just three variables: their postcode (ZIP code), sex and full date of birth. (A later reanalysis of more recent census data put the figure at about 63%; even that is most people.) With modern data the problem is worse:
+
+- **Location.** In the mobile-phone records of 1.5 million people, four points in space and time, such as where a phone was on four occasions, were enough to identify 95% of them (de Montjoye et al., 2013). A study app that records GPS collects exactly this kind of data.
+- **Behaviour.** In 2006, Netflix released the film ratings of half a million users, without names, for a competition. Narayanan and Shmatikov (2008) showed that a few ratings with approximate dates, which some users had also posted publicly on another website, were enough to find their records, and with them everything else they had rated.
+- **Many variables at once.** Rocher, Hendrickx and de Montjoye (2019) estimated that 99.98% of Americans could be correctly re-identified in any dataset containing 15 demographic attributes, even if the dataset contained only a small sample of the population. A behavioural questionnaire with a demographic section easily has that many.
+
+Other features make identification easier still: **free text** (a journal entry may mention a street, a name, an event), **rare characteristics** (a rare diagnosis, an unusual job), **small or special samples** (the twelve patients with a rare condition treated in one hospital), and participants who **know each other** (the employees of a company who took part in a study on stress at work: their manager knows their age, team and shift). The question is never only whether *we* could identify someone, but whether anyone could, with information they might reasonably have, including other datasets that are already public.
+
+### The risk depends on the data
+
+None of this means that every dataset is dangerous. The risk depends on two things: how easy it is to identify someone, and how much harm it would do if they were identified (@tbl-data-risk).
+
+| Kind of data | Example | How identifiable? | Harm if identified |
+|---|---|---|---|
+| Aggregated results | mean reaction time per condition | practically not | none |
+| Lab task, participant level | trial-by-trial Stroop data with an age band | very hard | low |
+| Questionnaires with demographics | personality items, age, sex, job, town | possible, with enough demographics | low to moderate |
+| Health or sensitive content | depression scores, diagnoses, sexual behaviour | depends on the demographics | high |
+| Rich behavioural traces | GPS, app logs, free text, voice, video | easy | often high |
+| Small special samples | rare clinical condition, one company's staff | easy | often high |
+
+: The risk of sharing a dataset depends on how easy it is to identify someone and on the harm that identification would cause. A simplified guide, not a classification. {#tbl-data-risk}
+
+A Stroop dataset sits at the top of the table, and should be shared openly. Four weeks of mood ratings, journal entries and GPS traces from people with depressive symptoms, the running example of @sec-research-ethics, sit at the bottom: identification would be easy, and it would reveal health information. In between, the answer depends on the details, which is why it has to be thought through dataset by dataset.
+
+### Neither an excuse nor an afterthought
+
+Two opposite mistakes are common. The first is to use privacy as an excuse. "The data cannot be shared for privacy reasons" is sometimes true, and sometimes a way of avoiding scrutiny, or the work of preparing the data. A dataset of anonymous reaction times does not become sensitive because a statement says so. The second mistake is to treat privacy as an afterthought: to remove the names at the end of the project and upload the file, assuming that what is left is anonymous.
+
+Both mistakes are avoided in the same way, by deciding about sharing **before the data are collected**. Participants should know whether, how and with whom their data may be shared, so the information sheet and the consent form must say it; a researcher cannot later share data that participants were told would stay with the research team. Remember also the legal distinction of @sec-research-ethics: pseudonymised data, where a key links codes to names, are still personal data under the GDPR, and so are data from which people can be re-identified by means reasonably likely to be used. Only truly anonymous data fall outside the GDPR.
+
+### A responsible data pipeline {#sec-sharing-pipeline}
+
+Preparing data responsibly for sharing takes a sequence of decisions along the whole project, starting before the first participant is recruited. To see what it involves, we simulate the mood study: 150 participants who rated their mood every day for four weeks, while an app recorded how far they moved. The dataset has one row per participant, with their averages over the study.
+
+```{r mood-study-sim}
+set.seed(2024)  # seed chosen so that dropping the job gives k >= 5
+n <- 150
+first_f <- c("Anna", "Sara", "Giulia", "Elena", "Chiara", "Laura", "Marta", "Irene")
+first_m <- c("Luca", "Marco", "Paolo", "Davide", "Matteo", "Andrea", "Simone", "Nicola")
+surname <- c("R.", "B.", "M.", "F.", "C.", "T.", "G.", "P.", "V.", "Z.")
+jobs <- c("office worker", "teacher", "nurse", "engineer", "shop assistant",
+          "bus driver", "paediatric nurse", "gondolier", "physiotherapist")
+towns <- c("Mestre", "Venice (historic centre)", "Lido", "Marghera",
+           "Murano", "Burano", "Chioggia")
+
+mood_study <- tibble(
+  sex = sample(c("female", "male"), n, replace = TRUE, prob = c(0.6, 0.4)),
+  name = paste(if_else(sex == "female", sample(first_f, n, replace = TRUE),
+                       sample(first_m, n, replace = TRUE)),
+               sample(surname, n, replace = TRUE)),
+  email = paste0(tolower(substr(name, 1, 1)), sample(1000:9999, n), "@example.com"),
+  start_date = as.Date("2026-02-02") + sample(0:90, n, replace = TRUE),
+  birth_date = start_date - round(runif(n, 18, 70) * 365.25),
+  job = sample(jobs, n, replace = TRUE,
+               prob = c(0.30, 0.18, 0.15, 0.10, 0.10, 0.06, 0.05, 0.03, 0.03)),
+  town = sample(towns, n, replace = TRUE,
+                prob = c(0.40, 0.25, 0.12, 0.10, 0.06, 0.03, 0.04)),
+  distance_km = round(rgamma(n, shape = 4, rate = 1), 1),
+  mood = round(pmin(pmax(rnorm(n, 4.5, 1.1), 1), 7), 1),
+  journal = sample(c("Slept badly again.", "Good day at work.",
+                     "I can't go on like this.", "Walked along the beach."),
+                   n, replace = TRUE)) |>
+  # jobs that depend on age: young students, retired older people
+  mutate(age = floor(as.numeric(start_date - birth_date) / 365.25),
+         job = case_when(age < 25 & runif(n) < 0.8 ~ "student",
+                         age >= 65 & runif(n) < 0.8 ~ "retired",
+                         .default = job)) |>
+  select(name, email, birth_date, sex, job, town, start_date, distance_km,
+         mood, journal)
+
+mood_study |> head(3)
+```
+
+The steps below follow the order in which the decisions should be made during a real study.
+
+**1. Separate the identifiers as soon as the data arrive.** Each participant gets a code, and the names and e-mail addresses go into a separate *key* table, stored apart with restricted access. The research dataset no longer contains them. The data are now pseudonymised, not anonymous: the key still links each code to a person.
+
+```{r}
+mood_study <- mood_study |>
+  mutate(id = sprintf("P%03d", row_number()))
+
+key <- mood_study |> select(id, name, email)
+research <- mood_study |> select(-name, -email)
+```
+
+**2. Keep only what the research question needs.** Exact dates of birth are not needed: age is. The journal entries were used to code the mood of each day, and their text is not needed for the analysis, while it is among the most identifying and sensitive parts of the dataset. The app already stores the distance travelled, not the GPS coordinates, following the rule of *collecting only what is needed* (@sec-research-ethics).
+
+```{r}
+research <- research |>
+  mutate(age = floor(as.numeric(start_date - birth_date) / 365.25)) |>
+  select(id, age, sex, job, town, start_date, distance_km, mood)
+```
+
+**3. Check how identifiable the participants still are.** The quasi-identifiers are the variables that someone could know about a participant from other sources: age, sex, job, town and the date they started the study. If we count how many participants share each combination of their values, a combination with a count of one means a participant who is alone, and so recognisable to anyone who knows those few facts about them. The size of the smallest group is called $k$; a dataset in which every combination is shared by at least $k$ participants is said to be **$k$-anonymous**. A common rule of thumb asks for $k$ of at least 5, but the right value depends on the data and on who might try.
+
+```{r}
+check_k <- function(data, ...) {
+  data |>
+    count(...) |>
+    summarise(groups = n(), alone = sum(n == 1), k = min(n))
+}
+
+research |> check_k(age, sex, job, town)
+```
+
+```{r}
+#| echo: false
+step1 <- research |> check_k(age, sex, job, town)
+```
+
+Without a single name, `r step1$alone` of the `r n` participants are alone in their combination of age, sex, job and town. @fig-uniqueness shows how fast this happens. Sex alone identifies nobody; adding age in years, then the town, then the job, makes almost every participant unique.
+
+```{r}
+#| label: fig-uniqueness
+#| echo: false
+#| fig-cap: "Percentage of the 150 simulated participants who are the only ones with their combination of values, as quasi-identifiers are added one at a time. Each variable alone is harmless; together they single out almost everyone."
+#| fig-width: 6
+#| fig-height: 3
+
+qi <- c("sex", "age", "town", "job", "start_date")
+qi_labels <- c("sex", "+ age", "+ town", "+ job", "+ start date")
+uniqueness <- tibble(
+  step = factor(qi_labels, levels = qi_labels),
+  unique = map_dbl(seq_along(qi), function(i) {
+    research |>
+      add_count(across(all_of(qi[1:i]))) |>
+      summarise(mean(n == 1)) |>
+      pull()
+  }) * 100)
+
+uniqueness |>
+  ggplot(aes(step, unique)) +
+  geom_col(fill = navy, width = 0.6) +
+  geom_text(aes(label = paste0(round(unique), "%")), vjust = -0.4, size = 3.5) +
+  scale_y_continuous(limits = c(0, 108), breaks = seq(0, 100, 25)) +
+  labs(x = "Quasi-identifiers included", y = "Participants alone (%)") +
+  theme_minimal()
+```
+
+**4. Coarsen the quasi-identifiers, and check again.** Exact ages become age bands with `cut()`, the town becomes one of two areas (the mainland or the islands), and rare jobs are grouped as "other" with `fct_lump_min()`. The start date is dropped: if the analysis needed the days of the study, the day of participation (1 to 28) would replace the calendar date.
+
+```{r}
+shared <- research |>
+  mutate(age_band = cut(age, breaks = c(17, 29, 44, 59, Inf),
+                        labels = c("18-29", "30-44", "45-59", "60+")),
+         area = if_else(town %in% c("Mestre", "Marghera"), "mainland", "islands"),
+         job = fct_lump_min(job, min = 10, other_level = "other")) |>
+  select(id, age_band, sex, job, area, distance_km, mood)
+
+shared |> check_k(age_band, sex, job, area)
+```
+
+```{r}
+#| echo: false
+step4 <- shared |> check_k(age_band, sex, job, area)
+step4b <- shared |> check_k(age_band, sex, area)
+```
+
+The coarsening helps, but `r step4$alone` participants are still alone. With `r n` participants there are simply too many combinations of four variables for each to be shared by several people. A choice is needed: either the job is dropped from the shared dataset, or the dataset is not shared openly. Without the job, the smallest group has `r step4b$k` participants:
+
+```{r}
+shared |> check_k(age_band, sex, area)
+```
+
+Whether the job can be dropped depends on the research question. If the study was about stress in different occupations, removing it would make the shared data useless for checking the main result, and a controlled-access repository would be the better choice. This trade-off between how useful and how safe a dataset is cannot be avoided. Every bit of coarsening removes information that someone might have wanted.
+
+**5. Share the dataset, the codebook and the code, but not the key.** The file `shared`, without the job, can go to a repository with a codebook that explains the age bands and the two areas. The key stays with the research team, for as long as the data management plan says, and is then destroyed. The script that prepared the data can be shared too, but read it first: a script that recodes `"gondolier"` into `"other"` tells everyone that one of the participants was a gondolier.
+
+### What $k$-anonymity does not guarantee
+
+Counting combinations is a useful check, and an easy one in R, but it is not a guarantee. If all five participants in a group have a very low mood score, knowing that someone is in the group reveals their score even though nobody is alone. A dataset with many variables, such as daily ratings over four weeks, can also make participants unique through their pattern of answers rather than through their demographics, as in the Netflix case. For data at the bottom of @tbl-data-risk, these checks are a starting point. The other options described in @sec-research-ethics may then be safer: a **controlled-access repository**, where other researchers apply for access and sign an agreement on how they will use the data; **synthetic data**, generated to reproduce selected statistical features of the original dataset without containing real participants; or, when nothing else is possible, sharing the code, the codebook and the materials without the participant-level data. Specialised tools exist for assessing and reducing the risk of disclosure, and for large or sensitive datasets it is worth involving the data protection officer of the institution.
+
+## Before you share
+
+A short checklist, to adapt to each project:
+
+- **Code.** Does it run from start to finish on another computer, with relative paths? Are the package versions recorded? Does it contain passwords, keys, personal paths, comments about participants or pasted data? Does it have a licence, and is it ours to license?
+- **Data.** Did the participants consent to this kind of sharing? Have the direct identifiers been removed and the key stored apart? Is every variable needed? Have free text and exact dates been removed or checked? How small is the smallest group of quasi-identifiers, and what could someone learn from it? Is open access appropriate, or would controlled access be safer?
+- **Documentation.** Is there a README and a codebook? Is the version behind the published result archived with a DOI? Is there a licence for the data?
+
+## Further reading
+
+- J. M. Wicherts, D. Borsboom, J. Kats & D. Molenaar (2006), *The poor availability of psychological research data for reanalysis*, American Psychologist, 61(7), 726–728, <https://doi.org/10.1037/0003-066X.61.7.726>.
+- L. Tedersoo et al. (2021), *Data sharing practices and data availability upon request differ across scientific disciplines*, Scientific Data, 8, 192, <https://doi.org/10.1038/s41597-021-00981-0>.
+- T. E. Hardwicke et al. (2018), *Data availability, reusability, and analytic reproducibility: Evaluating the impact of a mandatory open data policy at the journal Cognition*, Royal Society Open Science, 5(8), 180448, <https://doi.org/10.1098/rsos.180448>.
+- A. Trisovic, M. K. Lau, T. Pasquier & M. Crosas (2022), *A large-scale study on research code quality and execution*, Scientific Data, 9, 60, <https://doi.org/10.1038/s41597-022-01143-6>.
+- A. Morin, J. Urban & P. Sliz (2012), *A quick guide to software licensing for the scientist-programmer*, PLoS Computational Biology, 8(7), e1002598, <https://doi.org/10.1371/journal.pcbi.1002598>.
+- N. Barnes (2010), *Publish your computer code: It is good enough*, Nature, 467, 753, <https://doi.org/10.1038/467753a>.
+- D. Nüst & S. J. Eglen (2021), *CODECHECK: An Open Science initiative for the independent execution of computations underlying research articles during peer review to improve reproducibility*, F1000Research, 10, 253, <https://doi.org/10.12688/f1000research.51738.2>.
+- D. S. Chawla (2020), *Critiqued coronavirus simulation gets thumbs up from code-checking efforts*, Nature, 582, 323, <https://doi.org/10.1038/d41586-020-01685-y>.
+- L. Sweeney (2000), *Simple demographics often identify people uniquely*, Carnegie Mellon University, Data Privacy Working Paper 3, <https://dataprivacylab.org/projects/identifiability/paper1.pdf>.
+- Y.-A. de Montjoye, C. A. Hidalgo, M. Verleysen & V. D. Blondel (2013), *Unique in the crowd: The privacy bounds of human mobility*, Scientific Reports, 3, 1376, <https://doi.org/10.1038/srep01376>.
+- A. Narayanan & V. Shmatikov (2008), *Robust de-anonymization of large sparse datasets*, IEEE Symposium on Security and Privacy, 111–125. Preprint: <https://arxiv.org/abs/cs/0610105>.
+- L. Rocher, J. M. Hendrickx & Y.-A. de Montjoye (2019), *Estimating the success of re-identifications in incomplete datasets using generative models*, Nature Communications, 10, 3069, <https://doi.org/10.1038/s41467-019-10933-3>.
+- M. N. Meyer (2018), *Practical tips for ethical data sharing*, Advances in Methods and Practices in Psychological Science, 1(1), 131–144, <https://doi.org/10.1177/2515245917747656>.
+- R. O. Gilmore, J. L. Kennedy & K. E. Adolph (2018), *Practical solutions for sharing data and materials from psychological research*, Advances in Methods and Practices in Psychological Science, 1(1), 121–130, <https://doi.org/10.1177/2515245917746500>.
+
+## Exercises
+
+1\. For each of the following, which licence from @tbl-licences would you choose, and why? (a) The R scripts behind a published study on reaction times. (b) An R package for scoring a questionnaire, which you want companies to be able to use in their apps. (c) The same package, if you want any improved version to stay open. (d) The anonymised dataset of the study in (a). In which of these cases might the choice not be yours?
+
+2\. Using the `research` data of this chapter, run `check_k()` on age band, sex and the original `town` (seven towns instead of two areas). How many participants are alone? Then try three age bands instead of four. Which combination of choices gives $k \geq 5$ while keeping the most information?
+
+3\. For each of these datasets, place it in @tbl-data-risk and say how you would share it (openly, in a controlled-access repository, as synthetic data, or only the code and codebook): (a) accuracy and response times of 40 students in a visual-search task; (b) a survey of 300 employees of one hospital on burnout, with ward, role and years of service; (c) a year of smartwatch data (heart rate, sleep, steps with GPS) from 25 people with epilepsy.
+
+4\. The following script is about to be pushed to a public GitHub repository. List everything in it that should not be published, and say how you would fix each problem.
+
+```{r}
+#| eval: false
+# Analysis of the stress-at-work study
+library(tidyverse)
+db_password <- "Stress2026!"
+data <- read_csv("C:/Users/anna.rossi/Hospital/stress_raw_with_names.csv")
+# P031 (the head nurse of ward 3) asked to withdraw, removed by hand
+data <- data |> filter(id != "P031")
+outliers <- c("P007", "P112")  # P112 was on sick leave for depression
+```

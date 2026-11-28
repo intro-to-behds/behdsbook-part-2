@@ -99,6 +99,7 @@ book:
       chapters:
         - interpretation/results-to-conclusions.qmd
         - interpretation/credible-evidence.qmd
+        - interpretation/sharing-code-data.qmd
         
     # [hidden until reflavoured]
     # - part: highdim/intro-highdim.qmd
