@@ -517,6 +517,7 @@ window.Quarto = {
   <li><a href="#logistic-regression-example-ai-familiarity" id="toc-logistic-regression-example-ai-familiarity" class="nav-link" data-scroll-target="#logistic-regression-example-ai-familiarity">Logistic regression example: AI familiarity</a></li>
   <li><a href="#sec-logistic-several-predictors" id="toc-sec-logistic-several-predictors" class="nav-link" data-scroll-target="#sec-logistic-several-predictors">Several predictors</a></li>
   <li><a href="#poisson-regression-example-errors-in-a-proofreading-task" id="toc-poisson-regression-example-errors-in-a-proofreading-task" class="nav-link" data-scroll-target="#poisson-regression-example-errors-in-a-proofreading-task">Poisson regression example: Errors in a proofreading task</a></li>
+  <li><a href="#sec-ordinal-regression" id="toc-sec-ordinal-regression" class="nav-link" data-scroll-target="#sec-ordinal-regression">Ordinal regression: a Likert item</a></li>
   <li><a href="#beyond-logistic-and-poisson-regression" id="toc-beyond-logistic-and-poisson-regression" class="nav-link" data-scroll-target="#beyond-logistic-and-poisson-regression">Beyond logistic and Poisson regression</a></li>
   </ul></li>
   <li><a href="#large-samples-small-p-values" id="toc-large-samples-small-p-values" class="nav-link" data-scroll-target="#large-samples-small-p-values"><span class="header-section-number">28.4</span> Large samples, small p-values</a></li>
@@ -546,12 +547,12 @@ window.Quarto = {
 </header>
 
 
-<p><em>Original chapter by Rafael A. Irizarry, from <a href="https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/glm.html"><em>Introduction to Data Science</em></a>. Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones; new sections <em>One row per participant</em> and <em>Several predictors</em>; some passages are rephrased or shortened; the text is otherwise Irizarry’s. Details in the <a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md">CHANGELOG</a>.</em></p>
+<p><em>Original chapter by Rafael A. Irizarry, from <a href="https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/glm.html"><em>Introduction to Data Science</em></a>. Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones; new sections <em>One row per participant</em>, <em>Several predictors</em> and <em>Ordinal regression: a Likert item</em>; some passages are rephrased or shortened; the text is otherwise Irizarry’s. Details in the <a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md">CHANGELOG</a>.</em></p>
 <!-- 23 Nov 2026 (Claude): reflavoured with /reflavour-chapter for Week 12 (logistic regression, reading level). Pass A: research_funding_rates -> tech_grant_funding_gender_gap; SAheart and titanic -> real_or_ai (new simulated behdslabs dataset, 0.13.0); InsectSprays -> a simulated proofreading task; exercises on trump_tweets removed. Pass B: pointer to the Chi-square chapter, two new subsections (Draft), ordinal and mixed-model lines. To review. -->
-<p>The statistical models we have used so far assume that the outcome of interest is continuous. However, in many real applications, the outcomes are binary, categorical, or counts. In these settings, we are often interested in how the outcome changes with one or more explanatory variables.</p>
+<p>The statistical models we have used so far assume that the outcome of interest is continuous. However, in many real applications, the outcomes are binary, categorical, ordered categories (such as the answers to a Likert item), or counts. In these settings, we are often interested in how the outcome changes with one or more explanatory variables.</p>
 <p>For example, we may want to study how the probability of telling a real photograph from an AI-generated image correctly depends on time pressure or on familiarity with AI tools; how the chance that a grant application is funded depends on the gender of the applicant; or how the number of errors made in a proofreading task changes with the way the text is displayed.</p>
 <p>Although these outcomes are no longer continuous, many of the ideas introduced in the linear model framework continue to apply. With a small adaptation, we can extend the mathematical approach used for linear models so that it can be applied in all of these situations, while also continuing to use the same modeling tools in R.</p>
-<p>These extended models are known as <em>generalized</em> linear models. To motivate them, we begin this chapter with association tests for two categorical variables. We then show how these tests arise naturally from logistic regression, our first example of a generalized linear model for binary outcomes. We conclude with examples that illustrate how the same framework can be applied across a range of contexts, including outcomes that are binary or counts.</p>
+<p>These extended models are known as <em>generalized</em> linear models. To motivate them, we begin this chapter with association tests for two categorical variables. We then show how these tests arise naturally from logistic regression, our first example of a generalized linear model for binary outcomes. We conclude with examples that illustrate how the same framework can be applied across a range of contexts, including outcomes that are binary, counts, or ordered categories.</p>
 <section id="sec-association-tests" class="level2" data-number="28.1">
 <h2 data-number="28.1" class="anchored" data-anchor-id="sec-association-tests"><span class="header-section-number">28.1</span> Association Tests</h2>
 <!-- 23 Nov 2026 (Claude), Pass B: pointer to the Chi-square chapter, which uses the same data. -->
@@ -887,19 +888,6 @@ g(p) = \log\frac{p}{1-p}
 </section>
 <section id="sec-logistic-individual" class="level3">
 <h3 class="anchored" data-anchor-id="sec-logistic-individual">One row per participant</h3>
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This subsection and <em>Several predictors</em> below were written for this book on 23 November 2026, and are not yet reviewed by the instructor.</p>
-</div>
-</div>
 <p>In behavioural data we usually have one row per participant, or per trial, with the outcome coded as 0 or 1, rather than totals for each group. The <code>real_or_ai</code> dataset in <strong>behdslabs</strong> is an example. In a simulated online experiment, each of 600 participants saw one image and judged whether it was a real photograph or generated by AI. Half of the participants, chosen at random, had to answer within three seconds (<code>time_pressure</code>); half saw a photo-like image and half an illustration (<code>image_type</code>), also at random; and each participant rated their familiarity with generative AI tools from 0 to 10 (<code>ai_familiarity</code>). The outcome, <code>correct</code>, is 1 if the judgement was right:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(real_or_ai)</span>
@@ -1112,6 +1100,199 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 </div>
 </div>
 </div>
+<!-- 29 Nov 2026 (Claude), at the instructor's request: ordinal vs linear regression on a Likert item, with one example where they disagree and one where they agree. Draft, to review. -->
+</section>
+<section id="sec-ordinal-regression" class="level3">
+<h3 class="anchored" data-anchor-id="sec-ordinal-regression">Ordinal regression: a Likert item</h3>
+<p>The answer to a single Likert item, such as “Overall, how satisfied are you with the app?”, from 1 (very dissatisfied) to 5 (very satisfied), is neither binary nor a count. It is a set of <em>ordered categories</em>: 4 is more than 3, but nothing guarantees that the step from 1 to 2 is as large as the step from 4 to 5 (see the discussion of Likert scales in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). A linear model treats the answers as equally spaced numbers. It can predict values outside the scale, and it assumes the same spread in every group, an assumption that floors and ceilings easily break. <em>Ordinal regression</em> is the GLM for this kind of outcome.</p>
+<p><strong>A polarising redesign.</strong> We return to the redesign of <em>What the assumption actually costs</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>, this time looking at a single item. We simulate 300 users with <code>simulate_likert()</code>, half with the standard interface and half with the redesigned one. As in that chapter, the two groups have the same latent satisfaction on average, but opinions about the redesign are more spread out: some users like it, others hate it. The function simulates scales of at least two items, so we simulate two and keep the first; the draws therefore differ slightly from those in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>polarising <span class="ot">&lt;-</span> <span class="fu">simulate_likert</span>(<span class="at">n =</span> <span class="dv">300</span>, <span class="at">n_items =</span> <span class="dv">2</span>,</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>                              <span class="at">group =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>),</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>                              <span class="at">group_effect =</span> <span class="dv">0</span>, <span class="at">group_sd =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">2.5</span>),</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>                              <span class="at">seed =</span> <span class="dv">41</span>) <span class="sc">|&gt;</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">factor</span>(group, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>)),</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">satisfaction =</span> item_1)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>A linear model compares the mean answers:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(satisfaction <span class="sc">~</span> group, <span class="at">data =</span> polarising)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(fit_lm)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   term            estimate std.error statistic  p.value</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;              &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept)        3.97      0.123     32.4  1.59e-99</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 groupredesigned   -0.567     0.174     -3.26 1.23e- 3</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The redesign seems to lower satisfaction by about 0.57 points, with a p-value of 0.0012. Before reporting this, we look at the answers:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>plot_answers <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  d <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(group, satisfaction) <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">proportion =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)) <span class="sc">|&gt;</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">factor</span>(satisfaction), proportion, <span class="at">fill =</span> group)) <span class="sc">+</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Answer (1 = very dissatisfied, 5 = very satisfied)"</span>,</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="st">"Proportion of users"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_answers</span>(polarising)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="glm_files/figure-html/ordinal-polarising-answers-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The redesign did not move everyone down. About as many users as before chose 5, while many more chose 1: the redesign is polarising. Because of the ceiling, the very satisfied users cannot go above 5, while the dissatisfied ones can go all the way down to 1, and the mean drops.</p>
+<p><strong>The cumulative-link model.</strong> Ordinal regression assumes that each answer comes from a continuous latent satisfaction, cut into the five answers by four <em>thresholds</em> <span class="math inline">\(\theta_1 &lt; \theta_2 &lt; \theta_3 &lt; \theta_4\)</span>: a user answers 1 if their latent value is below <span class="math inline">\(\theta_1\)</span>, 2 if it is between <span class="math inline">\(\theta_1\)</span> and <span class="math inline">\(\theta_2\)</span>, and so on. This is exactly how <code>simulate_likert()</code> generates its data (<a href="../behav/simulating-measurement.html" class="quarto-xref"><span>Chapter 2</span></a>). The most common version, the <em>proportional-odds</em> (or cumulative logit) model, uses the logit link of logistic regression on the probability of answering at or below each category:</p>
+<p><span class="math display">\[
+\log\left\{\frac{\Pr(Y_i \le k)}{1 - \Pr(Y_i \le k)}\right\} = \theta_k - \beta x_i, \quad k = 1, \dots, 4
+\]</span></p>
+<p>The thresholds change with <span class="math inline">\(k\)</span>; the effect <span class="math inline">\(\beta\)</span> of the predictor does not. A positive <span class="math inline">\(\beta\)</span> shifts the latent satisfaction up, and <span class="math inline">\(\exp(\beta)\)</span> is an odds ratio: how much the predictor multiplies the odds of answering <em>above</em> any given category. We fit the model with the <code>clm</code> function of the <strong>ordinal</strong> package. The outcome must be an ordered factor:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ordinal)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>polarising <span class="ot">&lt;-</span> polarising <span class="sc">|&gt;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">answer =</span> <span class="fu">factor</span>(satisfaction, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">ordered =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>fit_po <span class="ot">&lt;-</span> <span class="fu">clm</span>(answer <span class="sc">~</span> group, <span class="at">data =</span> polarising)</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_po)</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; formula: answer ~ group</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; data:    polarising</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  link  threshold nobs logLik  AIC    niter max.grad cond.H </span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  logit flexible  300  -417.69 845.37 6(0)  3.32e-08 5.1e+01</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 Estimate Std. Error z value Pr(&gt;|z|)  </span></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; groupredesigned   -0.506      0.216   -2.35    0.019 *</span></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Threshold coefficients:</span></span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     Estimate Std. Error z value</span></span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1|2   -1.995      0.199  -10.03</span></span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2|3   -1.218      0.168   -7.26</span></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3|4   -0.762      0.157   -4.86</span></span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4|5   -0.160      0.152   -1.05</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The output lists the effect of the redesign, then the four thresholds (<code>1|2</code> to <code>4|5</code>). This model, too, finds a shift down (p = 0.019), because it assumes, like <code>lm</code>, that the latent satisfaction has the same spread in both groups. The <strong>ordinal</strong> package lets us drop that assumption with a <em>scale</em> term, which allows the spread of the latent variable to differ between groups:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>fit_scale <span class="ot">&lt;-</span> <span class="fu">clm</span>(answer <span class="sc">~</span> group, <span class="at">scale =</span> <span class="sc">~</span> group, <span class="at">data =</span> polarising)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_scale)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; formula: answer ~ group</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; scale:   ~group</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; data:    polarising</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  link  threshold nobs logLik  AIC    niter max.grad cond.H </span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  logit flexible  300  -407.19 826.38 10(0) 1.61e-07 3.7e+01</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 Estimate Std. Error z value Pr(&gt;|z|)</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; groupredesigned   -0.289      0.382   -0.76     0.45</span></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; log-scale coefficients:</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; groupredesigned    0.797      0.178    4.49  7.2e-06 ***</span></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Threshold coefficients:</span></span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      Estimate Std. Error z value</span></span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1|2 -2.831281   0.332379   -8.52</span></span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2|3 -1.537450   0.206571   -7.44</span></span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3|4 -0.850290   0.170966   -4.97</span></span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4|5  0.000101   0.161439    0.00</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Now the location effect is small and far from significant (p = 0.45). The <em>log-scale</em> coefficient, 0.8, says instead that the latent satisfaction of the redesigned group is about 2.2 times as spread out. A likelihood-ratio test, as in <em>Several predictors</em> above, confirms that the scale term is needed:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_po, fit_scale)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Likelihood ratio tests of cumulative link models:</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  </span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;           formula:       scale: link: threshold:</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_po    answer ~ group ~1     logit flexible  </span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_scale answer ~ group ~group logit flexible  </span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;           no.par AIC logLik LR.stat df Pr(&gt;Chisq)    </span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_po         5 845   -418                          </span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_scale      6 826   -407      21  1    4.6e-06 ***</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>With <code>predict</code> and <code>type = "prob"</code>, the model gives the probability of each answer in each group, which match the observed proportions well:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>new_groups <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">group =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>),</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>)))</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(fit_scale, <span class="at">newdata =</span> new_groups, <span class="at">type =</span> <span class="st">"prob"</span>)<span class="sc">$</span>fit, <span class="dv">2</span>)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      1    2    3   4    5</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 0.06 0.12 0.12 0.2 0.50</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 0.24 0.12 0.07 0.1 0.47</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(<span class="fu">table</span>(polarising<span class="sc">$</span>group, polarising<span class="sc">$</span>answer), <span class="dv">1</span>), <span class="dv">2</span>)</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             </span></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 1    2    3    4    5</span></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   standard   0.07 0.10 0.12 0.22 0.49</span></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   redesigned 0.23 0.15 0.07 0.07 0.47</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Because we simulated the data, we can check the truth, the latent satisfaction of each user:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(polarising<span class="sc">$</span>true_score, polarising<span class="sc">$</span>group, mean)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   standard redesigned </span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      0.110     -0.032</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The two groups are equally satisfied on average. The linear model reported an effect that is not there, because the mean of a Likert item mixes up <em>where</em> the answers are and <em>how spread out</em> they are. The ordinal model with a scale term separates the two: the redesign did not change typical satisfaction, it made opinions more extreme. This is a well-documented risk of analysing ordinal data with metric models (T. M. Liddell &amp; J. K. Kruschke, 2018, <em>Analyzing ordinal data with metric models: What could possibly go wrong?</em>, Journal of Experimental Social Psychology, 79, 328–348, <a href="https://doi.org/10.1016/j.jesp.2018.08.009" class="uri">https://doi.org/10.1016/j.jesp.2018.08.009</a>).</p>
+<p><strong>A redesign that works.</strong> The two approaches do not always disagree. In a second simulation, the redesign really raises latent satisfaction, by half a standard deviation, and leaves the spread unchanged:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>shift <span class="ot">&lt;-</span> <span class="fu">simulate_likert</span>(<span class="at">n =</span> <span class="dv">300</span>, <span class="at">n_items =</span> <span class="dv">2</span>,</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">group =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>),</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">group_effect =</span> <span class="fl">0.5</span>, <span class="at">group_sd =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">2026</span>) <span class="sc">|&gt;</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">factor</span>(group, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"redesigned"</span>)),</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">satisfaction =</span> item_1,</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">answer =</span> <span class="fu">factor</span>(satisfaction, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">ordered =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_answers</span>(shift)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="glm_files/figure-html/ordinal-shift-answers-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Now the whole distribution moves up: fewer low answers, more 5s. The two models agree:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fit_lm_shift <span class="ot">&lt;-</span> <span class="fu">lm</span>(satisfaction <span class="sc">~</span> group, <span class="at">data =</span> shift)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>fit_po_shift <span class="ot">&lt;-</span> <span class="fu">clm</span>(answer <span class="sc">~</span> group, <span class="at">data =</span> shift)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>fit_scale_shift <span class="ot">&lt;-</span> <span class="fu">clm</span>(answer <span class="sc">~</span> group, <span class="at">scale =</span> <span class="sc">~</span> group, <span class="at">data =</span> shift)</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(fit_lm_shift)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   term            estimate std.error statistic   p.value</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;              &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 (Intercept)        3.77      0.101     37.4  1.22e-114</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 groupredesigned    0.387     0.143      2.71 7.08e-  3</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_po_shift))</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 Estimate Std. Error z value Pr(&gt;|z|)</span></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1|2               -2.568      0.265   -9.68 3.78e-22</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2|3               -1.429      0.185   -7.73 1.09e-14</span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3|4               -0.528      0.162   -3.26 1.10e-03</span></span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4|5                0.328      0.160    2.05 4.01e-02</span></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; groupredesigned    0.560      0.217    2.59 9.72e-03</span></span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_po_shift, fit_scale_shift)</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Likelihood ratio tests of cumulative link models:</span></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  </span></span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 formula:       scale: link: threshold:</span></span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_po_shift    answer ~ group ~1     logit flexible  </span></span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_scale_shift answer ~ group ~group logit flexible  </span></span>
+<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 no.par AIC logLik LR.stat df Pr(&gt;Chisq)</span></span>
+<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_po_shift         5 814   -402                      </span></span>
+<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; fit_scale_shift      6 816   -402    0.42  1       0.52</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The linear model estimates an increase of 0.39 points (p = 0.0071); the proportional-odds model, an odds ratio of 1.75 for answering above any category (p = 0.0097), and the scale term is not needed (p = 0.52). Both say that the redesign raises satisfaction, and the latent means confirm it:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(shift<span class="sc">$</span>true_score, shift<span class="sc">$</span>group, mean)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   standard redesigned </span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    -0.0595     0.6428</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>So, is <code>lm</code> good enough?</strong> In the second example it gave the right answer, and it often does when the groups differ only in location and the answers are not piled up at one end of the scale. But this is not an excuse for using it. We could tell the two examples apart only because we simulated the data and knew the ground truth, the <code>true_score</code> of each user. With real data, the ground truth is exactly what we do not know: a difference in mean answers looks the same whether it comes from a real shift, as in the second example, or from a change in spread, as in the first. We cannot know in advance which case we are in, so we should not rely on being in the lucky one. We should use the model that matches the data, here an ordinal model for ordinal answers, and let it tell us whether the groups differ in location, in spread, or in both. The discussion of what the interval assumption costs in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a> makes the same point for scale totals.</p>
 </section>
 <section id="beyond-logistic-and-poisson-regression" class="level3">
 <h3 class="anchored" data-anchor-id="beyond-logistic-and-poisson-regression">Beyond logistic and Poisson regression</h3>
@@ -1120,7 +1301,7 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <li><em>Negative binomial regression</em> handles count data for which the variability is larger than what is predicted by the Poisson model.</li>
 <li><em>Gamma regression</em> is useful for positive continuous outcomes such as reaction times or insurance claim sizes.</li>
 <li><em>Quasi-likelihood GLMs</em> allow modeling of mean–variance relationships without fully specifying a distribution. <!-- 23 Nov 2026 (Claude), Pass B: the next two items are new. --></li>
-<li><em>Ordinal regression</em>, for example with the <code>clm</code> function of the <strong>ordinal</strong> package, models ordered categories, such as the answers to a Likert item (<a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), without treating them as equally spaced numbers.</li>
+<li><em>Ordinal regression</em>, for example with the <code>clm</code> function of the <strong>ordinal</strong> package, models ordered categories, such as the answers to a Likert item (<a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), without treating them as equally spaced numbers (see <a href="#sec-ordinal-regression" class="quarto-xref"><span>Section 28.3.4</span></a> above).</li>
 <li><em>Mixed-effects</em> (or <em>multilevel</em>) GLMs, for example with the <code>glmer</code> function of the <strong>lme4</strong> package, are needed when each participant contributes many trials, as in most behavioural experiments: the trials of the same participant are not independent, and the models above would underestimate the uncertainty.</li>
 </ul>
 <p>In practice, GLMs require careful model checking. Diagnostic plots and residual analysis are especially important here because, unlike ordinary least squares, we are explicitly assuming a particular outcome distribution.</p>
@@ -1132,9 +1313,9 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <p>As mentioned earlier, reporting only p-values is not always a useful way to report the results of data analysis. In scientific journals, some studies seem to overemphasize p-values. Some of these studies have large sample sizes and report impressively small p-values. Yet by looking closely at the results, we realize that the odds ratios are quite modest: barely bigger than 1. In this case, the difference may not be <em>practically significant</em> or <em>scientifically significant</em>.</p>
 <p>Note that the relationship between the odds ratio and the p-value is not one-to-one; it depends on the sample size. Therefore, a very small p-value does not necessarily mean a very large odds ratio. Observe what happens to the p-value if we multiply our two-by-two table by 10, which does not change the odds ratio:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>ox10 <span class="ot">&lt;-</span> o <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">men =</span> men<span class="sc">*</span><span class="dv">10</span>, <span class="at">women =</span> women<span class="sc">*</span><span class="dv">10</span>)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">chisq.test</span>(o)<span class="sc">$</span>p.value, <span class="fu">chisq.test</span>(ox10)<span class="sc">$</span>p.value)</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 5.16e-03 3.60e-19</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>ox10 <span class="ot">&lt;-</span> o <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">men =</span> men<span class="sc">*</span><span class="dv">10</span>, <span class="at">women =</span> women<span class="sc">*</span><span class="dv">10</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">chisq.test</span>(o)<span class="sc">$</span>p.value, <span class="fu">chisq.test</span>(ox10)<span class="sc">$</span>p.value)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 5.16e-03 3.60e-19</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="exercises" class="level2" data-number="28.5">
@@ -1156,8 +1337,8 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <p>9. Use <code>emmeans(fit, ~ image_type, type = "response")</code> on the model of exercise 8 to estimate the probability of a correct answer for photos and for illustrations. Is accuracy above the 50% expected by guessing for both types of image?</p>
 <p>10. Fit a logistic regression model with <code>correct</code> as the outcome and <code>image_type</code> and <code>time_pressure</code> as the predictors:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">+</span> time_pressure, <span class="at">family =</span> binomial, <span class="at">data =</span> real_or_ai)</span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">+</span> time_pressure, <span class="at">family =</span> binomial, <span class="at">data =</span> real_or_ai)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Interpret the sign of the coefficient for <code>time_pressure</code>.</li>
@@ -1166,9 +1347,9 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 </ol>
 <p>11. Fit a model with an interaction term:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>fit_interaction <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">*</span> time_pressure, <span class="at">family =</span> binomial,</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">data =</span> real_or_ai)</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_interaction)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>fit_interaction <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">*</span> time_pressure, <span class="at">family =</span> binomial,</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">data =</span> real_or_ai)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_interaction)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Does the effect of time pressure vary by image type?</li>
@@ -1177,14 +1358,14 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 </ol>
 <p>12. Recreate the <code>proofreading</code> data with the code in <em>Poisson regression example</em> above. Recall the Poisson regression model:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(errors <span class="sc">~</span> display, <span class="at">family =</span> poisson, <span class="at">data =</span> proofreading)</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_glm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(errors <span class="sc">~</span> display, <span class="at">family =</span> poisson, <span class="at">data =</span> proofreading)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_glm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Fit a linear regression model to the log-transformed counts (we have to add 0.5 because some counts are 0):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>proofreading<span class="sc">$</span>log_errors <span class="ot">&lt;-</span> <span class="fu">log</span>(proofreading<span class="sc">$</span>errors <span class="sc">+</span> <span class="fl">0.5</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_errors <span class="sc">~</span> display, <span class="at">data =</span> proofreading)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_lm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>proofreading<span class="sc">$</span>log_errors <span class="ot">&lt;-</span> <span class="fu">log</span>(proofreading<span class="sc">$</span>errors <span class="sc">+</span> <span class="fl">0.5</span>)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_errors <span class="sc">~</span> display, <span class="at">data =</span> proofreading)</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_lm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Compare the estimated display effects from <code>fit_glm</code> and <code>fit_lm</code>.</li>
@@ -1206,11 +1387,11 @@ r_i = \frac{y_i - \hat{\mu}_i}{\sqrt{\hat{\mu}_i}}.
 <p>These residuals are scaled so that they are approximately centered at 0 with variance 1, which makes them useful for diagnostic plots.</p>
 <p>You can plot Pearson residuals in R using:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_glm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_glm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>To compare this to fitting a linear model to log-transformed counts:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_lm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_lm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Which model appears to better describe the data?</li>
