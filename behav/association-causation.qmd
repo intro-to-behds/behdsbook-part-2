@@ -2,11 +2,6 @@
 
 _Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/association-not-causation.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones; new sections on causal claims, moved from @sec-results-to-conclusions; some passages are rewritten without linear models; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
-:::{.callout-warning}
-## Draft
-This chapter is a **draft**, assembled on 22 November 2026 from Irizarry's chapter *Association Is Not Causation* and from the causal sections of *From Results to Conclusions*, and not yet reviewed by the instructor. It may be substantially rewritten.
-:::
-
 <!-- 22 Nov 2026 (Claude), at the instructor's request: new chapter in Foundations of Behavioural Research. Sources: linear-models/association-not-causation.qmd (Irizarry Ch. 19, reflavoured 14 Oct 2026, commit a09fab9; spurious correlation, data dredging, homework example, ease/stratifying, simulated Simpson's paradox, other sources of bias, grant exercises), and basic-stats/results-to-conclusions.qmd (explanation vs prediction, correlational designs, chance, stress-app simulation, confounding, selection/collider, three structures, adjusting is not free, Bradford Hill, exercises 1-3). The Outliers section of Ch. 19 was dropped (see "What a correlation does not tell you" in sec-correlation). No lm(). To review. -->
 
 ```{r, message=FALSE, warning=FALSE}

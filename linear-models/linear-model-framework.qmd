@@ -251,11 +251,6 @@ At the end of this chapter, and in @sec-treatment-effect-models, we introduce da
 
 ## A binary predictor: dummy variables {#sec-dummy-variables}
 
-:::{.callout-warning}
-## Draft
-This section and the next were written for this book on 22 November 2026, and are not yet reviewed by the instructor.
-:::
-
 So far, the predictor $x$ has been a number. Many predictors in behavioural research are categories instead: sex, the version of an interface, the device used, the condition of an experiment. The linear model handles them with a simple trick. Suppose we want to predict engagement from sex. We define a new variable
 
 $$

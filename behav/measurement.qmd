@@ -358,6 +358,9 @@ wilcox.test(total ~ group, data = even)$p.value
 
 Both tests now agree that there is nothing there. The data did not change. The people did not change. The construct did not change. Only the assumption about what the numbers mean did.
 
+<!-- 29 Nov 2026 (Claude), at the instructor's request: link to the ordinal-regression example. To review. -->
+A model-based alternative, *ordinal regression*, which separates a shift in the answers from a change in their spread, is shown on a single item of the same redesign in @sec-ordinal-regression, together with a case where a linear model gives the same answer.
+
 ## Reaction time as a measurement problem
 
 Satisfaction scales are the hard case. It is worth looking at the easy one, because it turns out not to be that easy either.
