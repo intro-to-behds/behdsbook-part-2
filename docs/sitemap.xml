@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/behav/measurement.html</loc>
-    <lastmod>2026-11-29T06:38:51.952Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.022Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/behav/simulating-measurement.html</loc>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/behav/research-ethics.html</loc>
-    <lastmod>2026-11-29T06:37:23.097Z</lastmod>
+    <lastmod>2026-11-29T07:12:42.414Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/behav/experimental-designs.html</loc>
@@ -34,7 +34,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/behav/association-causation.html</loc>
-    <lastmod>2026-11-29T06:47:39.976Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.021Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/summaries/intro-summaries.html</loc>
@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/prob/connecting-data-and-probability.html</loc>
-    <lastmod>2026-11-29T06:47:39.975Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.039Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/prob/discrete-probability.html</loc>
@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/basic-stats/anova.html</loc>
-    <lastmod>2026-11-29T06:47:39.974Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.020Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/basic-stats/multiple-comparisons.html</loc>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/intro-to-linear-models.html</loc>
-    <lastmod>2026-11-23T18:32:41.900Z</lastmod>
+    <lastmod>2026-11-29T07:09:16.098Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/regression.html</loc>
@@ -146,7 +146,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/linear-model-framework.html</loc>
-    <lastmod>2026-11-29T06:47:39.975Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.039Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/treatment-effect-models.html</loc>
@@ -154,7 +154,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/glm.html</loc>
-    <lastmod>2026-11-29T06:54:52.550Z</lastmod>
+    <lastmod>2026-11-29T07:12:43.039Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/reading-lm.html</loc>
@@ -162,7 +162,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/intro-interpretation.html</loc>
-    <lastmod>2026-11-29T06:37:23.146Z</lastmod>
+    <lastmod>2026-11-29T07:12:42.470Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/results-to-conclusions.html</loc>
@@ -170,18 +170,22 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/credible-evidence.html</loc>
-    <lastmod>2026-11-29T06:37:23.145Z</lastmod>
+    <lastmod>2026-11-29T07:12:42.470Z</lastmod>
+  </url>
+  <url>
+    <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/sharing-code-data.html</loc>
+    <lastmod>2026-11-29T07:12:42.471Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/work-in-progress.html</loc>
-    <lastmod>2026-11-23T18:32:49.429Z</lastmod>
+    <lastmod>2026-11-29T07:09:16.104Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/Introduction-to-Behavioural-Data-Science.epub</loc>
-    <lastmod>2026-11-29T07:02:16.617Z</lastmod>
+    <lastmod>2026-11-29T07:20:33.952Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/Introduction-to-Behavioural-Data-Science.pdf</loc>
-    <lastmod>2026-11-29T07:02:56.553Z</lastmod>
+    <lastmod>2026-11-29T07:21:14.367Z</lastmod>
   </url>
 </urlset>

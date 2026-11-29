@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Rafael A. Irizarry (original); adapted by Giorgio Arcara for Behavioural Data Science">
+
+<title>31&nbsp; Sharing Code and Data – Introduction to Behavioural Data Science</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../work-in-progress.html" rel="next">
+<link href="../interpretation/credible-evidence.html" rel="prev">
+<link href="../cover.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8f18353b6674da201bf96e4b700cba6a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Introduction to Behavioural Data Science</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2/releases/download/book-pdf/Introduction-to-Behavioural-Data-Science.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2/releases/download/book-pdf/Introduction-to-Behavioural-Data-Science.epub" title="Download EPUB" class="quarto-navigation-tool px-1" aria-label="Download EPUB"><i class="bi bi-book"></i></a>
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../behav/intro-behav.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Behavioural Research</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/measurement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Measurement in Psychology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/simulating-measurement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Behind the Simulations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/research-ethics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Research Ethics and Data Privacy</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/experimental-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Experimental Designs in Psychology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/randomised-trials.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Randomised Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/association-causation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Association Is Not Causation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../summaries/intro-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Summary Statistics</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Distributions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/numerical-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Numerical Summaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/comparing-groups.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Comparing Groups</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/reading-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../prob/intro-to-prob.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probability</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/connecting-data-and-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Connecting Data and Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/discrete-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Discrete Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/continuous-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Continuous Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Random Variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/sampling-models-and-clt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sampling Models and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/reading-prob.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../inference/intro-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical Inference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/estimates-confidence-intervals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Estimates and Confidence Intervals</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/hypothesis-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Hypothesis Testing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/reading-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../basic-stats/intro-basic-stats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic Statistics</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/correlation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Correlation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/comparing-two-groups.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Comparing Two Groups: the t-test and the Wilcoxon Test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Comparing More Than Two Groups: ANOVA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/multiple-comparisons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Multiple Comparisons</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/chi-square.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Two Categorical Variables: the Chi-square Test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/effect-size.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Effect Size</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Statistical Power</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/missing-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Missing Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../linear-models/intro-to-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Models</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Introduction to Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/linear-model-framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">The Linear Model Framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Treatment Effect Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/reading-lm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../interpretation/intro-interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interpreting Evidence</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../work-in-progress.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Work in Progress</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-sharing-not-enough" id="toc-sec-sharing-not-enough" class="nav-link active" data-scroll-target="#sec-sharing-not-enough"><span class="header-section-number">31.1</span> Sharing is not the same as being checkable</a></li>
+  <li><a href="#sec-sharing-code" id="toc-sec-sharing-code" class="nav-link" data-scroll-target="#sec-sharing-code"><span class="header-section-number">31.2</span> Sharing code</a>
+  <ul class="collapse">
+  <li><a href="#where-to-share-it" id="toc-where-to-share-it" class="nav-link" data-scroll-target="#where-to-share-it">Where to share it</a></li>
+  <li><a href="#sec-licences" id="toc-sec-licences" class="nav-link" data-scroll-target="#sec-licences">Licences</a></li>
+  <li><a href="#usually-the-easy-part" id="toc-usually-the-easy-part" class="nav-link" data-scroll-target="#usually-the-easy-part">Usually the easy part</a></li>
+  <li><a href="#sec-code-product" id="toc-sec-code-product" class="nav-link" data-scroll-target="#sec-code-product">When the code is the product</a></li>
+  </ul></li>
+  <li><a href="#sec-sharing-data" id="toc-sec-sharing-data" class="nav-link" data-scroll-target="#sec-sharing-data"><span class="header-section-number">31.3</span> Sharing data</a>
+  <ul class="collapse">
+  <li><a href="#sharing-should-be-the-default" id="toc-sharing-should-be-the-default" class="nav-link" data-scroll-target="#sharing-should-be-the-default">Sharing should be the default</a></li>
+  <li><a href="#removing-names-is-not-enough" id="toc-removing-names-is-not-enough" class="nav-link" data-scroll-target="#removing-names-is-not-enough">Removing names is not enough</a></li>
+  <li><a href="#the-risk-depends-on-the-data" id="toc-the-risk-depends-on-the-data" class="nav-link" data-scroll-target="#the-risk-depends-on-the-data">The risk depends on the data</a></li>
+  <li><a href="#neither-an-excuse-nor-an-afterthought" id="toc-neither-an-excuse-nor-an-afterthought" class="nav-link" data-scroll-target="#neither-an-excuse-nor-an-afterthought">Neither an excuse nor an afterthought</a></li>
+  <li><a href="#sec-sharing-pipeline" id="toc-sec-sharing-pipeline" class="nav-link" data-scroll-target="#sec-sharing-pipeline">A responsible data pipeline</a></li>
+  <li><a href="#what-k-anonymity-does-not-guarantee" id="toc-what-k-anonymity-does-not-guarantee" class="nav-link" data-scroll-target="#what-k-anonymity-does-not-guarantee">What <span class="math inline">\(k\)</span>-anonymity does not guarantee</a></li>
+  </ul></li>
+  <li><a href="#before-you-share" id="toc-before-you-share" class="nav-link" data-scroll-target="#before-you-share"><span class="header-section-number">31.4</span> Before you share</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">31.5</span> Further reading</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">31.6</span> Exercises</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/interpretation/sharing-code-data.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-sharing-code-data" class="quarto-section-identifier"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Written for this book by Giorgio Arcara. This chapter is not in Irizarry’s <em>Introduction to Data Science</em>.</em></p>
+<!-- 28 Nov 2026 (Claude), at the instructor's request: new chapter, last of Interpreting Evidence. Brief: the importance of code and data sharing for reproducibility, with a critical and mature stance. Code: licences, GitHub (link to Part 1), sharing analysis code is usually not a problem in behavioural data science, but not dismissed (the code of a health app). Data: sharing should be the default, but identifiability and ethics are real risks that depend on the data, and a responsible pipeline considers privacy. It expands, without repeating, "Personal and sensitive data", "Anonymisation and pseudonymisation", "Open Science and data sharing" and "Open materials, data, and code" in behav/research-ethics.qmd, which link here. The mood study is the running example of that chapter. References checked online on 28 Nov 2026 (DOIs, years, the figures quoted). To review. -->
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the chunks of this chapter depend on each other and run in seconds: no cache</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The previous chapter ended with a list of practices that make evidence more credible. One of them was to share the code, the materials and, as far as privacy allows, the data. This chapter looks at that advice more closely. Sharing is what turns <em>reproducible</em> (<a href="credible-evidence.html#tbl-three-r" class="quarto-xref">Table&nbsp;<span>30.1</span></a>) from a claim into something other people can check: if the data and the code are available, anyone can run the analysis again and see whether they get the same numbers.</p>
+<p>The case for sharing is strong, and this chapter makes it. But sharing is also often presented as a simple good, to be done as widely as possible, and it is not that simple. Shared code that does not run checks nothing. Code comes with legal conditions that decide what others may do with it, and sometimes there are good reasons not to make it public. Data come from people, and a dataset that looks anonymous may still identify some of them. None of this is an argument against sharing. This chapter is about how to share well.</p>
+<section id="sec-sharing-not-enough" class="level2" data-number="31.1">
+<h2 data-number="31.1" class="anchored" data-anchor-id="sec-sharing-not-enough"><span class="header-section-number">31.1</span> Sharing is not the same as being checkable</h2>
+<p>For a long time, the usual promise in psychology articles was that the data were “available from the authors on request”. In 2006, Wicherts and colleagues tested that promise: they e-mailed the authors of 141 articles recently published in journals of the American Psychological Association, asking for the data to reanalyse them. Despite repeated requests, they received the data of only about a quarter of the studies, although the authors had committed, under the ethical principles of that association, to share their data with other researchers for reanalysis. Fifteen years later, a study across nine scientific disciplines reached the same conclusion: “available on request” often means not available, and the authors suggested that journals should stop accepting it (Tedersoo et al., 2021).</p>
+<p>Sharing data publicly solves that problem, but not all the others. When the journal <em>Cognition</em> made open data mandatory in 2015, the proportion of articles with a data-availability statement rose from about a quarter to about three quarters. Hardwicke and colleagues (2018) then looked inside the shared files. Many of them could not be reused, because files were missing or the variables were not explained. For the articles whose data could be reused, the team tried to reproduce the main numbers. In many articles they succeeded only with the original authors’ help, and in more than a third of them at least one value could not be reproduced at all. The conclusions of the articles were not seriously affected, but nobody could have known that without trying.</p>
+<p>Code has the same problem. Trisovic and colleagues (2022) collected more than 9,000 R scripts shared with published studies in the Harvard Dataverse repository and simply ran them. About three quarters of them stopped with an error. After some automatic cleaning of the code, more than half still failed. Many of the errors were mundane, such as packages that were not installed or files that could not be found, and could have been prevented with good coding practices.</p>
+<p>What matters, then, is whether someone else can use what was shared. Shared material is useful when it comes with:</p>
+<ul>
+<li>a <strong>README</strong> that says what is in each file and in which order the scripts are run;</li>
+<li>a <strong>codebook</strong> that defines every variable, its units and its codes (what does <code>cond = 2</code> mean? are missing values coded as <code>NA</code> or as <code>-99</code>?);</li>
+<li><strong>relative paths</strong> inside a project, never paths like <code>C:/Users/anna/Desktop/final_v3.csv</code>;</li>
+<li>the <strong>package versions</strong> used, for instance recorded with the <code>renv</code> package, because a function can change its behaviour from one version to the next.</li>
+</ul>
+<p>The chapter on <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/reproducible-projects.html">reproducible projects</a> in Part 1 shows how to organise a project in this way. A project organised like that is already most of the way to being shareable.</p>
+</section>
+<section id="sec-sharing-code" class="level2" data-number="31.2">
+<h2 data-number="31.2" class="anchored" data-anchor-id="sec-sharing-code"><span class="header-section-number">31.2</span> Sharing code</h2>
+<section id="where-to-share-it" class="level3">
+<h3 class="anchored" data-anchor-id="where-to-share-it">Where to share it</h3>
+<p>The most common place to share code is <a href="https://github.com">GitHub</a>, introduced in the chapter on <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/git.html">Git and GitHub</a> in Part 1. Because Git keeps the whole history of a project, others can see not only the final version of the code but how it got there. The Open Science Framework (<a href="https://osf.io">OSF</a>) is common in psychology, and it can hold the code together with the preregistration, the materials and the data.</p>
+<p>One limitation matters for science: GitHub is not an archive. A repository can be changed, renamed or deleted at any time, so a link in an article may point to code that no longer matches the paper, or to nothing at all. For the version of the code behind a published result, it is better to deposit a copy in a repository that keeps it permanently and gives it a DOI, such as <a href="https://zenodo.org">Zenodo</a>, which can archive a GitHub release automatically, or OSF. <!-- 28 Nov 2026 (Claude): Software Heritage added at the instructor's request; to review --> <a href="https://www.softwareheritage.org">Software Heritage</a>, a non-profit archive started by Inria with the support of UNESCO, goes further: it collects and preserves publicly available source code from GitHub, GitLab and other platforms, with its full history (Di Cosmo &amp; Zacchiroli, 2017). Anyone can ask it to archive a repository, and every version receives a permanent identifier (a SWHID) that can be cited in an article, so the exact code behind a result stays available even if the original repository disappears.</p>
+</section>
+<section id="sec-licences" class="level3">
+<h3 class="anchored" data-anchor-id="sec-licences">Licences</h3>
+<p>Putting code on the internet does not, by itself, allow anyone to use it. In most countries, the person who writes a piece of code automatically holds its copyright. If a repository has no licence, the default is <em>all rights reserved</em>: others can read the code, and GitHub’s terms let them view and fork a public repository on GitHub, but they have no right to reuse it in their own work. This surprises many researchers, who think that public means free to use. A <strong>licence</strong> is the text, usually in a file called <code>LICENSE</code>, that says what others may do with the code and under which conditions.</p>
+<p>Licences for code fall into two broad families (<a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>31.1</span></a>). <strong>Permissive</strong> licences, such as MIT and Apache 2.0, let anyone reuse and modify the code, including in closed commercial software, as long as the original copyright notice is kept. <strong>Copyleft</strong> licences, such as the GNU General Public Licence (GPL), also let anyone reuse and modify the code, but anyone who distributes a modified version must release it under the same licence, with its source code. Copyleft keeps derived software open; permissive licences maximise reuse, including by companies who will not share their changes. Neither is better in general: it is a choice about what we want to happen to our work.</p>
+<div id="tbl-licences" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-licences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;31.1: Common licences for code and data, simplified. The exact conditions are in the text of each licence.
+</figcaption>
+<div aria-describedby="tbl-licences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Licence</th>
+<th>Family</th>
+<th>Others may</th>
+<th>Main condition</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MIT</td>
+<td>Permissive</td>
+<td>reuse, modify, include in closed software</td>
+<td>keep the copyright notice</td>
+<td>analysis scripts, small packages</td>
+</tr>
+<tr class="even">
+<td>Apache 2.0</td>
+<td>Permissive</td>
+<td>as MIT, with an explicit patent licence</td>
+<td>keep the notice, state the changes</td>
+<td>larger software projects</td>
+</tr>
+<tr class="odd">
+<td>GPL-3</td>
+<td>Copyleft</td>
+<td>reuse, modify</td>
+<td>distributed modified versions stay GPL, with source code</td>
+<td>R and many R packages</td>
+</tr>
+<tr class="even">
+<td>AGPL-3</td>
+<td>Copyleft</td>
+<td>as GPL</td>
+<td>also applies when the software runs as an online service</td>
+<td>web applications</td>
+</tr>
+<tr class="odd">
+<td>CC BY 4.0</td>
+<td>Creative Commons</td>
+<td>reuse, adapt</td>
+<td>credit the authors</td>
+<td>text, figures, data (not code)</td>
+</tr>
+<tr class="even">
+<td>CC0</td>
+<td>Public domain</td>
+<td>anything</td>
+<td>none</td>
+<td>data</td>
+</tr>
+<tr class="odd">
+<td>No licence</td>
+<td>—</td>
+<td>read it</td>
+<td>all rights reserved</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Some practical consequences follow.</p>
+<ul>
+<li><strong>Our code depends on other people’s code, and their licences.</strong> R itself and many of its packages are released under the GPL. Running them in an analysis does not oblige us to release our script under the GPL. The conditions apply when we <em>distribute</em> code that includes or modifies theirs, for example a package that copies a function from a GPL package. Not all licences can be combined: GPL code cannot be included in software distributed under a closed licence.</li>
+<li><strong>Creative Commons licences are for text, figures and data, not for code.</strong> Creative Commons itself advises against using them for software. This book is released under CC BY-NC-SA: anyone can reuse and adapt it, with credit and under the same licence, but not for commercial purposes. The <em>non-commercial</em> condition is a common choice for teaching material, but it is also a source of ambiguity (is a course paid for by a company commercial?), which is why it is usually discouraged for data and code meant to be reused.</li>
+<li><strong>We may not be the ones choosing.</strong> Code written as part of a job usually belongs to the employer. Universities, research hospitals and companies have their own rules on intellectual property, and funders or industrial partners may require a specific licence or forbid release altogether. Before putting a licence on code written at work, check who owns it.</li>
+<li><strong>Copied code has a licence too.</strong> Code copied from an answer on Stack Overflow is released under a Creative Commons licence (CC BY-SA) that asks for credit, and most people who copy it do not give it. Credit applies to code as much as to text (see <em>Credit and conflicts of interest</em> in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>). For code written with an AI assistant, the legal situation is still unsettled, and assistants can reproduce code from the material they were trained on (see <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/ai-assisted-coding.html">AI and responsible coding</a> in Part 1).</li>
+</ul>
+<p>This is not legal advice, and the details of licences fill books. Two resources are a good start: the website <a href="https://choosealicense.com">choosealicense.com</a>, run by GitHub, and the short guide by Morin, Urban and Sliz (2012), written for scientists who write code.</p>
+</section>
+<section id="usually-the-easy-part" class="level3">
+<h3 class="anchored" data-anchor-id="usually-the-easy-part">Usually the easy part</h3>
+<p>In behavioural data science, the code we most often need to share is the code of an analysis: the scripts that read the data of a study, clean them, fit the models and produce the figures and tables of the report. For this kind of code, sharing is rarely a real problem. It has little commercial value, it usually contains no secret method, and its main use for others is exactly the one we want: checking how a result was obtained. A permissive licence such as MIT is a sensible default.</p>
+<p>The most common reason researchers give for not sharing analysis code is that it is not good enough: messy, uncommented, full of dead ends. Nick Barnes (2010), a software engineer, answered that working code is good enough to share, because code that does its job, however rough, lets others check it and learn from it. Knowing that others will read our code also tends to make us write it more carefully. Errors that others find are errors that would otherwise stay in the published results.</p>
+<p>The real risks in sharing analysis code are more mundane, and they are about what the code contains by accident:</p>
+<ul>
+<li><strong>passwords and keys</strong>: the password of a database, or the key of an online service written directly in the script;</li>
+<li><strong>personal information in paths and comments</strong>: <code>read_csv("C:/Users/anna.rossi/...")</code>, or a comment such as <code># P017 is the patient who dropped out after the hospital admission</code>;</li>
+<li><strong>data inside the code</strong>: a few rows pasted into a script while debugging, or a vector of participant codes typed by hand;</li>
+<li><strong>files that were never meant to be shared</strong>: <code>.Rhistory</code>, cached results, exported tables with participant-level data.</li>
+</ul>
+<p>The <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/git.html"><code>.gitignore</code> file</a> described in Part 1 keeps such files out of a repository. A last read of the code before publishing, with these questions in mind, is worth the time. Once something has been pushed to a public repository, deleting it later does not remove it from the history, nor from copies that others have made.</p>
+</section>
+<section id="sec-code-product" class="level3">
+<h3 class="anchored" data-anchor-id="sec-code-product">When the code is the product</h3>
+<p>The picture changes when the code is not the analysis behind a claim but a product. Imagine a mental-health app, developed by a company with a university hospital, that asks users a few questions every day, combines their answers with their sleep and activity data, and flags those at risk of depression so that a clinician can contact them. The code that computes the risk score is the result of years of work and investment. There can be legitimate reasons not to publish it:</p>
+<ul>
+<li><strong>Investment.</strong> The company paid for its development, and publishing it would let competitors copy it for free. Licences, patents and commercial software are legitimate ways of protecting and funding work (see <em>Open materials, data, and code</em> in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>).</li>
+<li><strong>Regulation.</strong> In the European Union, software intended to diagnose or monitor a disease can be a medical device under the Medical Device Regulation (Regulation (EU) 2017/745), and it must be certified before use. What is certified is one specific version of the software. A modified copy, made by anyone from the published code, is not certified, even if it looks identical to its users.</li>
+<li><strong>Security and misuse.</strong> Code that handles health data, or connects to a server that holds them, is a target. Publishing it can help attackers find weaknesses, although it can also help others find and fix them first, and keeping code secret is a weak protection on its own. Knowing exactly how the score is computed could also help people manipulate it, for example to avoid being flagged.</li>
+</ul>
+<p>None of these reasons can be dismissed. But notice what the code does: it decides which people receive attention from a clinician and which do not. The more a piece of code affects people’s lives, the <em>more</em> important it is that someone other than its authors can check it. Errors in such code are not hypothetical. In 2020, the simulation code behind one of the epidemic models that influenced the British government’s decision to impose a lockdown was released under public pressure and sharply criticised by software engineers as messy and hard to follow. An independent check later ran it again and found that it reproduced the published results (Chawla, 2020). The criticism and the reassurance were both possible only because the code was available.</p>
+<p>Between publishing everything and publishing nothing there are intermediate solutions:</p>
+<ul>
+<li><strong>Independent checking.</strong> Someone outside the team runs the code and certifies that it reproduces the reported results, without the code being made public. CODECHECK (Nüst &amp; Eglen, 2021), the initiative that checked the epidemic model above, does this for scientific articles.</li>
+<li><strong>Access for those who must check.</strong> Regulators, reviewers or auditors can examine the code under a confidentiality agreement.</li>
+<li><strong>Open method, closed product.</strong> The scientific claims about the app, for instance how well the risk score predicts a clinical diagnosis, can be published with their data analysis code, together with a full description of the score, while the code of the app itself remains closed.</li>
+<li><strong>Open by choice.</strong> Some public health software is open precisely to earn trust. The Italian COVID-19 contact-tracing app <em>Immuni</em> was released in 2020 with the source code of the app on GitHub, under the AGPL, so that anyone could check what it did with users’ data.</li>
+</ul>
+<p>The distinction that matters is between <strong>the code behind a scientific claim</strong> and <strong>the code of a product</strong>. The first should be shared, because a claim that cannot be checked is weaker evidence. The second may have good reasons to stay closed, but then the claims made about it need some other form of independent checking.</p>
+</section>
+</section>
+<section id="sec-sharing-data" class="level2" data-number="31.3">
+<h2 data-number="31.3" class="anchored" data-anchor-id="sec-sharing-data"><span class="header-section-number">31.3</span> Sharing data</h2>
+<section id="sharing-should-be-the-default" class="level3">
+<h3 class="anchored" data-anchor-id="sharing-should-be-the-default">Sharing should be the default</h3>
+<p>Most behavioural datasets can be shared, and should be. A dataset of reaction times and accuracy from a Stroop task, with a participant code, an age band and the experimental condition, says almost nothing about any person. Sharing it costs little, and it allows others to check the analysis, combine it with other studies in a meta-analysis (<a href="credible-evidence.html" class="quarto-xref"><span>Chapter 30</span></a>), or ask new questions. It also respects the time participants gave: data that sit on one computer are used once, and lost when the computer is replaced.</p>
+<p>Shared data are useful if they can be found and understood, which is the point of the FAIR principles and of a data management plan (both in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>): a repository that gives the dataset a DOI (OSF, Zenodo, or a field-specific archive), a codebook, and a licence. For data, CC BY (reuse with credit) or CC0 (no conditions) are the usual choices.</p>
+</section>
+<section id="removing-names-is-not-enough" class="level3">
+<h3 class="anchored" data-anchor-id="removing-names-is-not-enough">Removing names is not enough</h3>
+<p>The difficulty is that a dataset can identify people without containing their names. <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> showed this with three rows: there are no names, but very few people are 34-year-old paediatric nurses living on the Venice Lido. Variables like these, harmless one by one but identifying in combination, are called <strong>quasi-identifiers</strong>: age, sex, postcode, occupation, dates, places.</p>
+<p>How quickly do combinations of quasi-identifiers single people out? Faster than intuition suggests. Using census data, Latanya Sweeney (2000) estimated that about 87% of people in the United States could be uniquely identified by just three variables: their postcode (ZIP code), sex and full date of birth. (A later reanalysis of more recent census data put the figure at about 63%; even that is most people.) With modern data the problem is worse:</p>
+<ul>
+<li><strong>Location.</strong> In the mobile-phone records of 1.5 million people, four points in space and time, such as where a phone was on four occasions, were enough to identify 95% of them (de Montjoye et al., 2013). A study app that records GPS collects exactly this kind of data.</li>
+<li><strong>Behaviour.</strong> In 2006, Netflix released the film ratings of half a million users, without names, for a competition. Narayanan and Shmatikov (2008) showed that a few ratings with approximate dates, which some users had also posted publicly on another website, were enough to find their records, and with them everything else they had rated.</li>
+<li><strong>Many variables at once.</strong> Rocher, Hendrickx and de Montjoye (2019) estimated that 99.98% of Americans could be correctly re-identified in any dataset containing 15 demographic attributes, even if the dataset contained only a small sample of the population. A behavioural questionnaire with a demographic section easily has that many.</li>
+</ul>
+<p>Other features make identification easier still: <strong>free text</strong> (a journal entry may mention a street, a name, an event), <strong>rare characteristics</strong> (a rare diagnosis, an unusual job), <strong>small or special samples</strong> (the twelve patients with a rare condition treated in one hospital), and participants who <strong>know each other</strong> (the employees of a company who took part in a study on stress at work: their manager knows their age, team and shift). The question is never only whether <em>we</em> could identify someone, but whether anyone could, with information they might reasonably have, including other datasets that are already public.</p>
+</section>
+<section id="the-risk-depends-on-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="the-risk-depends-on-the-data">The risk depends on the data</h3>
+<p>None of this means that every dataset is dangerous. The risk depends on two things: how easy it is to identify someone, and how much harm it would do if they were identified (<a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>31.2</span></a>).</p>
+<div id="tbl-data-risk" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-risk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;31.2: The risk of sharing a dataset depends on how easy it is to identify someone and on the harm that identification would cause. A simplified guide, not a classification.
+</figcaption>
+<div aria-describedby="tbl-data-risk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind of data</th>
+<th>Example</th>
+<th>How identifiable?</th>
+<th>Harm if identified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aggregated results</td>
+<td>mean reaction time per condition</td>
+<td>practically not</td>
+<td>none</td>
+</tr>
+<tr class="even">
+<td>Lab task, participant level</td>
+<td>trial-by-trial Stroop data with an age band</td>
+<td>very hard</td>
+<td>low</td>
+</tr>
+<tr class="odd">
+<td>Questionnaires with demographics</td>
+<td>personality items, age, sex, job, town</td>
+<td>possible, with enough demographics</td>
+<td>low to moderate</td>
+</tr>
+<tr class="even">
+<td>Health or sensitive content</td>
+<td>depression scores, diagnoses, sexual behaviour</td>
+<td>depends on the demographics</td>
+<td>high</td>
+</tr>
+<tr class="odd">
+<td>Rich behavioural traces</td>
+<td>GPS, app logs, free text, voice, video</td>
+<td>easy</td>
+<td>often high</td>
+</tr>
+<tr class="even">
+<td>Small special samples</td>
+<td>rare clinical condition, one company’s staff</td>
+<td>easy</td>
+<td>often high</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A Stroop dataset sits at the top of the table, and should be shared openly. Four weeks of mood ratings, journal entries and GPS traces from people with depressive symptoms, the running example of <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>, sit at the bottom: identification would be easy, and it would reveal health information. In between, the answer depends on the details, which is why it has to be thought through dataset by dataset.</p>
+</section>
+<section id="neither-an-excuse-nor-an-afterthought" class="level3">
+<h3 class="anchored" data-anchor-id="neither-an-excuse-nor-an-afterthought">Neither an excuse nor an afterthought</h3>
+<p>Two opposite mistakes are common. The first is to use privacy as an excuse. “The data cannot be shared for privacy reasons” is sometimes true, and sometimes a way of avoiding scrutiny, or the work of preparing the data. A dataset of anonymous reaction times does not become sensitive because a statement says so. The second mistake is to treat privacy as an afterthought: to remove the names at the end of the project and upload the file, assuming that what is left is anonymous.</p>
+<p>Both mistakes are avoided in the same way, by deciding about sharing <strong>before the data are collected</strong>. Participants should know whether, how and with whom their data may be shared, so the information sheet and the consent form must say it; a researcher cannot later share data that participants were told would stay with the research team. Remember also the legal distinction of <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>: pseudonymised data, where a key links codes to names, are still personal data under the GDPR, and so are data from which people can be re-identified by means reasonably likely to be used. Only truly anonymous data fall outside the GDPR.</p>
+</section>
+<section id="sec-sharing-pipeline" class="level3">
+<h3 class="anchored" data-anchor-id="sec-sharing-pipeline">A responsible data pipeline</h3>
+<p>Preparing data responsibly for sharing takes a sequence of decisions along the whole project, starting before the first participant is recruited. To see what it involves, we simulate the mood study: 150 participants who rated their mood every day for four weeks, while an app recorded how far they moved. The dataset has one row per participant, with their averages over the study.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)  <span class="co"># seed chosen so that dropping the job gives k &gt;= 5</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">150</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>first_f <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Anna"</span>, <span class="st">"Sara"</span>, <span class="st">"Giulia"</span>, <span class="st">"Elena"</span>, <span class="st">"Chiara"</span>, <span class="st">"Laura"</span>, <span class="st">"Marta"</span>, <span class="st">"Irene"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>first_m <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Luca"</span>, <span class="st">"Marco"</span>, <span class="st">"Paolo"</span>, <span class="st">"Davide"</span>, <span class="st">"Matteo"</span>, <span class="st">"Andrea"</span>, <span class="st">"Simone"</span>, <span class="st">"Nicola"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>surname <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"R."</span>, <span class="st">"B."</span>, <span class="st">"M."</span>, <span class="st">"F."</span>, <span class="st">"C."</span>, <span class="st">"T."</span>, <span class="st">"G."</span>, <span class="st">"P."</span>, <span class="st">"V."</span>, <span class="st">"Z."</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>jobs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"office worker"</span>, <span class="st">"teacher"</span>, <span class="st">"nurse"</span>, <span class="st">"engineer"</span>, <span class="st">"shop assistant"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          <span class="st">"bus driver"</span>, <span class="st">"paediatric nurse"</span>, <span class="st">"gondolier"</span>, <span class="st">"physiotherapist"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>towns <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Mestre"</span>, <span class="st">"Venice (historic centre)"</span>, <span class="st">"Lido"</span>, <span class="st">"Marghera"</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Murano"</span>, <span class="st">"Burano"</span>, <span class="st">"Chioggia"</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>mood_study <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"female"</span>, <span class="st">"male"</span>), n, <span class="at">replace =</span> <span class="cn">TRUE</span>, <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.4</span>)),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">name =</span> <span class="fu">paste</span>(<span class="fu">if_else</span>(sex <span class="sc">==</span> <span class="st">"female"</span>, <span class="fu">sample</span>(first_f, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">sample</span>(first_m, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>               <span class="fu">sample</span>(surname, n, <span class="at">replace =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">email =</span> <span class="fu">paste0</span>(<span class="fu">tolower</span>(<span class="fu">substr</span>(name, <span class="dv">1</span>, <span class="dv">1</span>)), <span class="fu">sample</span>(<span class="dv">1000</span><span class="sc">:</span><span class="dv">9999</span>, n), <span class="st">"@example.com"</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">start_date =</span> <span class="fu">as.Date</span>(<span class="st">"2026-02-02"</span>) <span class="sc">+</span> <span class="fu">sample</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">90</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">birth_date =</span> start_date <span class="sc">-</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">18</span>, <span class="dv">70</span>) <span class="sc">*</span> <span class="fl">365.25</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">job =</span> <span class="fu">sample</span>(jobs, n, <span class="at">replace =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>               <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.30</span>, <span class="fl">0.18</span>, <span class="fl">0.15</span>, <span class="fl">0.10</span>, <span class="fl">0.10</span>, <span class="fl">0.06</span>, <span class="fl">0.05</span>, <span class="fl">0.03</span>, <span class="fl">0.03</span>)),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">town =</span> <span class="fu">sample</span>(towns, n, <span class="at">replace =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                <span class="at">prob =</span> <span class="fu">c</span>(<span class="fl">0.40</span>, <span class="fl">0.25</span>, <span class="fl">0.12</span>, <span class="fl">0.10</span>, <span class="fl">0.06</span>, <span class="fl">0.03</span>, <span class="fl">0.04</span>)),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">distance_km =</span> <span class="fu">round</span>(<span class="fu">rgamma</span>(n, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">rate =</span> <span class="dv">1</span>), <span class="dv">1</span>),</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">mood =</span> <span class="fu">round</span>(<span class="fu">pmin</span>(<span class="fu">pmax</span>(<span class="fu">rnorm</span>(n, <span class="fl">4.5</span>, <span class="fl">1.1</span>), <span class="dv">1</span>), <span class="dv">7</span>), <span class="dv">1</span>),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">journal =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"Slept badly again."</span>, <span class="st">"Good day at work."</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"I can't go on like this."</span>, <span class="st">"Walked along the beach."</span>),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                   n, <span class="at">replace =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="co"># jobs that depend on age: young students, retired older people</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age =</span> <span class="fu">floor</span>(<span class="fu">as.numeric</span>(start_date <span class="sc">-</span> birth_date) <span class="sc">/</span> <span class="fl">365.25</span>),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">job =</span> <span class="fu">case_when</span>(age <span class="sc">&lt;</span> <span class="dv">25</span> <span class="sc">&amp;</span> <span class="fu">runif</span>(n) <span class="sc">&lt;</span> <span class="fl">0.8</span> <span class="sc">~</span> <span class="st">"student"</span>,</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                         age <span class="sc">&gt;=</span> <span class="dv">65</span> <span class="sc">&amp;</span> <span class="fu">runif</span>(n) <span class="sc">&lt;</span> <span class="fl">0.8</span> <span class="sc">~</span> <span class="st">"retired"</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>                         <span class="at">.default =</span> job)) <span class="sc">|&gt;</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, email, birth_date, sex, job, town, start_date, distance_km,</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>         mood, journal)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>mood_study <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 10</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   name   email birth_date sex   job   town  start_date distance_km  mood</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;  &lt;chr&gt; &lt;date&gt;     &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; &lt;date&gt;           &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 Nicol… n522… 1959-07-08 male  reti… Marg… 2026-04-05         3.2   2.3</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 Sara … s522… 1997-01-05 fema… teac… Marg… 2026-03-08         4.9   4  </span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 Paolo… p918… 1993-05-29 male  offi… Marg… 2026-03-26         6.3   2.9</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # ℹ 1 more variable: journal &lt;chr&gt;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The steps below follow the order in which the decisions should be made during a real study.</p>
+<p><strong>1. Separate the identifiers as soon as the data arrive.</strong> Each participant gets a code, and the names and e-mail addresses go into a separate <em>key</em> table, stored apart with restricted access. The research dataset no longer contains them. The data are now pseudonymised, not anonymous: the key still links each code to a person.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mood_study <span class="ot">&lt;-</span> mood_study <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">sprintf</span>(<span class="st">"P%03d"</span>, <span class="fu">row_number</span>()))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>key <span class="ot">&lt;-</span> mood_study <span class="sc">|&gt;</span> <span class="fu">select</span>(id, name, email)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>research <span class="ot">&lt;-</span> mood_study <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>name, <span class="sc">-</span>email)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>2. Keep only what the research question needs.</strong> Exact dates of birth are not needed: age is. The journal entries were used to code the mood of each day, and their text is not needed for the analysis, while it is among the most identifying and sensitive parts of the dataset. The app already stores the distance travelled, not the GPS coordinates, following the rule of <em>collecting only what is needed</em> (<a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>research <span class="ot">&lt;-</span> research <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age =</span> <span class="fu">floor</span>(<span class="fu">as.numeric</span>(start_date <span class="sc">-</span> birth_date) <span class="sc">/</span> <span class="fl">365.25</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, age, sex, job, town, start_date, distance_km, mood)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>3. Check how identifiable the participants still are.</strong> The quasi-identifiers are the variables that someone could know about a participant from other sources: age, sex, job, town and the date they started the study. If we count how many participants share each combination of their values, a combination with a count of one means a participant who is alone, and so recognisable to anyone who knows those few facts about them. The size of the smallest group is called <span class="math inline">\(k\)</span>; a dataset in which every combination is shared by at least <span class="math inline">\(k\)</span> participants is said to be <strong><span class="math inline">\(k\)</span>-anonymous</strong>. A common rule of thumb asks for <span class="math inline">\(k\)</span> of at least 5, but the right value depends on the data and on who might try.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>check_k <span class="ot">&lt;-</span> <span class="cf">function</span>(data, ...) {</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">count</span>(...) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">groups =</span> <span class="fu">n</span>(), <span class="at">alone =</span> <span class="fu">sum</span>(n <span class="sc">==</span> <span class="dv">1</span>), <span class="at">k =</span> <span class="fu">min</span>(n))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>research <span class="sc">|&gt;</span> <span class="fu">check_k</span>(age, sex, job, town)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   groups alone     k</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    146   142     1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Without a single name, 142 of the 150 participants are alone in their combination of age, sex, job and town. <a href="#fig-uniqueness" class="quarto-xref">Figure&nbsp;<span>31.1</span></a> shows how fast this happens. Sex alone identifies nobody; adding age in years, then the town, then the job, makes almost every participant unique.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-uniqueness" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-uniqueness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="sharing-code-data_files/figure-html/fig-uniqueness-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uniqueness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;31.1: Percentage of the 150 simulated participants who are the only ones with their combination of values, as quasi-identifiers are added one at a time. Each variable alone is harmless; together they single out almost everyone.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>4. Coarsen the quasi-identifiers, and check again.</strong> Exact ages become age bands with <code>cut()</code>, the town becomes one of two areas (the mainland or the islands), and rare jobs are grouped as “other” with <code>fct_lump_min()</code>. The start date is dropped: if the analysis needed the days of the study, the day of participation (1 to 28) would replace the calendar date.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>shared <span class="ot">&lt;-</span> research <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">age_band =</span> <span class="fu">cut</span>(age, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">17</span>, <span class="dv">29</span>, <span class="dv">44</span>, <span class="dv">59</span>, <span class="cn">Inf</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"18-29"</span>, <span class="st">"30-44"</span>, <span class="st">"45-59"</span>, <span class="st">"60+"</span>)),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">area =</span> <span class="fu">if_else</span>(town <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Mestre"</span>, <span class="st">"Marghera"</span>), <span class="st">"mainland"</span>, <span class="st">"islands"</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">job =</span> <span class="fu">fct_lump_min</span>(job, <span class="at">min =</span> <span class="dv">10</span>, <span class="at">other_level =</span> <span class="st">"other"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, age_band, sex, job, area, distance_km, mood)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>shared <span class="sc">|&gt;</span> <span class="fu">check_k</span>(age_band, sex, job, area)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   groups alone     k</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     66    30     1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The coarsening helps, but 30 participants are still alone. With 150 participants there are simply too many combinations of four variables for each to be shared by several people. A choice is needed: either the job is dropped from the shared dataset, or the dataset is not shared openly. Without the job, the smallest group has 6 participants:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>shared <span class="sc">|&gt;</span> <span class="fu">check_k</span>(age_band, sex, area)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   groups alone     k</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     16     0     6</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Whether the job can be dropped depends on the research question. If the study was about stress in different occupations, removing it would make the shared data useless for checking the main result, and a controlled-access repository would be the better choice. This trade-off between how useful and how safe a dataset is cannot be avoided. Every bit of coarsening removes information that someone might have wanted.</p>
+<p><strong>5. Share the dataset, the codebook and the code, but not the key.</strong> The file <code>shared</code>, without the job, can go to a repository with a codebook that explains the age bands and the two areas. The key stays with the research team, for as long as the data management plan says, and is then destroyed. The script that prepared the data can be shared too, but read it first: a script that recodes <code>"gondolier"</code> into <code>"other"</code> tells everyone that one of the participants was a gondolier.</p>
+</section>
+<section id="what-k-anonymity-does-not-guarantee" class="level3">
+<h3 class="anchored" data-anchor-id="what-k-anonymity-does-not-guarantee">What <span class="math inline">\(k\)</span>-anonymity does not guarantee</h3>
+<p>Counting combinations is a useful check, and an easy one in R, but it is not a guarantee. If all five participants in a group have a very low mood score, knowing that someone is in the group reveals their score even though nobody is alone. A dataset with many variables, such as daily ratings over four weeks, can also make participants unique through their pattern of answers rather than through their demographics, as in the Netflix case. For data at the bottom of <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>31.2</span></a>, these checks are a starting point. The other options described in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> may then be safer: a <strong>controlled-access repository</strong>, where other researchers apply for access and sign an agreement on how they will use the data; <strong>synthetic data</strong>, generated to reproduce selected statistical features of the original dataset without containing real participants; or, when nothing else is possible, sharing the code, the codebook and the materials without the participant-level data. Specialised tools exist for assessing and reducing the risk of disclosure, and for large or sensitive datasets it is worth involving the data protection officer of the institution.</p>
+</section>
+</section>
+<section id="before-you-share" class="level2" data-number="31.4">
+<h2 data-number="31.4" class="anchored" data-anchor-id="before-you-share"><span class="header-section-number">31.4</span> Before you share</h2>
+<p>A short checklist, to adapt to each project:</p>
+<ul>
+<li><strong>Code.</strong> Does it run from start to finish on another computer, with relative paths? Are the package versions recorded? Does it contain passwords, keys, personal paths, comments about participants or pasted data? Does it have a licence, and is it ours to license?</li>
+<li><strong>Data.</strong> Did the participants consent to this kind of sharing? Have the direct identifiers been removed and the key stored apart? Is every variable needed? Have free text and exact dates been removed or checked? How small is the smallest group of quasi-identifiers, and what could someone learn from it? Is open access appropriate, or would controlled access be safer?</li>
+<li><strong>Documentation.</strong> Is there a README and a codebook? Is the version behind the published result archived with a DOI? Is there a licence for the data?</li>
+</ul>
+</section>
+<section id="further-reading" class="level2" data-number="31.5">
+<h2 data-number="31.5" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">31.5</span> Further reading</h2>
+<ul>
+<li>J. M. Wicherts, D. Borsboom, J. Kats &amp; D. Molenaar (2006), <em>The poor availability of psychological research data for reanalysis</em>, American Psychologist, 61(7), 726–728, <a href="https://doi.org/10.1037/0003-066X.61.7.726" class="uri">https://doi.org/10.1037/0003-066X.61.7.726</a>.</li>
+<li>L. Tedersoo et al.&nbsp;(2021), <em>Data sharing practices and data availability upon request differ across scientific disciplines</em>, Scientific Data, 8, 192, <a href="https://doi.org/10.1038/s41597-021-00981-0" class="uri">https://doi.org/10.1038/s41597-021-00981-0</a>.</li>
+<li>T. E. Hardwicke et al.&nbsp;(2018), <em>Data availability, reusability, and analytic reproducibility: Evaluating the impact of a mandatory open data policy at the journal Cognition</em>, Royal Society Open Science, 5(8), 180448, <a href="https://doi.org/10.1098/rsos.180448" class="uri">https://doi.org/10.1098/rsos.180448</a>.</li>
+<li>A. Trisovic, M. K. Lau, T. Pasquier &amp; M. Crosas (2022), <em>A large-scale study on research code quality and execution</em>, Scientific Data, 9, 60, <a href="https://doi.org/10.1038/s41597-022-01143-6" class="uri">https://doi.org/10.1038/s41597-022-01143-6</a>.</li>
+<li>A. Morin, J. Urban &amp; P. Sliz (2012), <em>A quick guide to software licensing for the scientist-programmer</em>, PLoS Computational Biology, 8(7), e1002598, <a href="https://doi.org/10.1371/journal.pcbi.1002598" class="uri">https://doi.org/10.1371/journal.pcbi.1002598</a>.</li>
+<li>R. Di Cosmo &amp; S. Zacchiroli (2017), <em>Software Heritage: Why and how to preserve software source code</em>, 14th International Conference on Digital Preservation (iPRES 2017), Kyoto, <a href="https://hal.science/hal-01590958" class="uri">https://hal.science/hal-01590958</a>.</li>
+<li>N. Barnes (2010), <em>Publish your computer code: It is good enough</em>, Nature, 467, 753, <a href="https://doi.org/10.1038/467753a" class="uri">https://doi.org/10.1038/467753a</a>.</li>
+<li>D. Nüst &amp; S. J. Eglen (2021), <em>CODECHECK: An Open Science initiative for the independent execution of computations underlying research articles during peer review to improve reproducibility</em>, F1000Research, 10, 253, <a href="https://doi.org/10.12688/f1000research.51738.2" class="uri">https://doi.org/10.12688/f1000research.51738.2</a>.</li>
+<li>D. S. Chawla (2020), <em>Critiqued coronavirus simulation gets thumbs up from code-checking efforts</em>, Nature, 582, 323, <a href="https://doi.org/10.1038/d41586-020-01685-y" class="uri">https://doi.org/10.1038/d41586-020-01685-y</a>.</li>
+<li>L. Sweeney (2000), <em>Simple demographics often identify people uniquely</em>, Carnegie Mellon University, Data Privacy Working Paper 3, <a href="https://dataprivacylab.org/projects/identifiability/paper1.pdf" class="uri">https://dataprivacylab.org/projects/identifiability/paper1.pdf</a>.</li>
+<li>Y.-A. de Montjoye, C. A. Hidalgo, M. Verleysen &amp; V. D. Blondel (2013), <em>Unique in the crowd: The privacy bounds of human mobility</em>, Scientific Reports, 3, 1376, <a href="https://doi.org/10.1038/srep01376" class="uri">https://doi.org/10.1038/srep01376</a>.</li>
+<li>A. Narayanan &amp; V. Shmatikov (2008), <em>Robust de-anonymization of large sparse datasets</em>, in <em>2008 IEEE Symposium on Security and Privacy</em>, 111–125, <a href="https://doi.org/10.1109/SP.2008.33" class="uri">https://doi.org/10.1109/SP.2008.33</a>. A free earlier version is on arXiv as <em>How to break anonymity of the Netflix Prize dataset</em>, <a href="https://arxiv.org/abs/cs/0610105" class="uri">https://arxiv.org/abs/cs/0610105</a>.</li>
+<li>L. Rocher, J. M. Hendrickx &amp; Y.-A. de Montjoye (2019), <em>Estimating the success of re-identifications in incomplete datasets using generative models</em>, Nature Communications, 10, 3069, <a href="https://doi.org/10.1038/s41467-019-10933-3" class="uri">https://doi.org/10.1038/s41467-019-10933-3</a>.</li>
+<li>M. N. Meyer (2018), <em>Practical tips for ethical data sharing</em>, Advances in Methods and Practices in Psychological Science, 1(1), 131–144, <a href="https://doi.org/10.1177/2515245917747656" class="uri">https://doi.org/10.1177/2515245917747656</a>.</li>
+<li>R. O. Gilmore, J. L. Kennedy &amp; K. E. Adolph (2018), <em>Practical solutions for sharing data and materials from psychological research</em>, Advances in Methods and Practices in Psychological Science, 1(1), 121–130, <a href="https://doi.org/10.1177/2515245917746500" class="uri">https://doi.org/10.1177/2515245917746500</a>.</li>
+</ul>
+</section>
+<section id="exercises" class="level2" data-number="31.6">
+<h2 data-number="31.6" class="anchored" data-anchor-id="exercises"><span class="header-section-number">31.6</span> Exercises</h2>
+<p>1. For each of the following, which licence from <a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>31.1</span></a> would you choose, and why? (a) The R scripts behind a published study on reaction times. (b) An R package for scoring a questionnaire, which you want companies to be able to use in their apps. (c) The same package, if you want any improved version to stay open. (d) The anonymised dataset of the study in (a). In which of these cases might the choice not be yours?</p>
+<p>2. Using the <code>research</code> data of this chapter, run <code>check_k()</code> on age band, sex and the original <code>town</code> (seven towns instead of two areas). How many participants are alone? Then try three age bands instead of four. Which combination of choices gives <span class="math inline">\(k \geq 5\)</span> while keeping the most information?</p>
+<p>3. For each of these datasets, place it in <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>31.2</span></a> and say how you would share it (openly, in a controlled-access repository, as synthetic data, or only the code and codebook): (a) accuracy and response times of 40 students in a visual-search task; (b) a survey of 300 employees of one hospital on burnout, with ward, role and years of service; (c) a year of smartwatch data (heart rate, sleep, steps with GPS) from 25 people with epilepsy.</p>
+<p>4. The following script is about to be pushed to a public GitHub repository. List everything in it that should not be published, and say how you would fix each problem.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Analysis of the stress-at-work study</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>db_password <span class="ot">&lt;-</span> <span class="st">"Stress2026!"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"C:/Users/anna.rossi/Hospital/stress_raw_with_names.csv"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># P031 (the head nurse of ward 3) asked to withdraw, removed by hand</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> data <span class="sc">|&gt;</span> <span class="fu">filter</span>(id <span class="sc">!=</span> <span class="st">"P031"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>outliers <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"P007"</span>, <span class="st">"P112"</span>)  <span class="co"># P112 was on sick leave for depression</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/intro-to-behds\.github\.io\/behdsbook-part-2\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../interpretation/credible-evidence.html" class="pagination-link" aria-label="Can We Trust the Evidence? Replication and Open Science">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../work-in-progress.html" class="pagination-link" aria-label="Work in Progress">
+        <span class="nav-page-text">Work in Progress</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Introduction to Behavioural Data Science, adapted from Rafael A. Irizarry’s Introduction to Data Science</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/interpretation/sharing-code-data.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>This book was built with <a href="https://quarto.org/">Quarto</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
