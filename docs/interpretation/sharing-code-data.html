@@ -8,7 +8,7 @@
 
 <meta name="author" content="Rafael A. Irizarry (original); adapted by Giorgio Arcara for Behavioural Data Science">
 
-<title>32&nbsp; Sharing Code and Data – Introduction to Behavioural Data Science</title>
+<title>33&nbsp; Sharing Code and Data – Introduction to Behavioural Data Science</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -148,7 +148,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -447,8 +447,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../linear-models/model-building.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -471,19 +477,19 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
   </div>
 </li>
       </ul>
@@ -504,15 +510,15 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-sharing-not-enough" id="toc-sec-sharing-not-enough" class="nav-link active" data-scroll-target="#sec-sharing-not-enough"><span class="header-section-number">32.1</span> Sharing is not the same as being checkable</a></li>
-  <li><a href="#sec-sharing-code" id="toc-sec-sharing-code" class="nav-link" data-scroll-target="#sec-sharing-code"><span class="header-section-number">32.2</span> Sharing code</a>
+  <li><a href="#sec-sharing-not-enough" id="toc-sec-sharing-not-enough" class="nav-link active" data-scroll-target="#sec-sharing-not-enough"><span class="header-section-number">33.1</span> Sharing is not the same as being checkable</a></li>
+  <li><a href="#sec-sharing-code" id="toc-sec-sharing-code" class="nav-link" data-scroll-target="#sec-sharing-code"><span class="header-section-number">33.2</span> Sharing code</a>
   <ul class="collapse">
   <li><a href="#where-to-share-it" id="toc-where-to-share-it" class="nav-link" data-scroll-target="#where-to-share-it">Where to share it</a></li>
   <li><a href="#sec-licences" id="toc-sec-licences" class="nav-link" data-scroll-target="#sec-licences">Licences</a></li>
   <li><a href="#usually-the-easy-part" id="toc-usually-the-easy-part" class="nav-link" data-scroll-target="#usually-the-easy-part">Usually the easy part</a></li>
   <li><a href="#sec-code-product" id="toc-sec-code-product" class="nav-link" data-scroll-target="#sec-code-product">When the code is the product</a></li>
   </ul></li>
-  <li><a href="#sec-sharing-data" id="toc-sec-sharing-data" class="nav-link" data-scroll-target="#sec-sharing-data"><span class="header-section-number">32.3</span> Sharing data</a>
+  <li><a href="#sec-sharing-data" id="toc-sec-sharing-data" class="nav-link" data-scroll-target="#sec-sharing-data"><span class="header-section-number">33.3</span> Sharing data</a>
   <ul class="collapse">
   <li><a href="#sharing-should-be-the-default" id="toc-sharing-should-be-the-default" class="nav-link" data-scroll-target="#sharing-should-be-the-default">Sharing should be the default</a></li>
   <li><a href="#removing-names-is-not-enough" id="toc-removing-names-is-not-enough" class="nav-link" data-scroll-target="#removing-names-is-not-enough">Removing names is not enough</a></li>
@@ -521,18 +527,18 @@ window.Quarto = {
   <li><a href="#sec-sharing-pipeline" id="toc-sec-sharing-pipeline" class="nav-link" data-scroll-target="#sec-sharing-pipeline">A responsible data pipeline</a></li>
   <li><a href="#what-k-anonymity-does-not-guarantee" id="toc-what-k-anonymity-does-not-guarantee" class="nav-link" data-scroll-target="#what-k-anonymity-does-not-guarantee">What <span class="math inline">\(k\)</span>-anonymity does not guarantee</a></li>
   </ul></li>
-  <li><a href="#before-you-share" id="toc-before-you-share" class="nav-link" data-scroll-target="#before-you-share"><span class="header-section-number">32.4</span> Before you share</a></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">32.5</span> Further reading</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">32.6</span> Exercises</a></li>
+  <li><a href="#before-you-share" id="toc-before-you-share" class="nav-link" data-scroll-target="#before-you-share"><span class="header-section-number">33.4</span> Before you share</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">33.5</span> Further reading</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">33.6</span> Exercises</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/interpretation/sharing-code-data.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../interpretation/intro-interpretation.html">Interpreting Evidence</a></li><li class="breadcrumb-item"><a href="../interpretation/sharing-code-data.html"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-sharing-code-data" class="quarto-section-identifier"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></h1>
+<h1 class="title"><span id="sec-sharing-code-data" class="quarto-section-identifier"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></h1>
 </div>
 
 
@@ -556,10 +562,10 @@ window.Quarto = {
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the chunks of this chapter depend on each other and run in seconds: no cache</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The previous chapter ended with a list of practices that make evidence more credible. One of them was to share the code, the materials and, as far as privacy allows, the data. This chapter looks at that advice more closely. Sharing is what turns <em>reproducible</em> (<a href="credible-evidence.html#tbl-three-r" class="quarto-xref">Table&nbsp;<span>31.1</span></a>) from a claim into something other people can check: if the data and the code are available, anyone can run the analysis again and see whether they get the same numbers.</p>
+<p>The previous chapter ended with a list of practices that make evidence more credible. One of them was to share the code, the materials and, as far as privacy allows, the data. This chapter looks at that advice more closely. Sharing is what turns <em>reproducible</em> (<a href="credible-evidence.html#tbl-three-r" class="quarto-xref">Table&nbsp;<span>32.1</span></a>) from a claim into something other people can check: if the data and the code are available, anyone can run the analysis again and see whether they get the same numbers.</p>
 <p>The case for sharing is strong, and this chapter makes it. But sharing is also often presented as a simple good, to be done as widely as possible, and it is not that simple. Shared code that does not run checks nothing. Code comes with legal conditions that decide what others may do with it, and sometimes there are good reasons not to make it public. Data come from people, and a dataset that looks anonymous may still identify some of them. None of this is an argument against sharing. This chapter is about how to share well.</p>
-<section id="sec-sharing-not-enough" class="level2" data-number="32.1">
-<h2 data-number="32.1" class="anchored" data-anchor-id="sec-sharing-not-enough"><span class="header-section-number">32.1</span> Sharing is not the same as being checkable</h2>
+<section id="sec-sharing-not-enough" class="level2" data-number="33.1">
+<h2 data-number="33.1" class="anchored" data-anchor-id="sec-sharing-not-enough"><span class="header-section-number">33.1</span> Sharing is not the same as being checkable</h2>
 <p>For a long time, the usual promise in psychology articles was that the data were “available from the authors on request”. In 2006, Wicherts and colleagues tested that promise: they e-mailed the authors of 141 articles recently published in journals of the American Psychological Association, asking for the data to reanalyse them. Despite repeated requests, they received the data of only about a quarter of the studies, although the authors had committed, under the ethical principles of that association, to share their data with other researchers for reanalysis. Fifteen years later, a study across nine scientific disciplines reached the same conclusion: “available on request” often means not available, and the authors suggested that journals should stop accepting it (Tedersoo et al., 2021).</p>
 <p>Sharing data publicly solves that problem, but not all the others. When the journal <em>Cognition</em> made open data mandatory in 2015, the proportion of articles with a data-availability statement rose from about a quarter to about three quarters. Hardwicke and colleagues (2018) then looked inside the shared files. Many of them could not be reused, because files were missing or the variables were not explained. For the articles whose data could be reused, the team tried to reproduce the main numbers. In many articles they succeeded only with the original authors’ help, and in more than a third of them at least one value could not be reproduced at all. The conclusions of the articles were not seriously affected, but nobody could have known that without trying.</p>
 <p>Code has the same problem. Trisovic and colleagues (2022) collected more than 9,000 R scripts shared with published studies in the Harvard Dataverse repository and simply ran them. About three quarters of them stopped with an error. After some automatic cleaning of the code, more than half still failed. Many of the errors were mundane, such as packages that were not installed or files that could not be found, and could have been prevented with good coding practices.</p>
@@ -572,8 +578,8 @@ window.Quarto = {
 </ul>
 <p>The chapter on <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/reproducible-projects.html">reproducible projects</a> in Part 1 shows how to organise a project in this way. A project organised like that is already most of the way to being shareable.</p>
 </section>
-<section id="sec-sharing-code" class="level2" data-number="32.2">
-<h2 data-number="32.2" class="anchored" data-anchor-id="sec-sharing-code"><span class="header-section-number">32.2</span> Sharing code</h2>
+<section id="sec-sharing-code" class="level2" data-number="33.2">
+<h2 data-number="33.2" class="anchored" data-anchor-id="sec-sharing-code"><span class="header-section-number">33.2</span> Sharing code</h2>
 <section id="where-to-share-it" class="level3">
 <h3 class="anchored" data-anchor-id="where-to-share-it">Where to share it</h3>
 <p>The most common place to share code is <a href="https://github.com">GitHub</a>, introduced in the chapter on <a href="https://intro-to-behds.github.io/behdsbook-part-1/productivity/git.html">Git and GitHub</a> in Part 1. Because Git keeps the whole history of a project, others can see not only the final version of the code but how it got there. The Open Science Framework (<a href="https://osf.io">OSF</a>) is common in psychology, and it can hold the code together with the preregistration, the materials and the data.</p>
@@ -582,11 +588,11 @@ window.Quarto = {
 <section id="sec-licences" class="level3">
 <h3 class="anchored" data-anchor-id="sec-licences">Licences</h3>
 <p>Putting code on the internet does not, by itself, allow anyone to use it. In most countries, the person who writes a piece of code automatically holds its copyright. If a repository has no licence, the default is <em>all rights reserved</em>: others can read the code, and GitHub’s terms let them view and fork a public repository on GitHub, but they have no right to reuse it in their own work. This surprises many researchers, who think that public means free to use. A <strong>licence</strong> is the text, usually in a file called <code>LICENSE</code>, that says what others may do with the code and under which conditions.</p>
-<p>Licences for code fall into two broad families (<a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>32.1</span></a>). <strong>Permissive</strong> licences, such as MIT and Apache 2.0, let anyone reuse and modify the code, including in closed commercial software, as long as the original copyright notice is kept. <strong>Copyleft</strong> licences, such as the GNU General Public Licence (GPL), also let anyone reuse and modify the code, but anyone who distributes a modified version must release it under the same licence, with its source code. Copyleft keeps derived software open; permissive licences maximise reuse, including by companies who will not share their changes. Neither is better in general: it is a choice about what we want to happen to our work.</p>
+<p>Licences for code fall into two broad families (<a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>33.1</span></a>). <strong>Permissive</strong> licences, such as MIT and Apache 2.0, let anyone reuse and modify the code, including in closed commercial software, as long as the original copyright notice is kept. <strong>Copyleft</strong> licences, such as the GNU General Public Licence (GPL), also let anyone reuse and modify the code, but anyone who distributes a modified version must release it under the same licence, with its source code. Copyleft keeps derived software open; permissive licences maximise reuse, including by companies who will not share their changes. Neither is better in general: it is a choice about what we want to happen to our work.</p>
 <div id="tbl-licences" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-licences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;32.1: Common licences for code and data, simplified. The exact conditions are in the text of each licence.
+Table&nbsp;33.1: Common licences for code and data, simplified. The exact conditions are in the text of each licence.
 </figcaption>
 <div aria-describedby="tbl-licences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -702,11 +708,11 @@ Table&nbsp;32.1: Common licences for code and data, simplified. The exact condit
 <p>The distinction that matters is between <strong>the code behind a scientific claim</strong> and <strong>the code of a product</strong>. The first should be shared, because a claim that cannot be checked is weaker evidence. The second may have good reasons to stay closed, but then the claims made about it need some other form of independent checking.</p>
 </section>
 </section>
-<section id="sec-sharing-data" class="level2" data-number="32.3">
-<h2 data-number="32.3" class="anchored" data-anchor-id="sec-sharing-data"><span class="header-section-number">32.3</span> Sharing data</h2>
+<section id="sec-sharing-data" class="level2" data-number="33.3">
+<h2 data-number="33.3" class="anchored" data-anchor-id="sec-sharing-data"><span class="header-section-number">33.3</span> Sharing data</h2>
 <section id="sharing-should-be-the-default" class="level3">
 <h3 class="anchored" data-anchor-id="sharing-should-be-the-default">Sharing should be the default</h3>
-<p>Most behavioural datasets can be shared, and should be. A dataset of reaction times and accuracy from a Stroop task, with a participant code, an age band and the experimental condition, says almost nothing about any person. Sharing it costs little, and it allows others to check the analysis, combine it with other studies in a meta-analysis (<a href="credible-evidence.html" class="quarto-xref"><span>Chapter 31</span></a>), or ask new questions. It also respects the time participants gave: data that sit on one computer are used once, and lost when the computer is replaced.</p>
+<p>Most behavioural datasets can be shared, and should be. A dataset of reaction times and accuracy from a Stroop task, with a participant code, an age band and the experimental condition, says almost nothing about any person. Sharing it costs little, and it allows others to check the analysis, combine it with other studies in a meta-analysis (<a href="credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), or ask new questions. It also respects the time participants gave: data that sit on one computer are used once, and lost when the computer is replaced.</p>
 <p>Shared data are useful if they can be found and understood, which is the point of the FAIR principles and of a data management plan (both in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>): a repository that gives the dataset a DOI (OSF, Zenodo, or a field-specific archive), a codebook, and a licence. For data, CC BY (reuse with credit) or CC0 (no conditions) are the usual choices.</p>
 </section>
 <section id="removing-names-is-not-enough" class="level3">
@@ -722,11 +728,11 @@ Table&nbsp;32.1: Common licences for code and data, simplified. The exact condit
 </section>
 <section id="the-risk-depends-on-the-data" class="level3">
 <h3 class="anchored" data-anchor-id="the-risk-depends-on-the-data">The risk depends on the data</h3>
-<p>None of this means that every dataset is dangerous. The risk depends on two things: how easy it is to identify someone, and how much harm it would do if they were identified (<a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>32.2</span></a>).</p>
+<p>None of this means that every dataset is dangerous. The risk depends on two things: how easy it is to identify someone, and how much harm it would do if they were identified (<a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>33.2</span></a>).</p>
 <div id="tbl-data-risk" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-risk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;32.2: The risk of sharing a dataset depends on how easy it is to identify someone and on the harm that identification would cause. A simplified guide, not a classification.
+Table&nbsp;33.2: The risk of sharing a dataset depends on how easy it is to identify someone and on the harm that identification would cause. A simplified guide, not a classification.
 </figcaption>
 <div aria-describedby="tbl-data-risk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -870,7 +876,7 @@ Table&nbsp;32.2: The risk of sharing a dataset depends on how easy it is to iden
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    146   142     1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Without a single name, 142 of the 150 participants are alone in their combination of age, sex, job and town. <a href="#fig-uniqueness" class="quarto-xref">Figure&nbsp;<span>32.1</span></a> shows how fast this happens. Sex alone identifies nobody; adding age in years, then the town, then the job, makes almost every participant unique.</p>
+<p>Without a single name, 142 of the 150 participants are alone in their combination of age, sex, job and town. <a href="#fig-uniqueness" class="quarto-xref">Figure&nbsp;<span>33.1</span></a> shows how fast this happens. Sex alone identifies nobody; adding age in years, then the town, then the job, makes almost every participant unique.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-uniqueness" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -879,7 +885,7 @@ Table&nbsp;32.2: The risk of sharing a dataset depends on how easy it is to iden
 <img src="sharing-code-data_files/figure-html/fig-uniqueness-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uniqueness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;32.1: Percentage of the 150 simulated participants who are the only ones with their combination of values, as quasi-identifiers are added one at a time. Each variable alone is harmless; together they single out almost everyone.
+Figure&nbsp;33.1: Percentage of the 150 simulated participants who are the only ones with their combination of values, as quasi-identifiers are added one at a time. Each variable alone is harmless; together they single out almost everyone.
 </figcaption>
 </figure>
 </div>
@@ -913,11 +919,11 @@ Figure&nbsp;32.1: Percentage of the 150 simulated participants who are the only 
 </section>
 <section id="what-k-anonymity-does-not-guarantee" class="level3">
 <h3 class="anchored" data-anchor-id="what-k-anonymity-does-not-guarantee">What <span class="math inline">\(k\)</span>-anonymity does not guarantee</h3>
-<p>Counting combinations is a useful check, and an easy one in R, but it is not a guarantee. If all five participants in a group have a very low mood score, knowing that someone is in the group reveals their score even though nobody is alone. A dataset with many variables, such as daily ratings over four weeks, can also make participants unique through their pattern of answers rather than through their demographics, as in the Netflix case. For data at the bottom of <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>32.2</span></a>, these checks are a starting point. The other options described in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> may then be safer: a <strong>controlled-access repository</strong>, where other researchers apply for access and sign an agreement on how they will use the data; <strong>synthetic data</strong>, generated to reproduce selected statistical features of the original dataset without containing real participants; or, when nothing else is possible, sharing the code, the codebook and the materials without the participant-level data. Specialised tools exist for assessing and reducing the risk of disclosure, and for large or sensitive datasets it is worth involving the data protection officer of the institution.</p>
+<p>Counting combinations is a useful check, and an easy one in R, but it is not a guarantee. If all five participants in a group have a very low mood score, knowing that someone is in the group reveals their score even though nobody is alone. A dataset with many variables, such as daily ratings over four weeks, can also make participants unique through their pattern of answers rather than through their demographics, as in the Netflix case. For data at the bottom of <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>33.2</span></a>, these checks are a starting point. The other options described in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> may then be safer: a <strong>controlled-access repository</strong>, where other researchers apply for access and sign an agreement on how they will use the data; <strong>synthetic data</strong>, generated to reproduce selected statistical features of the original dataset without containing real participants; or, when nothing else is possible, sharing the code, the codebook and the materials without the participant-level data. Specialised tools exist for assessing and reducing the risk of disclosure, and for large or sensitive datasets it is worth involving the data protection officer of the institution.</p>
 </section>
 </section>
-<section id="before-you-share" class="level2" data-number="32.4">
-<h2 data-number="32.4" class="anchored" data-anchor-id="before-you-share"><span class="header-section-number">32.4</span> Before you share</h2>
+<section id="before-you-share" class="level2" data-number="33.4">
+<h2 data-number="33.4" class="anchored" data-anchor-id="before-you-share"><span class="header-section-number">33.4</span> Before you share</h2>
 <p>A short checklist, to adapt to each project:</p>
 <ul>
 <li><strong>Code.</strong> Does it run from start to finish on another computer, with relative paths? Are the package versions recorded? Does it contain passwords, keys, personal paths, comments about participants or pasted data? Does it have a licence, and is it ours to license?</li>
@@ -925,8 +931,8 @@ Figure&nbsp;32.1: Percentage of the 150 simulated participants who are the only 
 <li><strong>Documentation.</strong> Is there a README and a codebook? Is the version behind the published result archived with a DOI? Is there a licence for the data?</li>
 </ul>
 </section>
-<section id="further-reading" class="level2" data-number="32.5">
-<h2 data-number="32.5" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">32.5</span> Further reading</h2>
+<section id="further-reading" class="level2" data-number="33.5">
+<h2 data-number="33.5" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">33.5</span> Further reading</h2>
 <ul>
 <li>J. M. Wicherts, D. Borsboom, J. Kats &amp; D. Molenaar (2006), <em>The poor availability of psychological research data for reanalysis</em>, American Psychologist, 61(7), 726–728, <a href="https://doi.org/10.1037/0003-066X.61.7.726" class="uri">https://doi.org/10.1037/0003-066X.61.7.726</a>.</li>
 <li>L. Tedersoo et al.&nbsp;(2021), <em>Data sharing practices and data availability upon request differ across scientific disciplines</em>, Scientific Data, 8, 192, <a href="https://doi.org/10.1038/s41597-021-00981-0" class="uri">https://doi.org/10.1038/s41597-021-00981-0</a>.</li>
@@ -945,11 +951,11 @@ Figure&nbsp;32.1: Percentage of the 150 simulated participants who are the only 
 <li>R. O. Gilmore, J. L. Kennedy &amp; K. E. Adolph (2018), <em>Practical solutions for sharing data and materials from psychological research</em>, Advances in Methods and Practices in Psychological Science, 1(1), 121–130, <a href="https://doi.org/10.1177/2515245917746500" class="uri">https://doi.org/10.1177/2515245917746500</a>.</li>
 </ul>
 </section>
-<section id="exercises" class="level2" data-number="32.6">
-<h2 data-number="32.6" class="anchored" data-anchor-id="exercises"><span class="header-section-number">32.6</span> Exercises</h2>
-<p>1. For each of the following, which licence from <a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>32.1</span></a> would you choose, and why? (a) The R scripts behind a published study on reaction times. (b) An R package for scoring a questionnaire, which you want companies to be able to use in their apps. (c) The same package, if you want any improved version to stay open. (d) The anonymised dataset of the study in (a). In which of these cases might the choice not be yours?</p>
+<section id="exercises" class="level2" data-number="33.6">
+<h2 data-number="33.6" class="anchored" data-anchor-id="exercises"><span class="header-section-number">33.6</span> Exercises</h2>
+<p>1. For each of the following, which licence from <a href="#tbl-licences" class="quarto-xref">Table&nbsp;<span>33.1</span></a> would you choose, and why? (a) The R scripts behind a published study on reaction times. (b) An R package for scoring a questionnaire, which you want companies to be able to use in their apps. (c) The same package, if you want any improved version to stay open. (d) The anonymised dataset of the study in (a). In which of these cases might the choice not be yours?</p>
 <p>2. Using the <code>research</code> data of this chapter, run <code>check_k()</code> on age band, sex and the original <code>town</code> (seven towns instead of two areas). How many participants are alone? Then try three age bands instead of four. Which combination of choices gives <span class="math inline">\(k \geq 5\)</span> while keeping the most information?</p>
-<p>3. For each of these datasets, place it in <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>32.2</span></a> and say how you would share it (openly, in a controlled-access repository, as synthetic data, or only the code and codebook): (a) accuracy and response times of 40 students in a visual-search task; (b) a survey of 300 employees of one hospital on burnout, with ward, role and years of service; (c) a year of smartwatch data (heart rate, sleep, steps with GPS) from 25 people with epilepsy.</p>
+<p>3. For each of these datasets, place it in <a href="#tbl-data-risk" class="quarto-xref">Table&nbsp;<span>33.2</span></a> and say how you would share it (openly, in a controlled-access repository, as synthetic data, or only the code and codebook): (a) accuracy and response times of 40 students in a visual-search task; (b) a survey of 300 employees of one hospital on burnout, with ward, role and years of service; (c) a year of smartwatch data (heart rate, sleep, steps with GPS) from 25 people with epilepsy.</p>
 <p>4. The following script is about to be pushed to a public GitHub repository. List everything in it that should not be published, and say how you would fix each problem.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Analysis of the stress-at-work study</span></span>
@@ -1367,7 +1373,7 @@ Figure&nbsp;32.1: Percentage of the 150 simulated participants who are the only 
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
       <a href="../interpretation/credible-evidence.html" class="pagination-link" aria-label="Can We Trust the Evidence? Replication and Open Science">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span>
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

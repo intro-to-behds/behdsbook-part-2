@@ -1,0 +1,631 @@
+# Building and Comparing Models {#sec-model-building}
+
+_Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*._
+
+:::{.callout-warning}
+## Draft
+This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
+:::
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
+
+```{r}
+#| message: false
+#| echo: false
+#| cache: false
+library(tidyverse)
+library(behdslabs)
+fmt <- function(x, digits = 1) formatC(x, format = "f", digits = digits)
+fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format = "f", digits = 3))
+p_txt <- function(p) sub("= ", "", fmt_p(p))
+```
+
+The previous chapter showed how to read, check and report a model with several predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.
+
+We use the same data as in the previous chapters:
+
+```{r}
+engagement <- app_engagement_experiment |>
+  filter(!is.na(consistency_index)) |>
+  mutate(ui_version = relevel(ui_version, ref = "standard")) |>
+  select(engagement = engagement_score, consistency = consistency_index,
+         error_rate = error_rate_pct, sex, ui_version)
+```
+
+## The model comes from the question {#sec-model-definition}
+
+The same data can be analysed with many models, and each answers a different question. `engagement ~ ui_version` asks whether the redesign changed engagement; `engagement ~ ui_version * sex` asks whether it changed it differently for women and men; `engagement ~ consistency + sex` asks how consistency relates to engagement among people of the same sex. The model comes from the question and from the design, not from the data: a formula is a hypothesis, not a default. Write down which question each model answers before fitting it, and never use `y ~ .` (all the columns), which is not a question.
+
+Two goals set two different sets of rules (see also @sec-association-not-causation):
+
+| | Explanation | Prediction |
+|---|---|---|
+| Goal | estimate one effect and its uncertainty | predict new cases well |
+| Which variables | chosen in advance, from what we know about the causes | whatever predicts, judged on new data |
+| How to judge the model | is the effect estimated without bias, and how precisely? | how large is the error on data the model has not seen? |
+
+Most questions in behavioural research are about explanation, and this chapter is mostly about them. Machine learning is mostly about prediction (see the optional section at the end).
+
+### What can a third variable be?
+
+```{r}
+#| echo: false
+b_unadj <- coef(lm(engagement ~ consistency, data = engagement))[["consistency"]]
+b_adj <- coef(lm(engagement ~ consistency + sex, data = engagement))[["consistency"]]
+```
+
+In @sec-mr-several-predictors, the slope of consistency was `r fmt(b_unadj)` alone and `r fmt(b_adj)` taking sex into account. Is the second number "better"? The statistics cannot say: it depends on what the added variable *is*, which is a causal question. A third variable Z can play four roles in the relation between a predictor X and an outcome Y:
+
+| Z is a… | Causal structure | Should we add it? |
+|---------|------------------|-------------------|
+| confounder | Z causes both X and Y | yes: it removes bias |
+| mediator | X causes Z, which causes Y | not for the total effect of X: it removes part of it |
+| collider | X and Y both cause Z | never: it creates an association that is not there |
+| moderator | Z changes the effect of X on Y | as an interaction (@sec-mr-interactions) |
+
+Sex is a confounder for consistency and engagement: it can affect both, and consistency cannot change it. A **mediator** is the path of an effect: if a mindfulness app improves well-being *through* better sleep, adding sleep to the model removes the effect we want to measure, and what is left is only the *direct* effect, a different question (*Common mistakes* below shows an example). A **collider** is a common effect: if an app store recommends apps with either good design or heavy marketing, then among recommended apps design and marketing are associated, even if they are not associated in general; adding the collider to the model, or selecting on it, creates that association. @sec-association-not-causation discusses all three with examples (*Adjusting is not free*). A **moderator** answers a different question, for whom the effect is larger, and enters the model as an interaction.
+
+### For explanation, decide in advance
+
+Which variables go into a model built to explain is a causal decision, not a statistical one: confounders in; mediators out, if we want the total effect; colliders never. It should be made before seeing the data and written down, ideally in a preregistration (see *What helps* in @sec-credible-evidence). Choosing the covariates after seeing which choice gives the best result is one of the forms of analytic flexibility that make published results unreliable.
+
+## How good is a model? {#sec-model-performance}
+
+"How good is a model?" hides two questions with different answers: how well does it *fit* these data, and how well would it *predict* new data? A model can fit very well and predict badly.
+
+```{r}
+fit <- lm(engagement ~ consistency + sex + ui_version, data = engagement)
+summary(fit)$r.squared
+```
+
+$R^2$ is the share of the variance of the outcome that the model accounts for, on these data: here `r round(100 * summary(fit)$r.squared)`%. It is not the importance of a predictor (@sec-several-predictors), and it has a problem: adding a predictor never lowers it.
+
+### More predictors, higher $R^2$
+
+In this simulation, we add to the model from 1 to 30 predictors made of pure noise, random numbers with no relation to anything:
+
+```{r}
+set.seed(2026)
+noise <- matrix(rnorm(nrow(engagement) * 30), nrow(engagement))
+add_noise <- function(d, z, j) {
+  if (j == 0) d else bind_cols(d, as.data.frame(z[, 1:j, drop = FALSE]))
+}
+noise_formula <- function(j) {
+  reformulate(c("consistency", "sex", "ui_version", if (j > 0) paste0("V", 1:j)),
+              "engagement")
+}
+r2_noise <- map_dfr(0:30, function(j) {
+  s <- summary(lm(noise_formula(j), data = add_noise(engagement, noise, j)))
+  tibble(j, `R²` = s$r.squared, `adjusted R²` = s$adj.r.squared)
+})
+```
+
+```{r model-noise-r2}
+#| fig-height: 3
+#| fig-width: 5.5
+r2_noise |>
+  pivot_longer(-j, names_to = "measure", values_to = "value") |>
+  ggplot(aes(j, value, colour = measure)) +
+  geom_line() +
+  geom_point(size = 1) +
+  labs(x = "pure-noise predictors added to the model", y = NULL, colour = NULL)
+```
+
+Each added predictor is random numbers, yet $R^2$ rises, from `r fmt(r2_noise[["R²"]][1], 3)` to `r fmt(r2_noise[["R²"]][31], 3)`. The **adjusted $R^2$** corrects $R^2$ with a penalty for each coefficient,
+
+$$
+R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
+$$
+
+with $n$ observations and $k$ predictors. Noise predictors no longer help it: it goes from `r fmt(r2_noise[["adjusted R²"]][1], 3)` to `r fmt(r2_noise[["adjusted R²"]][31], 3)`. `summary` prints both, as `Multiple R-squared` and `Adjusted R-squared`.
+
+### Change in $R^2$
+
+The change in $R^2$, $\Delta R^2$, says how much a predictor, or a group of predictors, adds to a model:
+
+```{r}
+fit_small <- lm(engagement ~ consistency + sex, data = engagement)
+summary(fit)$r.squared - summary(fit_small)$r.squared
+```
+
+```{r}
+#| echo: false
+r2 <- function(m) summary(m)$r.squared
+additive <- lm(engagement ~ ui_version + sex, data = engagement)
+interaction <- lm(engagement ~ ui_version * sex, data = engagement)
+p_int <- anova(additive, interaction)$`Pr(>F)`[2]
+```
+
+Adding the interface version raises $R^2$ from `r fmt(r2(fit_small), 2)` to `r fmt(r2(fit), 2)`: it accounts for `r round(100 * (r2(fit) - r2(fit_small)))`% more of the variance. The interface × sex interaction of @sec-emmeans adds only `r fmt(r2(interaction) - r2(additive), 3)`: significant (p `r fmt_p(p_int)`), but small. $\Delta R^2$ compares *nested* models, where the larger contains the smaller, with the same outcome and data; its test is the comparison of models with `anova` (*Comparing models* below).
+
+### Residual standard error
+
+```{r}
+sigma(fit)
+sd(engagement$engagement)
+```
+
+A typical prediction of the model misses by about `r round(sigma(fit))` points; without any predictor, predicting the mean for everyone, it would miss by about `r round(sd(engagement$engagement))`. The residual standard error, `Residual standard error` in `summary` and `sigma` in R, is in the units of the outcome, so it is often easier to judge than $R^2$.
+
+### Overfitting
+
+A model with many predictors learns not only the structure of the data but also the noise of *this* sample. In this simulation, we fit the model of engagement on only 40 randomly chosen users, add 0 to 20 noise predictors, and compute $R^2$ both on the 40 users and on the `r nrow(engagement) - 40` users left out, over 200 random splits:
+
+```{r}
+#| cache: true
+set.seed(2026)
+overfit <- map_dfr(1:200, function(i) {
+  idx <- sample(nrow(engagement), 40)
+  z <- matrix(rnorm(nrow(engagement) * 20), nrow(engagement))
+  map_dfr(c(0, 2, 5, 10, 15, 20), function(j) {
+    d <- add_noise(engagement, z, j)
+    f <- lm(noise_formula(j), data = d[idx, ])
+    new <- d[-idx, ]
+    pred <- predict(f, new)
+    tibble(j, `these 40 users` = summary(f)$r.squared,
+           `the other users` = 1 - sum((new$engagement - pred)^2) /
+             sum((new$engagement - mean(new$engagement))^2))
+  })
+}) |>
+  group_by(j) |>
+  summarise(across(everything(), mean))
+```
+
+```{r model-overfitting}
+#| fig-height: 3
+#| fig-width: 5.5
+overfit |>
+  pivot_longer(-j, names_to = "R² on", values_to = "r2") |>
+  ggplot(aes(j, r2, colour = `R² on`)) +
+  geom_hline(yintercept = 0, linetype = 2) +
+  geom_line() +
+  geom_point() +
+  labs(x = "pure-noise predictors added (model fitted on 40 users)", y = "R²")
+```
+
+```{r}
+#| echo: false
+ov0 <- overfit[overfit$j == 0, ]
+ov20 <- overfit[overfit$j == 20, ]
+```
+
+With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
+
+### AIC and BIC
+
+The *Akaike information criterion* (AIC) and the *Bayesian information criterion* (BIC) measure the fit of a model, through its likelihood, with a penalty for each parameter. Lower is better:
+
+```{r}
+AIC(additive, interaction)
+BIC(additive, interaction)
+```
+
+```{r}
+#| echo: false
+d_aic <- AIC(additive) - AIC(interaction)
+d_bic <- BIC(additive) - BIC(interaction)
+```
+
+Both prefer the model with the interface × sex interaction, AIC by `r fmt(d_aic)` and BIC by `r fmt(d_bic)`. BIC penalizes each parameter more (its penalty grows with $\log n$), so it prefers simpler models. Their values mean nothing on their own: only the differences between models of the same outcome, fitted on the same data, can be read.
+
+### The main measures
+
+| Measure | What it says | Better | In R |
+|---------|-------------|--------|------|
+| $R^2$ | variance explained, on these data | higher, but optimistic | `summary(fit)` |
+| adjusted $R^2$ | $R^2$ penalized for each coefficient | higher | `summary(fit)` |
+| $\Delta R^2$ | what a predictor, or a group, adds | higher | difference of two $R^2$ |
+| residual SE ($\sigma$) | typical error, in the outcome's units | lower | `sigma(fit)` |
+| AIC | fit against complexity | lower | `AIC(m1, m2)` |
+| BIC | the same, with a stronger penalty | lower | `BIC(m1, m2)` |
+| error on new data | how well the model predicts | lower | cross-validation |
+
+The **performance** package computes most of them at once, with `performance::model_performance(fit)`.
+
+## Comparing models {#sec-model-comparison}
+
+Model definition says which variables belong in a model. Model comparison then asks, among a few candidate models defined in advance, whether a term improves the model: an interaction, a factor, a group of control variables.
+
+### Testing a whole term
+
+The `anova` function, applied to two nested models, tests whether the larger one fits significantly better:
+
+```{r}
+anova(additive, interaction)
+```
+
+```{r}
+#| echo: false
+cmp <- anova(additive, interaction)
+t_int <- coef(summary(interaction))["ui_versionredesigned:sexM", "t value"]
+```
+
+Here the larger model adds one term, the interaction, and the F test, F = `r fmt(cmp$F[2], 2)`, is the square of the t statistic of the interaction coefficient (`r fmt(t_int, 2)`). The comparison is more useful when a term has several coefficients, such as a factor with many levels or a group of predictors: it tests them together, which the t tests of `summary` cannot do. A model therefore has tests at three levels:
+
+| Level | Test | In R |
+|-------|------|------|
+| one coefficient | t | `summary(fit)` |
+| one term, or a group of terms | F, comparing two models | `anova(m1, m2)` |
+| the whole model | F, against the mean alone | last line of `summary(fit)` |
+
+For generalized linear models the comparison is a likelihood-ratio test, `anova(m1, m2, test = "Chisq")` (@sec-logistic-several-predictors).
+
+### AIC, to compare models
+
+AIC, unlike `anova`, can also compare models that are not nested, for example two models with different predictors. Lower is better, but AIC is not a significance test, and small differences (a few units) mean little.
+
+### For prediction, new data
+
+If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split or cross-validation (see *From linear models to machine learning* below).
+
+### A checklist
+
+1. The question.
+2. The design.
+3. One main model, decided in advance, and a few alternatives if they answer real questions.
+4. Check the assumptions (@sec-diagnostic-plots, @sec-mr-checking).
+5. A sensitivity check: for example, the results with and without an influential point, or with an alternative set of control variables.
+6. Report the estimate, its confidence interval and its size, what you decided, and why.
+
+### Why not stepwise selection {#sec-stepwise}
+
+*Stepwise selection* lets the data choose the predictors. It starts from a model, tries adding or removing each candidate term, keeps the change that most improves a criterion (a p-value or AIC), and repeats until nothing improves. *Forward* selection starts from an empty model and adds terms, *backward* selection starts from the full model and drops them, and *both* does both. It is tempting when there are many candidate predictors and no clear hypothesis, because it looks objective. But each step looks at the data and keeps what looks best, and the p-values of the final model forget all the tests that came before: stepwise selection is an automatic version of the analytic flexibility of @sec-credible-evidence.
+
+In this simulation, 20 candidate predictors and the outcome are all pure noise, with 100 observations. Forward selection by AIC, with the `step` function, still builds a model:
+
+```{r}
+#| cache: true
+n <- 100
+forward <- function(X) {
+  step(lm(y ~ 1, data = X), scope = formula(lm(y ~ ., data = X)),
+       direction = "forward", trace = 0)
+}
+noise_data <- function(k) {
+  X <- as.data.frame(matrix(rnorm(n * k), n, k))
+  X$y <- rnorm(n)
+  X
+}
+set.seed(2026)
+st <- forward(noise_data(20))
+round(coef(summary(st)), 3)
+```
+
+```{r}
+#| echo: false
+st_coef <- coef(summary(st))[-1, , drop = FALSE]
+st_f <- summary(st)$fstatistic
+st_p <- pf(st_f[1], st_f[2], st_f[3], lower.tail = FALSE)
+```
+
+It kept `r nrow(st_coef)` of the 20 noise predictors, `r sum(st_coef[, 4] < 0.05)` of them with p < 0.05, and the model as a whole has p = `r fmt(st_p, 3)`. Repeating the simulation 200 times for different numbers of candidates shows how often stepwise selection "finds" at least one significant predictor where there is none:
+
+```{r}
+#| cache: true
+set.seed(2026)
+ks <- c(5, 10, 20, 40)
+type1 <- tibble(k = ks, share = map_dbl(ks, \(k) mean(replicate(200, {
+  s <- forward(noise_data(k))
+  any(coef(summary(s))[-1, 4] < 0.05)
+}))))
+type1
+```
+
+Instead of the 5% we think we accept, the false-positive rate grows with the number of candidates, to `r round(100 * type1$share[4])`% with 40. Stepwise selection has other problems too: the coefficients it keeps are too large (the winners were lucky), their standard errors too small, the selected model changes with small changes in the data, and it is blind to theory, so it can keep a collider or drop a confounder (Whittingham et al., 2006).
+
+:::{.callout-note}
+The rest of this subsection is optional.
+:::
+
+**A different sample, a different model.** With 3 real predictors among 20, forward selection on 20 bootstrap samples of the same data (samples drawn with replacement) gives a different model almost every time:
+
+```{r}
+#| cache: true
+set.seed(2026)
+k <- 20
+X <- as.data.frame(matrix(rnorm(n * k), n, k))
+names(X) <- paste0("x", 1:k)
+X$y <- 0.5 * X$x1 + 0.35 * X$x2 + 0.25 * X$x3 + rnorm(n)
+sel <- t(replicate(20, {
+  b <- X[sample(n, replace = TRUE), ]
+  paste0("x", 1:k) %in% names(coef(forward(b)))
+}))
+colnames(sel) <- paste0("x", 1:k)
+```
+
+```{r model-stepwise-instability}
+#| fig-height: 3.5
+#| fig-width: 7
+as_tibble(sel) |>
+  mutate(sample = row_number()) |>
+  pivot_longer(-sample, names_to = "predictor", values_to = "kept") |>
+  mutate(predictor = factor(predictor, levels = paste0("x", 1:k))) |>
+  ggplot(aes(predictor, sample, fill = kept)) +
+  geom_tile(colour = "white") +
+  scale_fill_manual(values = c(`FALSE` = "grey90", `TRUE` = "steelblue")) +
+  labs(x = "predictor (x1, x2, x3 are real)", y = "bootstrap sample")
+```
+
+The real predictors are kept almost every time, while the noise ones come and go: the models have from `r min(rowSums(sel))` to `r max(rowSums(sel))` terms. Stepwise selection is most dangerous with many candidates, a small sample, no hypothesis, the goal of finding effects, and p-values reported as if the model had been planned. It is less dangerous with few candidates chosen by theory, a large sample, the goal of predicting, and a check on new data.
+
+**A narrow exception: normative data.** In clinical neuropsychology, a patient's test score is compared with the scores of healthy people of the same age, education and sex: a regression on these variables gives the expected score, and the patient's score is judged against it. The question is narrow. The candidates are few and fixed in advance (age, education, sex); the open question is their form (linear, logarithmic, quadratic, …); and the goal is to predict the expected score, not to interpret the coefficients. Arcara (2024) proposed a procedure for this problem: fit models with all the transformations of the three predictors, run a backward stepwise selection from each, keep the model with the lowest AIC, and drop the terms that are not significant after a Bonferroni correction. Simulations with a known truth, testing the classification of 1,000 new participants for samples of 100 to 700, showed that it works better than the older method of Capitani (1987). It works because the candidates are few and fixed by theory, the goal is prediction, and the procedure was tested by simulation on new data: shown to work *for that problem*.
+
+In general, avoid stepwise selection. Decide the model from the question, compare a few candidate models, and, to predict, check the model on new data.
+
+## When the assumptions fail {#sec-assumptions-fail}
+
+The checks of @sec-diagnostic-plots and @sec-mr-checking tell us that something is wrong. Each problem has a remedy:
+
+| Problem | What you see | What to do |
+|---------|--------------|------------|
+| curvature | a curve in the residuals | a curved term, a transformation |
+| unequal spread | a funnel | a transformation, robust standard errors |
+| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another model |
+| repeated measures | (the design) | averages per participant, mixed-effects models |
+| an outcome that is not a continuous number | 0/1, ordered answers, counts | generalized linear models |
+| harmful collinearity | wide confidence intervals, odd signs | more data, one score, a joint question |
+
+Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.
+
+### Curvature
+
+```{r}
+set.seed(2026)
+practice <- tibble(block = sample(1:20, 200, replace = TRUE)) |>
+  mutate(rt = 400 + 300 * exp(-block / 4) + rnorm(200, 0, 30))
+fit_line <- lm(rt ~ block, data = practice)
+fit_curve <- lm(rt ~ block + I(block^2), data = practice)
+```
+
+For the practice curve of @sec-diagnostic-plots, a quadratic term, `I(block^2)`, bends the line; the residuals of the curved model show much less pattern:
+
+```{r model-curvature}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(rt ~ block, data = practice, col = "grey50")
+grid_b <- data.frame(block = seq(1, 20, by = 0.2))
+lines(grid_b$block, predict(fit_line, grid_b), lty = 2)
+lines(grid_b$block, predict(fit_curve, grid_b), lwd = 2, col = "steelblue")
+plot(fit_curve, which = 1)
+```
+
+A transformation of the predictor, such as `log(block)`, is another option. When no simple form fits, more flexible curves exist, such as splines and generalized additive models (GAMs).
+
+### Unequal spread
+
+Reaction times are often right-skewed, with a spread that grows with the mean. In this simulation, the spread is proportional to the mean of each of five conditions:
+
+```{r}
+set.seed(2026)
+spread <- tibble(condition = rep(1:5, each = 40)) |>
+  mutate(rt = (450 + 75 * condition) * exp(rnorm(200, sd = 0.15)))
+fit_raw <- lm(rt ~ condition, data = spread)
+fit_log <- lm(log(rt) ~ condition, data = spread)
+```
+
+```{r model-log-spread}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(fitted(fit_raw), resid(fit_raw), main = "RT: a funnel",
+     xlab = "fitted", ylab = "residual")
+plot(fitted(fit_log), resid(fit_log), main = "log(RT): even",
+     xlab = "fitted", ylab = "residual")
+```
+
+The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (*Constant spread* in @sec-diagnostic-plots).
+
+### Non-normal residuals
+
+With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* in @sec-diagnostic-plots). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+
+### Repeated measures
+
+Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (*Independence* in @sec-mr-checking). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of @sec-two-groups and @sec-anova. *Mixed-effects models* handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the **lme4** package, `(1 | user)` gives each user their own intercept. For the 30 users of @sec-mr-checking who each tried both apps:
+
+```{r}
+#| message: false
+set.seed(2026)
+within_app <- tibble(user = sprintf("u%02d", 1:30), base = rnorm(30, 60, 12)) |>
+  crossing(app = factor(c("standard", "new"), levels = c("standard", "new"))) |>
+  mutate(engagement = round(base + ifelse(app == "new", 4, 0) + rnorm(60, 0, 4), 1))
+fit_mixed <- lme4::lmer(engagement ~ app + (1 | user), data = within_app)
+coef(summary(fit_mixed))
+```
+
+The estimate is the same as with `lm`, but the standard error, `r fmt(coef(summary(fit_mixed))["appnew", "Std. Error"], 2)`, is now close to that of the paired t-test, not to the much larger one of `lm`. Mixed-effects models are beyond this book; the generalized versions are mentioned in *Beyond logistic and Poisson regression* (@sec-generalized-linear-models).
+
+### The outcome is not a continuous number
+
+Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of @sec-generalized-linear-models, with the same formulas, and ordinal regression for Likert items (@sec-ordinal-regression).
+
+### Harmful collinearity
+
+Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see *Multicollinearity* in @sec-mr-checking). Then there are four options:
+
+- **more information**: more data, or a design in which the predictors vary separately;
+- **one score**: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;
+- **a joint question**: test the predictors together;
+- **prediction only**: penalized models such as ridge and lasso (see the last section).
+
+Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:
+
+```{r}
+set.seed(2028)
+usage <- tibble(minutes = rnorm(60, 30, 8)) |>
+  mutate(sessions = 2 + 0.25 * minutes + rnorm(60, 0, 0.6),
+         wellbeing = 40 + 0.15 * minutes + 0.6 * sessions + rnorm(60, 0, 3))
+fit_none <- lm(wellbeing ~ 1, data = usage)
+fit_both <- lm(wellbeing ~ minutes + sessions, data = usage)
+anova(fit_none, fit_both)
+```
+
+```{r}
+#| echo: false
+p_ind <- coef(summary(fit_both))[c("minutes", "sessions"), 4]
+```
+
+Separately, the two coefficients have p = `r fmt(p_ind[1], 2)` and p = `r fmt(p_ind[2], 2)`; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.
+
+A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins & Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.
+
+## Common mistakes {#sec-model-mistakes}
+
+Lewer et al. (2025) reviewed a common kind of study, the search for "factors associated with" an outcome with a multivariable regression, and the mistakes it invites. Here are seven, most of them discussed in this chapter and the previous ones.
+
+**Mistake 1: adding variables "to remove confounds".** More predictors is not more control: each variable added changes the question the model answers. Consider a simulated study in which a mindfulness app, assigned at random to 300 users, improves sleep, and sleep improves well-being; the app has no direct effect on well-being:
+
+```{r}
+set.seed(2026)
+study <- tibble(app = rep(0:1, each = 150)) |>
+  mutate(sleep = 6 + 0.8 * app + rnorm(300, 0, 1),
+         wellbeing = 50 + 0 * app + 4 * sleep + rnorm(300, 0, 6))
+fit_total <- lm(wellbeing ~ app, data = study)
+fit_sleep <- lm(wellbeing ~ app + sleep, data = study)
+```
+
+```{r}
+#| echo: false
+ct <- coef(summary(fit_total))["app", ]
+ca <- coef(summary(fit_sleep))["app", ]
+ci_t <- confint(fit_total)["app", ]
+ci_a <- confint(fit_sleep)["app", ]
+```
+
+| Model | Effect of the app | 95% CI | p |
+|-------|------------------:|--------|---|
+| `wellbeing ~ app` | `r fmt(ct[1])` | `r fmt(ci_t[1])` to `r fmt(ci_t[2])` | `r p_txt(ct[4])` |
+| `wellbeing ~ app + sleep` | `r fmt(ca[1])` | `r fmt(ci_a[1])` to `r fmt(ci_a[2])` | `r p_txt(ca[4])` |
+
+"Controlling for sleep", the app seems to do nothing. But sleep is *how* the app works, a mediator: adjusting for it removes the effect we wanted to measure, a false negative. The adjusted model answers another question, the effect of the app not through sleep. This happens in published research: a study found that smoking *reduced* the risk of dying of covid-19, in a model adjusted for chronic respiratory disease, which smoking causes (Lewer et al., 2025). What an added variable does depends on what it is:
+
+| The added variable is a… | Adding it… |
+|--------------------------|------------|
+| confounder | removes bias: add it |
+| mediator | removes part of the effect: a false negative |
+| collider | creates an association: a false positive |
+| predictor of the outcome only | is fine, and can make the estimate more precise |
+
+**Mistake 2: reading every coefficient as an effect.** In `lm(wellbeing ~ app + age + sex + education)`, only the coefficient of `app` answers the question. The others are adjustments, not findings: the model was not built to estimate them, and the variables that would be confounders for *their* effects are not in it. Reading them as effects is called the "table 2 fallacy" (Lewer et al., 2025).
+
+**Mistake 3: fishing among many predictors.** With $k$ candidate predictors, none of them real, the chance that at least one is significant at the 5% level is $1 - 0.95^k$: `r round(100 * (1 - 0.95^10))`% with 10 candidates, `r round(100 * (1 - 0.95^20))`% with 20. Stepwise selection automates the fishing (see *Why not stepwise selection*).
+
+**Mistake 4: two predictors that say the same thing.** Two questionnaires measuring the same construct, entered together:
+
+```{r}
+set.seed(2026)
+anxiety <- rnorm(60)
+quest <- tibble(q1 = anxiety + rnorm(60, sd = 0.25),
+                q2 = anxiety + rnorm(60, sd = 0.25),
+                y = 0.5 * anxiety + rnorm(60))
+```
+
+```{r}
+#| echo: false
+c_q1 <- coef(summary(lm(y ~ q1, data = quest)))
+fit_q12 <- lm(y ~ q1 + q2, data = quest)
+c_q12 <- coef(summary(fit_q12))
+f_q12 <- summary(fit_q12)$fstatistic
+p_q12 <- pf(f_q12[1], f_q12[2], f_q12[3], lower.tail = FALSE)
+```
+
+The two correlate `r fmt(cor(quest$q1, quest$q2), 2)`. Alone, questionnaire 1 has a coefficient of `r fmt(c_q1[2, 1], 2)` (p `r fmt_p(c_q1[2, 4])`); together, the coefficients are `r fmt(c_q12[2, 1], 2)` (p `r fmt_p(c_q12[2, 4])`) and `r fmt(c_q12[3, 1], 2)` (p `r fmt_p(c_q12[3, 4])`), while the model as a whole has p `r fmt_p(p_q12)`. This is the multicollinearity of @sec-multicollinearity: choose one measure, or combine them into one score, decided before seeing the results.
+
+**Mistake 5: reading main effects with an interaction.** In `lm(engagement ~ ui_version * sex)`, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (@sec-emmeans).
+
+**Mistake 6: predicting outside the data.** A line is estimated where there are data; outside that range, it is a guess. The intercept of a model, the prediction at 0 for every predictor, is often such a guess (see *Going beyond the range of the data* in @sec-several-predictors).
+
+**Mistake 7: forgetting the diagnostics.** A small p-value is not a model that fits: one user out of 31 can make a "result" (@sec-diagnostic-plots).
+
+**What to do instead** (adapted from Lewer et al., 2025, Box 2):
+
+1. one clear question, with one variable of interest;
+2. the set of control variables decided in advance;
+3. confounders in; mediators and colliders out;
+4. a preregistration, with any deviation explained;
+5. the effect reported with its confidence interval, not as "significant" or "not significant".
+
+## From linear models to machine learning (optional) {#sec-lm-to-ml}
+
+:::{.callout-note}
+This section is optional. It is a short look at what changes when the goal is prediction.
+:::
+
+Machine learning uses the same backbone, `y ~ x1 + x2 + ...`, with different names: the outcome is the *target*, and the predictors are the *features* (see *Many names, one role* in @sec-linear-model-framework). The difference is the goal: machine learning is mostly about predicting new cases as well as possible, not about estimating one effect.
+
+**Fit is not prediction.** A flexible model can follow the noise of its sample. Here 20 points are generated from a line, and we fit both a line and a 9th-degree polynomial:
+
+```{r}
+set.seed(2026)
+gen <- function(n) {
+  x <- runif(n, 0, 10)
+  tibble(x, y = 2 + 0.5 * x + rnorm(n, sd = 1.5))
+}
+train <- gen(20)
+test <- gen(1000) |> filter(x > min(train$x), x < max(train$x))
+rmse <- function(fit, d) sqrt(mean((d$y - predict(fit, d))^2))
+fit1 <- lm(y ~ poly(x, 1), data = train)
+fit9 <- lm(y ~ poly(x, 9), data = train)
+tibble(model = c("a line", "a flexible curve"),
+       error_sample = c(rmse(fit1, train), rmse(fit9, train)),
+       error_new = c(rmse(fit1, test), rmse(fit9, test)))
+```
+
+The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in *How good is a model?*. The honest error is the one on data the model has not seen. A *train/test split* fits the model on part of the data and measures the error on the rest. *Cross-validation* repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.
+
+**Ridge and lasso.** These are linear models with a penalty that shrinks the coefficients towards zero; the lasso can set some exactly to zero, and so selects predictors. The strength of the penalty is chosen by cross-validation. In this simulation, 3 of 8 predictors have a real effect:
+
+```{r}
+#| message: false
+set.seed(2026)
+X <- matrix(rnorm(100 * 8), 100, 8, dimnames = list(NULL, paste0("x", 1:8)))
+y_l <- 1.0 * X[, 1] + 0.6 * X[, 2] + 0.3 * X[, 3] + rnorm(100)
+cv <- glmnet::cv.glmnet(X, y_l, alpha = 1)
+tibble(predictor = colnames(X),
+       true = c(1, 0.6, 0.3, rep(0, 5)),
+       lm = coef(lm(y_l ~ X))[-1],
+       lasso = as.numeric(coef(cv, s = "lambda.1se"))[-1]) |>
+  mutate(across(where(is.numeric), \(v) round(v, 2))) |>
+  print(n = 8)
+```
+
+`lm` gives every noise predictor a small coefficient; the lasso sets them to zero and keeps the real ones, somewhat shrunk. Shrunk coefficients often predict better on new data, but they are biased, so they are not the tool for estimating an effect.
+
+**More flexible relatives**, such as decision trees, random forests and neural networks, are harder to read than a line, but many still minimize an error on the training data, as least squares does. Some things carry over to all of them: the data must measure the construct (@sec-measurement); confounding does not disappear, and predicting is not causing (@sec-association-not-causation); and data about people need consent and care (@sec-research-ethics).
+
+## A regression workflow {#sec-regression-workflow}
+
+The steps before, during and after a regression, as covered in this part of the book:
+
+1. **The question.** What do you want to know? Explanation or prediction sets the rules for every step that follows (*The model comes from the question*).
+2. **Choose the variables, in advance.** Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (*How many observations per coefficient?* in @sec-mr-checking).
+3. **Look at the data.** The distribution of each variable, and the relation of each predictor with the outcome.
+4. **Look at the predictors together.** Their correlations: are two of them measuring the same thing?
+5. **Fit** the model decided in advance.
+6. **Plot** the predicted means or the coefficients with their confidence intervals (*Showing and reporting a model* in @sec-multiple-regression).
+7. **Check** the residuals, influential points, the VIF, independence (@sec-diagnostic-plots, @sec-mr-checking). If a check fails, go back and change the model (*When the assumptions fail*), and report the change.
+8. **Report and interpret** the estimate with its 95% confidence interval, the test, $n$, $R^2$, what you checked, and every change to the planned model (*A good report* in @sec-multiple-regression; @sec-results-to-conclusions).
+
+## Further reading
+
+- G. Arcara (2024), *Improving equivalent scores for clinical neuropsychology: a new method for regression model selection*, Neurological Sciences, 45(12), 5685–5695, <https://doi.org/10.1007/s10072-024-07806-z>.
+- A. Kalnins & K. Praitis Hill (2025), *The VIF score. What is it good for? Absolutely nothing*, Organizational Research Methods, 28(1), 58–75, <https://doi.org/10.1177/10944281231216381>.
+- D. Lewer, T. D. Brothers, E. O'Nions & J. Pickavance (2025), *"Factors associated with": problems of using exploratory multivariable regression to identify causal risk factors*, BMJ Medicine, 4, e001375, <https://doi.org/10.1136/bmjmed-2025-001375>. Open access.
+- M. J. Whittingham, P. A. Stephens, R. B. Bradbury & R. P. Freckleton (2006), *Why do we still use stepwise modelling in ecology and behaviour?*, Journal of Animal Ecology, 75(5), 1182–1189, <https://doi.org/10.1111/j.1365-2656.2006.01141.x>.
+- The references on multicollinearity and sample size in @sec-multiple-regression, in particular Vanhove (2021) and Gregorich et al. (2021).
+
+## Exercises
+
+1\. For each pair of variables, say whether the third is a confounder, a mediator, a collider or a moderator, and whether you would add it to a model of the effect of the first on the second: (a) an online training programme and memory scores, with the hours of practice done; (b) screen time and sleep quality, with age; (c) a new interface and the error rate, with the user's experience, which changes how much the interface helps; (d) talent and attractiveness among actors, with being cast in a film.
+
+2\. Using `engagement`, fit `lm(engagement ~ consistency + sex)` and `lm(engagement ~ consistency + sex + ui_version + error_rate)`. Compare their $R^2$, adjusted $R^2$, residual standard error, AIC and BIC, and test the two added predictors together with `anova`. Which measures agree?
+
+3\. Repeat the overfitting simulation of *How good is a model?* with 100 users instead of 40. How do the two curves change? What does this say about the number of observations per coefficient?
+
+4\. Run the stepwise simulation with `noise_data(20)` and 300 observations instead of 100 (change `n`). Does the false-positive rate go down? Why is stepwise selection still not a good idea for explanation?
+
+5\. In the mindfulness study of *Common mistakes*, fit `lm(sleep ~ app)`. Combine its coefficient with the coefficient of `sleep` in `lm(wellbeing ~ app + sleep)`: what do you get, and how does it compare with the total effect of the app?
+
+6\. Using the simulated `spread` data of *When the assumptions fail*, compare the coefficient of `condition` in `fit_raw` and in `fit_log`. Use `exp()` to express the second as a percentage change in reaction time per condition. Which is easier to communicate?
