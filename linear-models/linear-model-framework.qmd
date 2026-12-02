@@ -1,4 +1,4 @@
-# The Linear Model Framework
+# The Linear Model Framework {#sec-linear-model-framework}
 
 _Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size*, *A binary predictor: dummy variables* and *Adjusting for a confounder*, and the section *Model diagnostics* expanded; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 

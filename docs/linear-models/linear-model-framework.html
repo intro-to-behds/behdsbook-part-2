@@ -441,8 +441,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -465,19 +471,19 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
   </div>
 </li>
       </ul>
@@ -543,7 +549,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/linear-model-framework.html"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">The Linear Model Framework</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">The Linear Model Framework</span></h1>
+<h1 class="title"><span id="sec-linear-model-framework" class="quarto-section-identifier"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">The Linear Model Framework</span></span></h1>
 </div>
 
 
@@ -1053,7 +1059,7 @@ Draft
 <h3 class="anchored" data-anchor-id="normality-of-the-residuals">Normality of the residuals</h3>
 <p>The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that <code>plot(fit)</code> draws above (QQ plots are explained in <a href="../summaries/comparing-groups.html#sec-qqplots" class="quarto-xref"><span>Section 9.2</span></a>), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.</p>
 <p>How much does it matter? Less than it seems. With 776 users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of <em>LSE are random variables</em>. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.</p>
-<p>Formal tests of normality, such as the Shapiro–Wilk test (<code>shapiro.test</code>), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is -0.03, practically symmetric, but the Shapiro–Wilk test gives p = 2e-08, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (<a href="glm.html" class="quarto-xref"><span>Chapter 28</span></a>).</p>
+<p>Formal tests of normality, such as the Shapiro–Wilk test (<code>shapiro.test</code>), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is -0.03, practically symmetric, but the Shapiro–Wilk test gives p = 2e-08, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (<a href="glm.html" class="quarto-xref"><span>Chapter 29</span></a>).</p>
 </section>
 <section id="constant-spread" class="level3">
 <h3 class="anchored" data-anchor-id="constant-spread">Constant spread</h3>
@@ -1118,7 +1124,7 @@ Draft
 <ol type="1">
 <li>Check that it is not a data error: a typo, a test account, a participant who did not follow the instructions. Errors are corrected or removed, and the correction is reported.</li>
 <li>If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.</li>
-<li>Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> and <a href="../interpretation/credible-evidence.html#sec-replication-crisis" class="quarto-xref"><span>Section 30.2</span></a>.</li>
+<li>Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> and <a href="../interpretation/credible-evidence.html#sec-replication-crisis" class="quarto-xref"><span>Section 31.2</span></a>.</li>
 </ol>
 </section>
 <section id="independence-comes-from-the-design" class="level3">
@@ -1299,7 +1305,7 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <li><strong>Only measured confounders are adjusted for.</strong> The adjusted slope still contains the effect of every confounder we did not include, such as free time or motivation. Randomisation, not adjustment, is what balances unmeasured variables (<a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>).</li>
 <li><strong>Only well-measured confounders are fully adjusted for.</strong> If a confounder is measured with error, adjusting for it removes only part of its influence, and the rest stays in the coefficient of interest (see <em>Measurement error and its consequences</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). Sex is recorded with little error; a questionnaire score of stress is not.</li>
 <li><strong>Not every variable should be adjusted for.</strong> Adjusting for a confounder removes a spurious association, but adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (see <em>Adjusting is not free</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). Which variables to include is a causal decision, not a statistical one.</li>
-<li><strong>An adjusted association is still an association.</strong> The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>, and the interpretation questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 29</span></a>.</li>
+<li><strong>An adjusted association is still an association.</strong> The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>, and the interpretation questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 30</span></a>.</li>
 </ol>
 <p>Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an <em>interaction</em> term. We introduce interactions in <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 27</span></a>, where we also use the linear model to analyse an experiment.</p>
 </section>
