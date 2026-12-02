@@ -2540,6 +2540,58 @@
       "Maintainer": "David Meyer <David.Meyer@R-project.org>",
       "Repository": "CRAN"
     },
+    "effects": {
+      "Package": "effects",
+      "Version": "4.2-5",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 3.5.0)",
+        "carData",
+        "datasets"
+      ],
+      "Imports": [
+        "lme4",
+        "nnet",
+        "lattice",
+        "grid",
+        "colorspace",
+        "graphics",
+        "grDevices",
+        "stats",
+        "survey",
+        "utils",
+        "estimability (>= 1.4.1)",
+        "insight"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "pbkrtest (>= 0.4-4)",
+        "nlme",
+        "MASS",
+        "poLCA",
+        "heplots",
+        "splines",
+        "ordinal",
+        "car",
+        "knitr",
+        "betareg",
+        "alr4",
+        "robustlmm"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL (>= 2)",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
     "effectsize": {
       "Package": "effectsize",
       "Version": "1.0.3",
@@ -3271,6 +3323,113 @@
       "NeedsCompilation": "no",
       "Author": "Thomas Lin Pedersen [aut, cre] (ORCID: <https://orcid.org/0000-0002-5147-4711>), David Robinson [aut], Posit, PBC [cph, fnd]",
       "Repository": "CRAN"
+    },
+    "ggeffects": {
+      "Package": "ggeffects",
+      "Version": "2.3.2",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 3.6)"
+      ],
+      "Imports": [
+        "graphics",
+        "insight (>= 1.3.0)",
+        "datawizard (>= 1.2.0)",
+        "stats",
+        "utils",
+        "reformulas"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "AER",
+        "afex",
+        "aod",
+        "bayestestR",
+        "betareg",
+        "brglm",
+        "brglm2",
+        "brms",
+        "broom",
+        "car",
+        "carData",
+        "clubSandwich",
+        "dfidx",
+        "effects (>= 4.2-2)",
+        "effectsize (>= 1.0.0)",
+        "emmeans (>= 1.8.9)",
+        "fixest",
+        "gam",
+        "gamlss",
+        "gamm4",
+        "gee",
+        "geepack",
+        "ggplot2",
+        "ggrepel",
+        "GLMMadaptive",
+        "glmmTMB (>= 1.1.7)",
+        "gridExtra",
+        "gt",
+        "haven",
+        "htmltools",
+        "httr2",
+        "jsonlite",
+        "knitr",
+        "lme4 (>= 1.1-35)",
+        "logistf",
+        "logitr",
+        "marginaleffects (>= 0.25.0)",
+        "modelbased (>= 0.10.0)",
+        "MASS",
+        "Matrix",
+        "mice",
+        "MCMCglmm",
+        "MuMIn",
+        "mgcv",
+        "mclogit",
+        "mlogit",
+        "nestedLogit (>= 0.3.0)",
+        "nlme",
+        "nnet",
+        "ordinal",
+        "parameters",
+        "parsnip",
+        "patchwork",
+        "pscl",
+        "plm",
+        "quantreg",
+        "rmarkdown",
+        "rms",
+        "robustbase",
+        "rstanarm",
+        "rstantools",
+        "sandwich",
+        "sdmTMB (>= 0.4.0)",
+        "see",
+        "sjlabelled (>= 1.1.2)",
+        "sjstats",
+        "speedglm",
+        "survey",
+        "survival",
+        "testthat",
+        "tibble",
+        "tinytable (>= 0.1.0)",
+        "vdiffr",
+        "withr",
+        "VGAM"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "MIT + file LICENSE",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
+      "Repository": "CRAN",
+      "Type": "source"
     },
     "ggplot2": {
       "Package": "ggplot2",
@@ -5187,6 +5346,37 @@
       "License_restricts_use": null,
       "OS_type": null,
       "NeedsCompilation": "yes",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
+    "mitools": {
+      "Package": "mitools",
+      "Version": "2.7",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        null
+      ],
+      "Imports": [
+        "DBI",
+        "methods",
+        "stats"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "RODBC",
+        "foreign"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL-2",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
       "Repository": "CRAN",
       "Type": "source"
     },
@@ -7246,6 +7436,51 @@
       "Maintainer": "Edzer Pebesma <edzer.pebesma@uni-muenster.de>",
       "Repository": "CRAN"
     },
+    "sandwich": {
+      "Package": "sandwich",
+      "Version": "3.1-3",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 3.0.0)"
+      ],
+      "Imports": [
+        "stats",
+        "utils",
+        "zoo"
+      ],
+      "LinkingTo": [
+        null
+      ],
+      "Suggests": [
+        "AER",
+        "car",
+        "geepack",
+        "lattice",
+        "lme4",
+        "lmtest",
+        "MASS",
+        "multiwayvcov",
+        "parallel",
+        "pcse",
+        "plm",
+        "pscl",
+        "scatterplot3d",
+        "stats4",
+        "strucchange",
+        "survival"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL-2 | GPL-3",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "no",
+      "Repository": "CRAN",
+      "Type": "source"
+    },
     "sass": {
       "Package": "sass",
       "Version": "0.4.10",
@@ -7695,6 +7930,59 @@
       "Author": "Hadley Wickham [aut, cre, cph], Posit Software, PBC [cph, fnd]",
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
       "Repository": "CRAN"
+    },
+    "survey": {
+      "Package": "survey",
+      "Version": "4.5",
+      "Source": "Repository",
+      "Priority": null,
+      "Depends": [
+        "R (>= 4.1.0)",
+        "grid",
+        "methods",
+        "Matrix",
+        "survival"
+      ],
+      "Imports": [
+        "stats",
+        "graphics",
+        "splines",
+        "lattice",
+        "minqa",
+        "numDeriv",
+        "mitools (>= 2.4)",
+        "Rcpp (>= 0.12.8)"
+      ],
+      "LinkingTo": [
+        "Rcpp",
+        "RcppArmadillo"
+      ],
+      "Suggests": [
+        "foreign",
+        "MASS",
+        "KernSmooth",
+        "hexbin",
+        "RSQLite",
+        "quantreg",
+        "parallel",
+        "CompQuadForm",
+        "DBI",
+        "AER",
+        "SUMMER (>= 1.4.0)",
+        "R.rsp",
+        "knitr",
+        "testthat (>= 3.0.0)"
+      ],
+      "Enhances": [
+        null
+      ],
+      "License": "GPL-2 | GPL-3",
+      "License_is_FOSS": null,
+      "License_restricts_use": null,
+      "OS_type": null,
+      "NeedsCompilation": "yes",
+      "Repository": "CRAN",
+      "Type": "source"
     },
     "survival": {
       "Package": "survival",

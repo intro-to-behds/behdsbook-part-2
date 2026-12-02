@@ -1,6 +1,6 @@
 # The Linear Model Framework
 
-_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *A binary predictor: dummy variables* and *Adjusting for a confounder*; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
+_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size*, *A binary predictor: dummy variables* and *Adjusting for a confounder*, and the section *Model diagnostics* expanded; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only), instructor decision of 22 Nov 2026 (same data as Ch. 15). The measurement-error section (rfalling_object, base R co2 in exercises 1-5) is left as it is. -->
 
@@ -52,6 +52,26 @@ $$
 with $\bar{x} = \sum_{i=1}^N x_i / N$ the average of $x$. The slope $\beta_1$ is unchanged, but $\beta_0$ now represents the height when $x_i = \bar{x}$, which is the engagement of a user of average consistency.
 
 At the end of this chapter, and in @sec-treatment-effect-models, we will see how the linear model representation permits us to use the same mathematical frameworks in other contexts and to achieve more complicated goals than predicting one variable from another.
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-03 ("Many names, one role", "'Independent' is a misleading name", "And 'covariate'?"). To review. -->
+
+### Many names, one role
+
+:::{.callout-warning}
+## Draft
+This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
+:::
+
+The two sides of a model formula have many names, which come from different fields but play the same two roles:
+
+| Left side of `~` | Right side of `~` |
+|------------------|-------------------|
+| outcome | predictor |
+| response | independent variable (IV) |
+| dependent variable (DV) | explanatory variable, regressor, covariate |
+| target (in machine learning) | feature (in machine learning) |
+
+In this book, we use *outcome* and *predictor*: engagement is the outcome, consistency the predictor. Two of the other names can mislead. An *independent variable* is not statistically independent of anything: in an experiment it is the variable we manipulate (for example the interface version), while in observational data a predictor is only something we measured, and predicting is not causing (@sec-association-not-causation). *Covariate* usually means a variable added to the model that we are not mainly interested in, such as sex when the question is about consistency (see @sec-adjusting-confounder); in an analysis of covariance (ANCOVA), it is a numerical predictor added to a comparison between groups. Papers use these words in different ways, so check how each one uses them.
 
 ## Least Squares Estimates  {#sec-lse}
 
@@ -150,7 +170,33 @@ p2 <- lse |> ggplot(aes(beta_1)) +
 grid.arrange(p1, p2, ncol = 2)
 ```
 
-These look normal because the central limit theorem applies here as well: for large enough $N$, the least squares estimates will be approximately normal with expected value $\beta_0$ and $\beta_1$, respectively. 
+These look normal because the central limit theorem applies here as well: for large enough $N$, the least squares estimates will be approximately normal with expected value $\beta_0$ and $\beta_1$, respectively.
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): figure from deck 10-04, "Another sample, another line" (20 samples of 25 users, seed 2026). To review. -->
+
+:::{.callout-warning}
+## Draft
+This paragraph and the figure below were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
+:::
+
+Each pair of estimates is a line. Drawing the lines of 20 random samples of 25 users on the data shows the same variability in another way: another sample, another line.
+
+```{r another-sample-another-line}
+#| fig-height: 3.5
+#| fig-width: 5
+set.seed(2026)
+lines20 <- map_dfr(1:20, \(i) {
+  smpl <- slice_sample(engagement, n = 25)
+  cf <- coef(lm(engagement ~ consistency, data = smpl))
+  tibble(sample = i, intercept = cf[1], slope = cf[2])
+})
+ggplot(engagement, aes(consistency, engagement)) +
+  geom_point(alpha = 0.15) +
+  geom_abline(data = lines20, aes(intercept = intercept, slope = slope),
+              colour = "steelblue", alpha = 0.6)
+```
+
+The coefficients that `lm` reports are estimates, with sampling variability, and the standard errors measure it.
 
 The standard errors are a bit complicated to compute, but mathematical theory does allow us to compute them, and they are included in the summary provided by the `lm` function. The function `summary` shows us the standard error estimates:
 
@@ -176,6 +222,46 @@ confint(fit, "consistency", level = 0.95)
 
 Hypothesis testing with regression models is commonly used in psychology, epidemiology and economics to make statements such as "the effect of A on B was statistically significant after adjusting for X, Y, and Z". However, several assumptions have to hold for these statements to be useful. We show what adjusting means, and when it helps, at the end of this chapter (@sec-adjusting-confounder).
 
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-04 ("Reading summary(lm())", "Familiar numbers", "The last line: the whole model", "confint()"). To review. -->
+
+### Reading the output of `summary(lm())`
+
+:::{.callout-warning}
+## Draft
+This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
+:::
+
+We can now read the whole output of `summary`, line by line, for the model fitted on all the users:
+
+```{r}
+fit_all <- lm(engagement ~ consistency, data = engagement)
+summary(fit_all)
+```
+
+```{r}
+#| echo: false
+sm_all <- summary(fit_all)
+fstat_all <- sm_all$fstatistic
+t_all <- coef(sm_all)["consistency", "t value"]
+ci_all <- confint(fit_all)["consistency", ]
+```
+
+- **Call.** The model we asked for.
+- **Residuals.** A five-number summary of the residuals $y_i - \hat{y}_i$. The median should be close to 0 and the quartiles roughly symmetric around it; here the maximum is much farther from 0 than the minimum, a first hint that the residuals are skewed to the right (we check this properly in @sec-diagnostic-plots).
+- **Coefficients.** One row per coefficient: the estimate, its standard error, the t statistic (estimate divided by standard error) and the p-value of the test that the coefficient is 0. The intercept is the predicted engagement at a consistency of 0, a value no user has, so its test is rarely of interest. The stars only repeat the p-values.
+- **Residual standard error.** The estimate of $\sigma$, the standard deviation of the errors: a typical distance of a user from the line, here `r round(sm_all$sigma, 1)` points. It is reported on $N - p$ = `r sm_all$df[2]` degrees of freedom, the number of users minus the number of coefficients.
+- **Multiple R-squared.** The proportion of the variance of engagement that the line accounts for, `r round(sm_all$r.squared, 2)` (see *Variance explained* in @sec-regression). With one predictor, it is the square of the correlation, `r round(cor(engagement$consistency, engagement$engagement), 2)`$^2$. "Explained" is meant in the statistical sense: it says nothing about causes. The **adjusted R-squared** corrects it for the number of predictors; with one predictor and many users the two are almost the same.
+- **F-statistic.** The test of the whole model: does it predict the outcome better than the mean alone? With one predictor, it asks the same question as the t test of the slope, and $F = t^2$: `r round(t_all, 2)`$^2$ = `r round(fstat_all[1], 1)`. With several predictors, the F test and the t tests of the single coefficients ask different questions.
+
+Some of these numbers are familiar. The p-value of the slope is the p-value of the correlation test of @sec-correlation:
+
+```{r}
+cor.test(engagement$consistency, engagement$engagement)$p.value
+coef(summary(fit_all))["consistency", "Pr(>|t|)"]
+```
+
+and the confidence interval of the slope is about the estimate plus or minus two standard errors: each unit of consistency goes with `r round(ci_all[1])` to `r round(ci_all[2])` more points of engagement.
+
 ### Predicted values are random variables
 
 Once we fit our model, we can obtain a prediction of $Y$ by plugging the estimates into the regression model. For example, if a user's consistency index is $x$, then our prediction $\hat{y}$ for their engagement will be:
@@ -198,9 +284,29 @@ In fact, the **ggplot2** layer `geom_smooth(method = "lm")` surrounds the regres
 
 ```{r consistency-engagement-regression}
 #| message: false
-engagement |> ggplot(aes(consistency, engagement)) + geom_point(alpha = 0.5) + 
+engagement |> ggplot(aes(consistency, engagement)) + geom_point(alpha = 0.5) +
   geom_smooth(method = "lm")
 ```
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): from deck 10-04 ("Show the line", "The slope as an effect size"). To review. -->
+
+:::{.callout-warning}
+## Draft
+The rest of this section and the subsection *The slope as an effect size* were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
+:::
+
+The grey band is the confidence interval of the *predicted mean*: where the line of the population is likely to be. It is narrow in the middle, where the data are, and wider at the edges. It is not where individual users fall: most points lie outside it. The interval for a single new user, a *prediction interval*, is much wider, because it adds the variability of users around the line, $\sigma$; `predict(fit, interval = "prediction")` computes it. Showing the points together with the line, as here, lets readers judge both.
+
+### The slope as an effect size
+
+The slope is already an effect size, in the units of the data: `r round(coef(fit)[2], 1)` points of engagement per unit of consistency, or `r round(coef(fit)[2] / 10, 1)` points for 0.1 units, closer to the differences between users. Report it in these units first, because they are the ones readers can judge. To compare effects measured on different scales, we can also fit the model to standardized variables (standard units, @sec-standard-units):
+
+```{r}
+lm(scale(engagement) ~ scale(consistency), data = engagement) |>
+  coef() |> round(2)
+```
+
+The standardized slope, `r round(cor(engagement$consistency, engagement$engagement), 2)`, is the correlation $r$: with one predictor, a standardized slope and a correlation are the same thing. It says how many standard deviations the outcome changes for one standard deviation of the predictor, a standardized effect size in the sense of @sec-effect-size.
 
 ## Model diagnostics {#sec-diagnostic-plots}
 
@@ -244,6 +350,193 @@ plot(fit, which = 1:3)
 This function can produce six different plots, and the argument `which` lets you specify which you want to see. You can learn more by reading the `plot.lm` help file. However, some of the plots are based on more advanced concepts beyond the scope of this book. To learn more, we recommend an advanced book on regression analysis included in the Recommended Reading section.
 
 At the end of this chapter, and in @sec-treatment-effect-models, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
+
+:::{.callout-warning}
+## Draft
+The subsections from here to *A checking routine* were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
+:::
+
+### `lm()` always gives an answer
+
+```{r}
+#| echo: false
+fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format = "f", digits = 3))
+```
+
+Suppose a pilot study of 31 users measured how many hours a day they used a well-being app and their stress, and found this:
+
+```{r}
+set.seed(2026)
+users <- tibble(x = rnorm(30), y = rnorm(30), extreme = FALSE) |>
+  bind_rows(tibble(x = 6, y = 5, extreme = TRUE))
+pilot <- users |> mutate(app_use = 2 + 0.8 * x, stress = 50 + 10 * y)
+fit_pilot <- lm(stress ~ app_use, data = pilot)
+coef(summary(fit_pilot))
+```
+
+```{r}
+#| echo: false
+fit_pilot_without <- lm(stress ~ app_use, data = filter(pilot, !extreme))
+p_with <- coef(summary(fit_pilot))["app_use", "Pr(>|t|)"]
+p_without <- coef(summary(fit_pilot_without))["app_use", "Pr(>|t|)"]
+```
+
+More app use, more stress, p `r fmt_p(p_with)`. A report would often show only the fitted line with its confidence band. The points behind the line tell another story:
+
+```{r pilot-influential-point}
+#| fig-height: 3.5
+#| fig-width: 5
+#| message: false
+ggplot(pilot, aes(app_use, stress)) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  geom_abline(intercept = coef(fit_pilot_without)[1],
+              slope = coef(fit_pilot_without)[2], linetype = 2) +
+  geom_point(aes(colour = extreme), show.legend = FALSE) +
+  scale_colour_manual(values = c("grey40", "red")) +
+  labs(x = "app use (hours per day)", y = "stress")
+```
+
+One user out of 31 (in red) drags the line. Without that user, the dashed line, there is no relationship (p `r fmt_p(p_without)`). The `lm` function always gives an answer, and a p-value does not show us the data: we have to look at the points and check the diagnostics. Anscombe's quartet (@sec-ascombe) makes the same point: four datasets with the same line and the same correlation, and four different stories.
+
+The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. Each protects something different:
+
+| Assumption | What goes wrong if it fails | How to check | What to do |
+|------------|-----------------------------|--------------|------------|
+| Linearity | the coefficients themselves: a line is the wrong summary | residuals vs fitted | a curve term or a transformation |
+| Independence | standard errors, p-values and confidence intervals | the design, not a plot | paired tests, repeated-measures ANOVA, mixed models |
+| Constant spread | standard errors, p-values and confidence intervals | scale-location plot | a transformation, robust standard errors |
+| Normal errors | p-values and intervals in small samples; prediction intervals | QQ plot of the residuals | more data; a transformation; a model for that type of outcome |
+
+On top of these, a single point can drive the whole result, as in the pilot study: we check *influence* separately.
+
+### Linearity
+
+A line can fit the data significantly and still be the wrong model. Reaction times drop fast with practice and then level off. Here is a simulated practice curve, 200 trials spread over 20 practice blocks:
+
+```{r}
+set.seed(2026)
+practice <- tibble(block = sample(1:20, 200, replace = TRUE)) |>
+  mutate(rt = 400 + 300 * exp(-block / 4) + rnorm(200, 0, 30))
+fit_rt <- lm(rt ~ block, data = practice)
+```
+
+```{r}
+#| echo: false
+sm_rt <- summary(fit_rt)
+```
+
+The slope is `r round(coef(fit_rt)[2], 1)` ms per block, p `r fmt_p(coef(sm_rt)[2, 4])`, and $R^2$ = `r round(sm_rt$r.squared, 2)`. Yet the residuals against the fitted values form a clear U: the line is too high at the start and at the end, and too low in the middle.
+
+```{r practice-curve-residuals}
+#| fig-height: 3.5
+#| fig-width: 4.5
+plot(fit_rt, which = 1)
+```
+
+A small p-value and a high $R^2$ do not mean the model is right. The remedy is to give the model a shape that fits the process: a curve term, `lm(rt ~ block + I(block^2))`, or a transformation of the predictor, `lm(rt ~ log(block))`, which here raises $R^2$ to `r round(summary(lm(rt ~ log(block), data = practice))$r.squared, 2)` and leaves much less pattern in the residuals (check it with `plot()`). Choose the shape for a reason (practice curves level off), not by trying forms until one fits. More flexible curves, such as *splines*, exist for when no simple form is known.
+
+### Normality of the residuals
+
+The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that `plot(fit)` draws above (QQ plots are explained in @sec-qqplots), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.
+
+```{r}
+#| echo: false
+r_full <- resid(lm(engagement_score ~ consistency_index + sex + ui_version + error_rate_pct,
+                   data = app_engagement_experiment))
+skew <- function(r) mean((r - mean(r))^3) / sd(r)^3
+```
+
+How much does it matter? Less than it seems. With `r nrow(engagement)` users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of *LSE are random variables*. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.
+
+Formal tests of normality, such as the Shapiro–Wilk test (`shapiro.test`), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is `r round(skew(r_full), 2)`, practically symmetric, but the Shapiro–Wilk test gives p = `r formatC(shapiro.test(r_full)$p.value, format = "e", digits = 0)`, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (@sec-generalized-linear-models).
+
+### Constant spread
+
+The linear model assumes the same spread of the errors at every value of the predictors. With reaction times this often fails: slower conditions are also more variable. In this simulation, the spread grows with the difficulty of the task:
+
+```{r}
+set.seed(2026)
+rts <- tibble(difficulty = runif(200, 1, 10)) |>
+  mutate(rt = 500 + 40 * difficulty + rnorm(200, 0, 15 * difficulty))
+fit_spread <- lm(rt ~ difficulty, data = rts)
+```
+
+The residuals open like a funnel, and the scale-location plot, the third of `plot(fit)`, which shows the square root of the absolute standardized residuals against the fitted values, rises:
+
+```{r unequal-spread}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(fit_spread, which = c(1, 3))
+```
+
+Unequal spread does not bias the coefficients: the slope, `r round(coef(fit_spread)[2], 1)` ms per level, is close to the true 40. It makes the standard errors wrong, and with them the p-values and confidence intervals. One remedy is a transformation of the outcome, such as the logarithm, which often makes the spread more equal. Another is to keep the model and compute *robust* standard errors, which do not assume constant spread, with the **sandwich** and **lmtest** packages:
+
+```{r}
+#| message: false
+library(sandwich)
+library(lmtest)
+coeftest(fit_spread, vcov = vcovHC(fit_spread, type = "HC3"))
+```
+
+```{r}
+#| echo: false
+se_ols <- coef(summary(fit_spread))["difficulty", "Std. Error"]
+se_hc <- sqrt(diag(vcovHC(fit_spread, type = "HC3")))["difficulty"]
+```
+
+The estimates are the same; the standard error of the slope goes from `r formatC(se_ols, format = "f", digits = 2)` to `r formatC(se_hc, format = "f", digits = 2)`. Here the difference is small, because the effect is strong; in other data it can change the conclusion. *Weighted least squares*, which gives less weight to the noisier observations, is a third option.
+
+### Outliers, leverage and influence
+
+Three words describe unusual points, and they are not the same thing:
+
+- an **outlier** has a large residual: it is far from the line;
+- a point with high **leverage** has unusual predictor values: it is far from the other points along $x$, so it *can* pull the line. The function `hatvalues` measures it;
+- an **influential** point does pull the line: removing it changes the coefficients.
+
+*Cook's distance* measures influence: how much all the fitted values change when one point is left out. It combines leverage and the size of the residual, so a point is influential only if it is both unusual in $x$ and off the line. In the pilot study, the extreme user has leverage `r round(hatvalues(fit_pilot)[31], 2)` (the others at most `r round(max(hatvalues(fit_pilot)[-31]), 2)`) and a Cook's distance of `r round(cooks.distance(fit_pilot)[31], 1)` (the others at most `r round(max(cooks.distance(fit_pilot)[-31]), 2)`). The plot of residuals against leverage, `which = 5`, shows it far in the corner, beyond the dashed contours of Cook's distance:
+
+```{r pilot-cooks-distance}
+#| fig-height: 3.5
+#| fig-width: 4.5
+plot(fit_pilot, which = 5)
+```
+
+```{r}
+#| echo: false
+cook_eng <- cooks.distance(fit)
+n_flag <- sum(cook_eng > 4 / nrow(engagement))
+```
+
+Rules of thumb, such as a Cook's distance above $4/N$ or above 1, are flags that tell us where to look, not rules to delete points. In the engagement data, `r n_flag` users are above $4/N$, but none of them moves the line: the largest distance is `r round(max(cook_eng), 3)`.
+
+### What to do with an influential point
+
+1. Check that it is not a data error: a typo, a test account, a participant who did not follow the instructions. Errors are corrected or removed, and the correction is reported.
+2. If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.
+3. Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in @sec-research-ethics and @sec-replication-crisis.
+
+### Independence comes from the design
+
+The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which we only mention in this book (see within-subjects designs in @sec-experimental-designs).
+
+### A checking routine
+
+Whatever the p-value, check a model in this order:
+
+1. Plot the data, with the points, not only the line.
+2. Residuals vs fitted: is a line the right shape?
+3. QQ plot of the residuals: are they roughly normal, and does it matter at this sample size?
+4. Scale-location: is the spread constant?
+5. Cook's distance: does one point drive the result? If so, fit with and without it.
+6. Independence: does the design give one observation per person?
+7. Report what you checked, and what you did about it.
+
+`plot(fit)` draws the plots of steps 2–5. The **performance** package draws them all at once, with explanations, with `performance::check_model(fit)`.
 
 
 
@@ -545,3 +838,11 @@ We noticed a difference. Is this difference statistically significant? To answer
 15\. Fit the model of @sec-dummy-variables with `ui_version` instead of `sex`. Which level is the reference? Interpret the intercept and the coefficient, and compare the result with `t.test(..., var.equal = TRUE)`.
 
 16\. Simulate a confounder measured with error. Generate `z <- rnorm(1000)`, `x <- z + rnorm(1000)` and `y <- z + rnorm(1000)`, so that `x` has no effect on `y`. Fit `lm(y ~ x)` and `lm(y ~ x + z)`. Then replace `z` in the second model with a noisy measure, `z_obs <- z + rnorm(1000, sd = 1)`. What happens to the coefficient of `x`? Explain why, using @sec-adjusting-confounder.
+
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): exercises 17-19 on the expanded Model diagnostics. To review. -->
+
+17\. Using `app_engagement_experiment`, fit a model for the error rate (`error_rate_pct`) with the consistency index as predictor. Draw the diagnostic plots with `plot(fit, which = 1:3)`. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?
+
+18\. For the model of exercise 17, compute Cook's distance with `cooks.distance()`. How many users are above $4/N$? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?
+
+19\. Simulate a pilot study with 20 users and no relationship: `x <- rnorm(20)` and `y <- rnorm(20)`. Add one user with `x = 5` and a value of `y` of your choice. For which values of `y` does the slope become significant? Look at `plot(fit, which = 5)` for one of them, and explain why leverage alone is not enough to make a point influential.

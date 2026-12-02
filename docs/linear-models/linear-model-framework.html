@@ -498,14 +498,29 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#the-linear-model-representation" id="toc-the-linear-model-representation" class="nav-link active" data-scroll-target="#the-linear-model-representation"><span class="header-section-number">26.1</span> The linear model representation</a></li>
+  <li><a href="#the-linear-model-representation" id="toc-the-linear-model-representation" class="nav-link active" data-scroll-target="#the-linear-model-representation"><span class="header-section-number">26.1</span> The linear model representation</a>
+  <ul class="collapse">
+  <li><a href="#many-names-one-role" id="toc-many-names-one-role" class="nav-link" data-scroll-target="#many-names-one-role">Many names, one role</a></li>
+  </ul></li>
   <li><a href="#sec-lse" id="toc-sec-lse" class="nav-link" data-scroll-target="#sec-lse"><span class="header-section-number">26.2</span> Least Squares Estimates</a></li>
   <li><a href="#sec-lm-function" id="toc-sec-lm-function" class="nav-link" data-scroll-target="#sec-lm-function"><span class="header-section-number">26.3</span> The <code>lm</code> function</a>
   <ul class="collapse">
   <li><a href="#lse-are-random-variables" id="toc-lse-are-random-variables" class="nav-link" data-scroll-target="#lse-are-random-variables">LSE are random variables</a></li>
+  <li><a href="#reading-the-output-of-summarylm" id="toc-reading-the-output-of-summarylm" class="nav-link" data-scroll-target="#reading-the-output-of-summarylm">Reading the output of <code>summary(lm())</code></a></li>
   <li><a href="#predicted-values-are-random-variables" id="toc-predicted-values-are-random-variables" class="nav-link" data-scroll-target="#predicted-values-are-random-variables">Predicted values are random variables</a></li>
+  <li><a href="#the-slope-as-an-effect-size" id="toc-the-slope-as-an-effect-size" class="nav-link" data-scroll-target="#the-slope-as-an-effect-size">The slope as an effect size</a></li>
   </ul></li>
-  <li><a href="#sec-diagnostic-plots" id="toc-sec-diagnostic-plots" class="nav-link" data-scroll-target="#sec-diagnostic-plots"><span class="header-section-number">26.4</span> Model diagnostics</a></li>
+  <li><a href="#sec-diagnostic-plots" id="toc-sec-diagnostic-plots" class="nav-link" data-scroll-target="#sec-diagnostic-plots"><span class="header-section-number">26.4</span> Model diagnostics</a>
+  <ul class="collapse">
+  <li><a href="#lm-always-gives-an-answer" id="toc-lm-always-gives-an-answer" class="nav-link" data-scroll-target="#lm-always-gives-an-answer"><code>lm()</code> always gives an answer</a></li>
+  <li><a href="#linearity" id="toc-linearity" class="nav-link" data-scroll-target="#linearity">Linearity</a></li>
+  <li><a href="#normality-of-the-residuals" id="toc-normality-of-the-residuals" class="nav-link" data-scroll-target="#normality-of-the-residuals">Normality of the residuals</a></li>
+  <li><a href="#constant-spread" id="toc-constant-spread" class="nav-link" data-scroll-target="#constant-spread">Constant spread</a></li>
+  <li><a href="#outliers-leverage-and-influence" id="toc-outliers-leverage-and-influence" class="nav-link" data-scroll-target="#outliers-leverage-and-influence">Outliers, leverage and influence</a></li>
+  <li><a href="#what-to-do-with-an-influential-point" id="toc-what-to-do-with-an-influential-point" class="nav-link" data-scroll-target="#what-to-do-with-an-influential-point">What to do with an influential point</a></li>
+  <li><a href="#independence-comes-from-the-design" id="toc-independence-comes-from-the-design" class="nav-link" data-scroll-target="#independence-comes-from-the-design">Independence comes from the design</a></li>
+  <li><a href="#a-checking-routine" id="toc-a-checking-routine" class="nav-link" data-scroll-target="#a-checking-routine">A checking routine</a></li>
+  </ul></li>
   <li><a href="#sec-dummy-variables" id="toc-sec-dummy-variables" class="nav-link" data-scroll-target="#sec-dummy-variables"><span class="header-section-number">26.5</span> A binary predictor: dummy variables</a>
   <ul class="collapse">
   <li><a href="#a-linear-model-with-a-dummy-variable-is-a-t-test" id="toc-a-linear-model-with-a-dummy-variable-is-a-t-test" class="nav-link" data-scroll-target="#a-linear-model-with-a-dummy-variable-is-a-t-test">A linear model with a dummy variable is a t-test</a></li>
@@ -545,7 +560,7 @@ window.Quarto = {
 </header>
 
 
-<p><em>Original chapter by Rafael A. Irizarry, from <a href="https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html"><em>Introduction to Data Science</em></a>. Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections <em>A binary predictor: dummy variables</em> and <em>Adjusting for a confounder</em>; the text is otherwise Irizarry’s. Details in the <a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md">CHANGELOG</a>.</em></p>
+<p><em>Original chapter by Rafael A. Irizarry, from <a href="https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html"><em>Introduction to Data Science</em></a>. Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections <em>Many names, one role</em>, <em>Reading the output of <code>summary(lm())</code></em>, <em>The slope as an effect size</em>, <em>A binary predictor: dummy variables</em> and <em>Adjusting for a confounder</em>, and the section <em>Model diagnostics</em> expanded; the text is otherwise Irizarry’s. Details in the <a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md">CHANGELOG</a>.</em></p>
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only), instructor decision of 22 Nov 2026 (same data as Ch. 15). The measurement-error section (rfalling_object, base R co2 in exercises 1-5) is left as it is. -->
 <p>We are now ready to understand the title of this part of the book, and specifically the connection between regression and <em>linear models</em>. In the previous chapter, we showed that if two variables follow a bivariate normal distribution, then the conditional expectation of one given the other lies on a straight line, the <em>regression line</em>. In that setting, the linear relationship was not an assumption, but a mathematical consequence of the probability model.</p>
 <p>In practice, however, we often adopt the linear relationship as a modeling strategy, even when the underlying distributions are not exactly bivariate normal. To work with such models, we need a general mathematical approach for estimating the unknown coefficients. In this chapter, we introduce the <em>least squares estimator</em> (LSE), the standard method used to estimate these parameters. The LSE provides a unified way to fit linear models across a wide range of applications.</p>
@@ -583,6 +598,51 @@ Y_i = \beta_0 + \beta_1 (x_i - \bar{x}) + \varepsilon_i, \, i=1,\dots,N
 \]</span></p>
 <p>with <span class="math inline">\(\bar{x} = \sum_{i=1}^N x_i / N\)</span> the average of <span class="math inline">\(x\)</span>. The slope <span class="math inline">\(\beta_1\)</span> is unchanged, but <span class="math inline">\(\beta_0\)</span> now represents the height when <span class="math inline">\(x_i = \bar{x}\)</span>, which is the engagement of a user of average consistency.</p>
 <p>At the end of this chapter, and in <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 27</span></a>, we will see how the linear model representation permits us to use the same mathematical frameworks in other contexts and to achieve more complicated goals than predicting one variable from another.</p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-03 ("Many names, one role", "'Independent' is a misleading name", "And 'covariate'?"). To review. -->
+<section id="many-names-one-role" class="level3">
+<h3 class="anchored" data-anchor-id="many-names-one-role">Many names, one role</h3>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.</p>
+</div>
+</div>
+<p>The two sides of a model formula have many names, which come from different fields but play the same two roles:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Left side of <code>~</code></th>
+<th>Right side of <code>~</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>outcome</td>
+<td>predictor</td>
+</tr>
+<tr class="even">
+<td>response</td>
+<td>independent variable (IV)</td>
+</tr>
+<tr class="odd">
+<td>dependent variable (DV)</td>
+<td>explanatory variable, regressor, covariate</td>
+</tr>
+<tr class="even">
+<td>target (in machine learning)</td>
+<td>feature (in machine learning)</td>
+</tr>
+</tbody>
+</table>
+<p>In this book, we use <em>outcome</em> and <em>predictor</em>: engagement is the outcome, consistency the predictor. Two of the other names can mislead. An <em>independent variable</em> is not statistically independent of anything: in an experiment it is the variable we manipulate (for example the interface version), while in observational data a predictor is only something we measured, and predicting is not causing (<a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). <em>Covariate</em> usually means a variable added to the model that we are not mainly interested in, such as sex when the question is about consistency (see <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 26.6</span></a>); in an analysis of covariance (ANCOVA), it is a numerical predictor added to a comparison between groups. Papers use these words in different ways, so check how each one uses them.</p>
+</section>
 </section>
 <section id="sec-lse" class="level2" data-number="26.2">
 <h2 data-number="26.2" class="anchored" data-anchor-id="sec-lse"><span class="header-section-number">26.2</span> Least Squares Estimates</h2>
@@ -680,28 +740,119 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 </div>
 </div>
 <p>These look normal because the central limit theorem applies here as well: for large enough <span class="math inline">\(N\)</span>, the least squares estimates will be approximately normal with expected value <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\beta_1\)</span>, respectively.</p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): figure from deck 10-04, "Another sample, another line" (20 samples of 25 users, seed 2026). To review. -->
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This paragraph and the figure below were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
+</div>
+</div>
+<p>Each pair of estimates is a line. Drawing the lines of 20 random samples of 25 users on the data shows the same variability in another way: another sample, another line.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>lines20 <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, \(i) {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  smpl <span class="ot">&lt;-</span> <span class="fu">slice_sample</span>(engagement, <span class="at">n =</span> <span class="dv">25</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  cf <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> smpl))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">sample =</span> i, <span class="at">intercept =</span> cf[<span class="dv">1</span>], <span class="at">slope =</span> cf[<span class="dv">2</span>])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(engagement, <span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">data =</span> lines20, <span class="fu">aes</span>(<span class="at">intercept =</span> intercept, <span class="at">slope =</span> slope),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">colour =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="linear-model-framework_files/figure-html/another-sample-another-line-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The coefficients that <code>lm</code> reports are estimates, with sampling variability, and the standard errors measure it.</p>
 <p>The standard errors are a bit complicated to compute, but mathematical theory does allow us to compute them, and they are included in the summary provided by the <code>lm</code> function. The function <code>summary</code> shows us the standard error estimates:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> <span class="fu">slice_sample</span>(engagement, <span class="at">n =</span> N, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>coef</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    69.93       19.2   3.637  0.00138</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency    -2.76       16.2  -0.171  0.86608</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> <span class="fu">slice_sample</span>(engagement, <span class="at">n =</span> N, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>coef</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    69.93       19.2   3.637  0.00138</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency    -2.76       16.2  -0.171  0.86608</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>You can see that the standard error estimates reported above are close to the standard errors from the simulation:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(lse, <span class="fu">c</span>(<span class="at">se_0 =</span> <span class="fu">sd</span>(beta_0), <span class="at">se_1 =</span> <span class="fu">sd</span>(beta_1)))</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; se_0 se_1 </span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 15.7 14.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(lse, <span class="fu">c</span>(<span class="at">se_0 =</span> <span class="fu">sd</span>(beta_0), <span class="at">se_1 =</span> <span class="fu">sd</span>(beta_1)))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; se_0 se_1 </span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 15.7 14.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The <code>summary</code> function also reports t-statistics (<code>t value</code>) and p-values (<code>Pr(&gt;|t|)</code>). The t-statistic is not actually based on the central limit theorem, but rather on the assumption that the <span class="math inline">\(\varepsilon\)</span>s follow a normal distribution. Under this assumption, mathematical theory tells us that the LSE divided by their standard error, <span class="math inline">\(\hat{\beta}_0 / \widehat{\mathrm{SE}}[\hat{\beta}_0]\)</span> and <span class="math inline">\(\hat{\beta}_1 / \widehat{\mathrm{SE}}[\hat{\beta}_1]\)</span>, follow a t-distribution with <span class="math inline">\(N-p\)</span> degrees of freedom, with <span class="math inline">\(p\)</span> the number of parameters in our model. In our example <span class="math inline">\(p=2\)</span>, and the two p-values are obtained from testing the null hypothesis that <span class="math inline">\(\beta_0 = 0\)</span> and <span class="math inline">\(\beta_1=0\)</span>, respectively.</p>
 <p>Remember that, as we described in <a href="../basic-stats/comparing-two-groups.html#sec-t-dist" class="quarto-xref"><span>Section 18.2</span></a>, for large enough <span class="math inline">\(N\)</span>, the CLT works and the t-distribution becomes almost the same as the normal distribution. Also, notice that we can construct confidence intervals using the <code>confint</code> function:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit, <span class="st">"consistency"</span>, <span class="at">level =</span> <span class="fl">0.95</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency -36.3   30.8</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit, <span class="st">"consistency"</span>, <span class="at">level =</span> <span class="fl">0.95</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency -36.3   30.8</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Hypothesis testing with regression models is commonly used in psychology, epidemiology and economics to make statements such as “the effect of A on B was statistically significant after adjusting for X, Y, and Z”. However, several assumptions have to hold for these statements to be useful. We show what adjusting means, and when it helps, at the end of this chapter (<a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 26.6</span></a>).</p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-04 ("Reading summary(lm())", "Familiar numbers", "The last line: the whole model", "confint()"). To review. -->
+</section>
+<section id="reading-the-output-of-summarylm" class="level3">
+<h3 class="anchored" data-anchor-id="reading-the-output-of-summarylm">Reading the output of <code>summary(lm())</code></h3>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.</p>
+</div>
+</div>
+<p>We can now read the whole output of <code>summary</code>, line by line, for the model fitted on all the users:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_all <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> engagement)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_all)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; lm(formula = engagement ~ consistency, data = engagement)</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residuals:</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    Min     1Q Median     3Q    Max </span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; -34.11 -11.20  -1.77  10.24  59.20 </span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)    </span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    38.32       2.80    13.7   &lt;2e-16 ***</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency    26.14       2.41    10.8   &lt;2e-16 ***</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residual standard error: 15.1 on 774 degrees of freedom</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Multiple R-squared:  0.132,  Adjusted R-squared:  0.13 </span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; F-statistic:  117 on 1 and 774 DF,  p-value: &lt;2e-16</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ul>
+<li><strong>Call.</strong> The model we asked for.</li>
+<li><strong>Residuals.</strong> A five-number summary of the residuals <span class="math inline">\(y_i - \hat{y}_i\)</span>. The median should be close to 0 and the quartiles roughly symmetric around it; here the maximum is much farther from 0 than the minimum, a first hint that the residuals are skewed to the right (we check this properly in <a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>).</li>
+<li><strong>Coefficients.</strong> One row per coefficient: the estimate, its standard error, the t statistic (estimate divided by standard error) and the p-value of the test that the coefficient is 0. The intercept is the predicted engagement at a consistency of 0, a value no user has, so its test is rarely of interest. The stars only repeat the p-values.</li>
+<li><strong>Residual standard error.</strong> The estimate of <span class="math inline">\(\sigma\)</span>, the standard deviation of the errors: a typical distance of a user from the line, here 15.1 points. It is reported on <span class="math inline">\(N - p\)</span> = 774 degrees of freedom, the number of users minus the number of coefficients.</li>
+<li><strong>Multiple R-squared.</strong> The proportion of the variance of engagement that the line accounts for, 0.13 (see <em>Variance explained</em> in <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>). With one predictor, it is the square of the correlation, 0.36<span class="math inline">\(^2\)</span>. “Explained” is meant in the statistical sense: it says nothing about causes. The <strong>adjusted R-squared</strong> corrects it for the number of predictors; with one predictor and many users the two are almost the same.</li>
+<li><strong>F-statistic.</strong> The test of the whole model: does it predict the outcome better than the mean alone? With one predictor, it asks the same question as the t test of the slope, and <span class="math inline">\(F = t^2\)</span>: 10.83<span class="math inline">\(^2\)</span> = 117.3. With several predictors, the F test and the t tests of the single coefficients ask different questions.</li>
+</ul>
+<p>Some of these numbers are familiar. The p-value of the slope is the p-value of the correlation test of <a href="../basic-stats/correlation.html" class="quarto-xref"><span>Chapter 17</span></a>:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(engagement<span class="sc">$</span>consistency, engagement<span class="sc">$</span>engagement)<span class="sc">$</span>p.value</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 1.51e-25</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_all))[<span class="st">"consistency"</span>, <span class="st">"Pr(&gt;|t|)"</span>]</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 1.51e-25</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>and the confidence interval of the slope is about the estimate plus or minus two standard errors: each unit of consistency goes with 21 to 31 more points of engagement.</p>
 </section>
 <section id="predicted-values-are-random-variables" class="level3">
 <h3 class="anchored" data-anchor-id="predicted-values-are-random-variables">Predicted values are random variables</h3>
@@ -711,15 +862,15 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 <p>Keep in mind that the prediction <span class="math inline">\(\hat{y}\)</span> is also a random variable, and mathematical theory tells us what the standard errors are. If we assume the errors are normal or have a large enough sample size, we can use theory to construct confidence intervals as well.</p>
 <p>The R function <code>predict</code> takes an <code>lm</code> object as input and returns the prediction. If requested, the standard errors and other information from which we can construct confidence intervals are provided:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> engagement) </span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>y_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(y_hat)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] "fit"            "se.fit"         "df"             "residual.scale"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> engagement) </span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>y_hat <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(y_hat)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] "fit"            "se.fit"         "df"             "residual.scale"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>In fact, the <strong>ggplot2</strong> layer <code>geom_smooth(method = "lm")</code> surrounds the regression line using these confidence intervals:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span> </span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -728,6 +879,32 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 </div>
 </div>
 </div>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): from deck 10-04 ("Show the line", "The slope as an effect size"). To review. -->
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The rest of this section and the subsection <em>The slope as an effect size</em> were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
+</div>
+</div>
+<p>The grey band is the confidence interval of the <em>predicted mean</em>: where the line of the population is likely to be. It is narrow in the middle, where the data are, and wider at the edges. It is not where individual users fall: most points lie outside it. The interval for a single new user, a <em>prediction interval</em>, is much wider, because it adds the variability of users around the line, <span class="math inline">\(\sigma\)</span>; <code>predict(fit, interval = "prediction")</code> computes it. Showing the points together with the line, as here, lets readers judge both.</p>
+</section>
+<section id="the-slope-as-an-effect-size" class="level3">
+<h3 class="anchored" data-anchor-id="the-slope-as-an-effect-size">The slope as an effect size</h3>
+<p>The slope is already an effect size, in the units of the data: 26.1 points of engagement per unit of consistency, or 2.6 points for 0.1 units, closer to the differences between users. Report it in these units first, because they are the ones readers can judge. To compare effects measured on different scales, we can also fit the model to standardized variables (standard units, <a href="../summaries/numerical-summaries.html#sec-standard-units" class="quarto-xref"><span>Section 8.3</span></a>):</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(<span class="fu">scale</span>(engagement) <span class="sc">~</span> <span class="fu">scale</span>(consistency), <span class="at">data =</span> engagement) <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>() <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">2</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        (Intercept) scale(consistency) </span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;               0.00               0.36</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The standardized slope, 0.36, is the correlation <span class="math inline">\(r\)</span>: with one predictor, a standardized slope and a correlation are the same thing. It says how many standard deviations the outcome changes for one standard deviation of the predictor, a standardized effect size in the sense of <a href="../basic-stats/effect-size.html" class="quarto-xref"><span>Chapter 22</span></a>.</p>
 </section>
 </section>
 <section id="sec-diagnostic-plots" class="level2" data-number="26.4">
@@ -748,7 +925,7 @@ r_i = y_i - \hat{y}_i = y_i - \left(\hat{\beta}_0 + \hat{\beta}_1 x_i\right), \m
 </ol>
 <p>We prefer plots rather than summaries based on, for example, correlation because, as noted in <a href="regression.html#sec-ascombe" class="quarto-xref"><span>Section 25.2.2</span></a>, correlation is not always the best summary of association. The function <code>plot</code> applied to an <code>lm</code> object automatically plots these.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -759,7 +936,210 @@ r_i = y_i - \hat{y}_i = y_i - \left(\hat{\beta}_0 + \hat{\beta}_1 x_i\right), \m
 </div>
 <p>This function can produce six different plots, and the argument <code>which</code> lets you specify which you want to see. You can learn more by reading the <code>plot.lm</code> help file. However, some of the plots are based on more advanced concepts beyond the scope of this book. To learn more, we recommend an advanced book on regression analysis included in the Recommended Reading section.</p>
 <p>At the end of this chapter, and in <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 27</span></a>, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.</p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Draft
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The subsections from here to <em>A checking routine</em> were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
+</div>
+</div>
+<section id="lm-always-gives-an-answer" class="level3">
+<h3 class="anchored" data-anchor-id="lm-always-gives-an-answer"><code>lm()</code> always gives an answer</h3>
+<p>Suppose a pilot study of 31 users measured how many hours a day they used a well-being app and their stress, and found this:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>users <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>), <span class="at">y =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>), <span class="at">extreme =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="fu">tibble</span>(<span class="at">x =</span> <span class="dv">6</span>, <span class="at">y =</span> <span class="dv">5</span>, <span class="at">extreme =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>pilot <span class="ot">&lt;-</span> users <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">app_use =</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> x, <span class="at">stress =</span> <span class="dv">50</span> <span class="sc">+</span> <span class="dv">10</span> <span class="sc">*</span> y)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>fit_pilot <span class="ot">&lt;-</span> <span class="fu">lm</span>(stress <span class="sc">~</span> app_use, <span class="at">data =</span> pilot)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_pilot))</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    39.21       3.71   10.56 1.90e-11</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; app_use         5.23       1.53    3.41 1.93e-03</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>More app use, more stress, p = 0.002. A report would often show only the fitted line with its confidence band. The points behind the line tell another story:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pilot, <span class="fu">aes</span>(app_use, stress)) <span class="sc">+</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x) <span class="sc">+</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="fu">coef</span>(fit_pilot_without)[<span class="dv">1</span>],</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">slope =</span> <span class="fu">coef</span>(fit_pilot_without)[<span class="dv">2</span>], <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> extreme), <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey40"</span>, <span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"app use (hours per day)"</span>, <span class="at">y =</span> <span class="st">"stress"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="linear-model-framework_files/figure-html/pilot-influential-point-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>One user out of 31 (in red) drags the line. Without that user, the dashed line, there is no relationship (p = 0.872). The <code>lm</code> function always gives an answer, and a p-value does not show us the data: we have to look at the points and check the diagnostics. Anscombe’s quartet (<a href="regression.html#sec-ascombe" class="quarto-xref"><span>Section 25.2.2</span></a>) makes the same point: four datasets with the same line and the same correlation, and four different stories.</p>
+<p>The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. Each protects something different:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 43%">
+<col style="width: 20%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Assumption</th>
+<th>What goes wrong if it fails</th>
+<th>How to check</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linearity</td>
+<td>the coefficients themselves: a line is the wrong summary</td>
+<td>residuals vs fitted</td>
+<td>a curve term or a transformation</td>
+</tr>
+<tr class="even">
+<td>Independence</td>
+<td>standard errors, p-values and confidence intervals</td>
+<td>the design, not a plot</td>
+<td>paired tests, repeated-measures ANOVA, mixed models</td>
+</tr>
+<tr class="odd">
+<td>Constant spread</td>
+<td>standard errors, p-values and confidence intervals</td>
+<td>scale-location plot</td>
+<td>a transformation, robust standard errors</td>
+</tr>
+<tr class="even">
+<td>Normal errors</td>
+<td>p-values and intervals in small samples; prediction intervals</td>
+<td>QQ plot of the residuals</td>
+<td>more data; a transformation; a model for that type of outcome</td>
+</tr>
+</tbody>
+</table>
+<p>On top of these, a single point can drive the whole result, as in the pilot study: we check <em>influence</em> separately.</p>
+</section>
+<section id="linearity" class="level3">
+<h3 class="anchored" data-anchor-id="linearity">Linearity</h3>
+<p>A line can fit the data significantly and still be the wrong model. Reaction times drop fast with practice and then level off. Here is a simulated practice curve, 200 trials spread over 20 practice blocks:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>practice <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">block =</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> <span class="dv">400</span> <span class="sc">+</span> <span class="dv">300</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>block <span class="sc">/</span> <span class="dv">4</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="dv">0</span>, <span class="dv">30</span>))</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>fit_rt <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The slope is -10.2 ms per block, p &lt; 0.001, and <span class="math inline">\(R^2\)</span> = 0.67. Yet the residuals against the fitted values form a clear U: the line is too high at the start and at the end, and too low in the middle.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_rt, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="linear-model-framework_files/figure-html/practice-curve-residuals-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A small p-value and a high <span class="math inline">\(R^2\)</span> do not mean the model is right. The remedy is to give the model a shape that fits the process: a curve term, <code>lm(rt ~ block + I(block^2))</code>, or a transformation of the predictor, <code>lm(rt ~ log(block))</code>, which here raises <span class="math inline">\(R^2\)</span> to 0.84 and leaves much less pattern in the residuals (check it with <code>plot()</code>). Choose the shape for a reason (practice curves level off), not by trying forms until one fits. More flexible curves, such as <em>splines</em>, exist for when no simple form is known.</p>
+</section>
+<section id="normality-of-the-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="normality-of-the-residuals">Normality of the residuals</h3>
+<p>The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that <code>plot(fit)</code> draws above (QQ plots are explained in <a href="../summaries/comparing-groups.html#sec-qqplots" class="quarto-xref"><span>Section 9.2</span></a>), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.</p>
+<p>How much does it matter? Less than it seems. With 776 users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of <em>LSE are random variables</em>. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.</p>
+<p>Formal tests of normality, such as the Shapiro–Wilk test (<code>shapiro.test</code>), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is -0.03, practically symmetric, but the Shapiro–Wilk test gives p = 2e-08, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (<a href="glm.html" class="quarto-xref"><span>Chapter 28</span></a>).</p>
+</section>
+<section id="constant-spread" class="level3">
+<h3 class="anchored" data-anchor-id="constant-spread">Constant spread</h3>
+<p>The linear model assumes the same spread of the errors at every value of the predictors. With reaction times this often fails: slower conditions are also more variable. In this simulation, the spread grows with the difficulty of the task:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>rts <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">difficulty =</span> <span class="fu">runif</span>(<span class="dv">200</span>, <span class="dv">1</span>, <span class="dv">10</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> <span class="dv">500</span> <span class="sc">+</span> <span class="dv">40</span> <span class="sc">*</span> difficulty <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="dv">0</span>, <span class="dv">15</span> <span class="sc">*</span> difficulty))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>fit_spread <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> difficulty, <span class="at">data =</span> rts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The residuals open like a funnel, and the scale-location plot, the third of <code>plot(fit)</code>, which shows the square root of the absolute standardized residuals against the fitted values, rises:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_spread, <span class="at">which =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="linear-model-framework_files/figure-html/unequal-spread-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Unequal spread does not bias the coefficients: the slope, 43.1 ms per level, is close to the true 40. It makes the standard errors wrong, and with them the p-values and confidence intervals. One remedy is a transformation of the outcome, such as the logarithm, which often makes the spread more equal. Another is to keep the model and compute <em>robust</em> standard errors, which do not assume constant spread, with the <strong>sandwich</strong> and <strong>lmtest</strong> packages:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(fit_spread, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(fit_spread, <span class="at">type =</span> <span class="st">"HC3"</span>))</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; t test of coefficients:</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)    </span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)   494.92       8.31    59.5   &lt;2e-16 ***</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; difficulty     43.08       2.14    20.1   &lt;2e-16 ***</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The estimates are the same; the standard error of the slope goes from 2.00 to 2.14. Here the difference is small, because the effect is strong; in other data it can change the conclusion. <em>Weighted least squares</em>, which gives less weight to the noisier observations, is a third option.</p>
+</section>
+<section id="outliers-leverage-and-influence" class="level3">
+<h3 class="anchored" data-anchor-id="outliers-leverage-and-influence">Outliers, leverage and influence</h3>
+<p>Three words describe unusual points, and they are not the same thing:</p>
+<ul>
+<li>an <strong>outlier</strong> has a large residual: it is far from the line;</li>
+<li>a point with high <strong>leverage</strong> has unusual predictor values: it is far from the other points along <span class="math inline">\(x\)</span>, so it <em>can</em> pull the line. The function <code>hatvalues</code> measures it;</li>
+<li>an <strong>influential</strong> point does pull the line: removing it changes the coefficients.</li>
+</ul>
+<p><em>Cook’s distance</em> measures influence: how much all the fitted values change when one point is left out. It combines leverage and the size of the residual, so a point is influential only if it is both unusual in <span class="math inline">\(x\)</span> and off the line. In the pilot study, the extreme user has leverage 0.52 (the others at most 0.13) and a Cook’s distance of 6.9 (the others at most 0.41). The plot of residuals against leverage, <code>which = 5</code>, shows it far in the corner, beyond the dashed contours of Cook’s distance:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_pilot, <span class="at">which =</span> <span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="linear-model-framework_files/figure-html/pilot-cooks-distance-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Rules of thumb, such as a Cook’s distance above <span class="math inline">\(4/N\)</span> or above 1, are flags that tell us where to look, not rules to delete points. In the engagement data, 33 users are above <span class="math inline">\(4/N\)</span>, but none of them moves the line: the largest distance is 0.025.</p>
+</section>
+<section id="what-to-do-with-an-influential-point" class="level3">
+<h3 class="anchored" data-anchor-id="what-to-do-with-an-influential-point">What to do with an influential point</h3>
+<ol type="1">
+<li>Check that it is not a data error: a typo, a test account, a participant who did not follow the instructions. Errors are corrected or removed, and the correction is reported.</li>
+<li>If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.</li>
+<li>Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> and <a href="../interpretation/credible-evidence.html#sec-replication-crisis" class="quarto-xref"><span>Section 30.2</span></a>.</li>
+</ol>
+</section>
+<section id="independence-comes-from-the-design" class="level3">
+<h3 class="anchored" data-anchor-id="independence-comes-from-the-design">Independence comes from the design</h3>
+<p>The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and <code>lm</code> treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the <em>Basic Statistics</em> part, and, more generally, <em>mixed-effects models</em>, which we only mention in this book (see within-subjects designs in <a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>).</p>
+</section>
+<section id="a-checking-routine" class="level3">
+<h3 class="anchored" data-anchor-id="a-checking-routine">A checking routine</h3>
+<p>Whatever the p-value, check a model in this order:</p>
+<ol type="1">
+<li>Plot the data, with the points, not only the line.</li>
+<li>Residuals vs fitted: is a line the right shape?</li>
+<li>QQ plot of the residuals: are they roughly normal, and does it matter at this sample size?</li>
+<li>Scale-location: is the spread constant?</li>
+<li>Cook’s distance: does one point drive the result? If so, fit with and without it.</li>
+<li>Independence: does the design give one observation per person?</li>
+<li>Report what you checked, and what you did about it.</li>
+</ol>
+<p><code>plot(fit)</code> draws the plots of steps 2–5. The <strong>performance</strong> package draws them all at once, with explanations, with <code>performance::check_model(fit)</code>.</p>
 <!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: two new sections for Week 10 (dummy variables; adjusting for a confounder). Not in Irizarry's book. Draft, to review. -->
+</section>
 </section>
 <section id="sec-dummy-variables" class="level2" data-number="26.5">
 <h2 data-number="26.5" class="anchored" data-anchor-id="sec-dummy-variables"><span class="header-section-number">26.5</span> A binary predictor: dummy variables</h2>
@@ -774,64 +1154,64 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 <p>A variable like <span class="math inline">\(x_i\)</span>, which is 1 for one category and 0 for the other, is called a <strong>dummy variable</strong> (or <em>indicator variable</em>). With it, the model gives one prediction for each group. For women, <span class="math inline">\(x_i = 0\)</span>, and the expected engagement is <span class="math inline">\(\beta_0\)</span>. For men, <span class="math inline">\(x_i = 1\)</span>, and it is <span class="math inline">\(\beta_0 + \beta_1\)</span>. So <span class="math inline">\(\beta_0\)</span> is the average of the women and <span class="math inline">\(\beta_1\)</span> is the <strong>difference</strong> between the average of the men and that of the women.</p>
 <p>We do not need to create the dummy variable ourselves. When the predictor is a factor (or a character vector), <code>lm</code> creates it for us:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit_sex <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> engagement)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_sex)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)        sexM </span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        59.5        17.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit_sex <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> engagement)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit_sex)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)        sexM </span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        59.5        17.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The coefficients are exactly the group averages and their difference:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span> <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">average =</span> <span class="fu">mean</span>(engagement))</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   average</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;   &lt;dbl&gt;</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F        59.5</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M        77.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span> <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">average =</span> <span class="fu">mean</span>(engagement))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   average</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;   &lt;dbl&gt;</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F        59.5</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M        77.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The function <code>model.matrix</code> shows the variables that <code>lm</code> actually used. The column <code>sexM</code> is the dummy variable: 1 for men, 0 for women. The column of 1s is the intercept.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">model.matrix</span>(fit_sex))</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   (Intercept) sexM</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1           1    0</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2           1    0</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3           1    0</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4           1    0</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5           1    0</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6           1    0</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(engagement<span class="sc">$</span>sex)</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] F F F F F F</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Levels: F M</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">model.matrix</span>(fit_sex))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   (Intercept) sexM</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1           1    0</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2           1    0</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3           1    0</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4           1    0</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5           1    0</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6           1    0</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(engagement<span class="sc">$</span>sex)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] F F F F F F</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Levels: F M</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Which group gets the 0 is decided by the order of the factor levels: the first level is the <strong>reference level</strong>, and the coefficient is called after the other one (<code>sexM</code>). Here <code>F</code> comes first because levels are sorted alphabetically. To use men as the reference, we change the order of the levels with <code>relevel</code>. The fitted values do not change; the intercept becomes the average of the men, and the sign of the difference flips:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">relevel</span>(sex, <span class="at">ref =</span> <span class="st">"M"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> _) <span class="sc">|&gt;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>()</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)        sexF </span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        77.1       -17.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">relevel</span>(sex, <span class="at">ref =</span> <span class="st">"M"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> _) <span class="sc">|&gt;</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>()</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)        sexF </span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;        77.1       -17.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Choosing the reference level is a matter of interpretation: in an experiment, the control condition is the natural reference, so that the coefficient is the effect of the treatment compared with the control.</p>
 <section id="a-linear-model-with-a-dummy-variable-is-a-t-test" class="level3">
 <h3 class="anchored" data-anchor-id="a-linear-model-with-a-dummy-variable-is-a-t-test">A linear model with a dummy variable is a t-test</h3>
 <p>The comparison of two group means is the job of the t-test (<a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a>). The linear model with a dummy variable does the same job:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_sex)<span class="sc">$</span>coef</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)     59.5      0.680    87.5 0.00e+00</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM            17.7      0.973    18.2 1.27e-61</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> engagement, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  Two Sample t-test</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; data:  engagement by sex</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; t = -18, df = 774, p-value &lt;2e-16</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; alternative hypothesis: true difference in means between group F and group M is not equal to 0</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 95 percent confidence interval:</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  -19.6 -15.8</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sample estimates:</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; mean in group F mean in group M </span></span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;            59.5            77.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_sex)<span class="sc">$</span>coef</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)     59.5      0.680    87.5 0.00e+00</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM            17.7      0.973    18.2 1.27e-61</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(engagement <span class="sc">~</span> sex, <span class="at">data =</span> engagement, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  Two Sample t-test</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; data:  engagement by sex</span></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; t = -18, df = 774, p-value &lt;2e-16</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; alternative hypothesis: true difference in means between group F and group M is not equal to 0</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 95 percent confidence interval:</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  -19.6 -15.8</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sample estimates:</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; mean in group F mean in group M </span></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;            59.5            77.1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The t statistic of the <code>sexM</code> row and the t statistic of Student’s t-test are the same number, with opposite signs only because <code>t.test</code> subtracts the men’s average from the women’s, and the p-values are identical. The confidence interval of the difference is the same too (<code>confint(fit_sex)</code>). The linear model assumes, like Student’s t-test, that the two groups have the same standard deviation; Welch’s version of the t-test, the default of <code>t.test</code>, does not, and gives slightly different results.</p>
 <p>This equivalence is the first example of a general fact: many of the tests of <em>Basic Statistics</em> are special cases of the linear model. A categorical predictor with more than two levels needs more than one dummy variable, one fewer than the number of levels, and gives the ANOVA of <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. We return to this in <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 27</span></a>.</p>
@@ -841,22 +1221,22 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 <h2 data-number="26.6" class="anchored" data-anchor-id="sec-adjusting-confounder"><span class="header-section-number">26.6</span> Adjusting for a confounder</h2>
 <p>In the previous chapter, the regression line of engagement on consistency had a slope of 26.1: users who are 0.1 more consistent are, on average, about 2.6 points more engaged. But the users are women and men, and the two groups differ on both variables:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">consistency =</span> <span class="fu">mean</span>(consistency), <span class="at">engagement =</span> <span class="fu">mean</span>(engagement), <span class="at">n =</span> <span class="fu">n</span>())</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   consistency engagement     n</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;int&gt;</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F            1.04       59.5   397</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M            1.25       77.1   379</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">consistency =</span> <span class="fu">mean</span>(consistency), <span class="at">engagement =</span> <span class="fu">mean</span>(engagement), <span class="at">n =</span> <span class="fu">n</span>())</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   consistency engagement     n</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F            1.04       59.5   397</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M            1.25       77.1   379</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential <strong>confounder</strong> (see <em>Confounding</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). The first way to check is to <strong>stratify</strong>, that is, to look at the association within each sex:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -867,14 +1247,14 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 </div>
 <p>The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(consistency, engagement))</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex       r</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F     0.120</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M     0.168</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(consistency, engagement))</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex       r</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F     0.120</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M     0.168</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The linear model offers another way: we add the confounder to the model as a second predictor. With <span class="math inline">\(x_i\)</span> the consistency of user <span class="math inline">\(i\)</span> and <span class="math inline">\(z_i\)</span> a dummy variable for sex (1 for men, 0 for women), the model is</p>
 <p><span class="math display">\[
@@ -882,20 +1262,20 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 \]</span></p>
 <p>In R, we add the predictor with <code>+</code>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>fit_adj <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)<span class="sc">$</span>coef</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87 1.30e-65</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08 4.94e-05</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31 2.30e-41</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_adj <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)<span class="sc">$</span>coef</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87 1.30e-65</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08 4.94e-05</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31 2.30e-41</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The slope for consistency drops from 26.1 to 9.9. To see what the new coefficients mean, plug in the two values of <span class="math inline">\(z_i\)</span>. For women, <span class="math inline">\(z_i = 0\)</span>, and the model is the line <span class="math inline">\(\beta_0 + \beta_1 x\)</span>. For men, <span class="math inline">\(z_i = 1\)</span>, and it is the line <span class="math inline">\((\beta_0 + \beta_2) + \beta_1 x\)</span>. These are <strong>two parallel lines</strong>, with the same slope <span class="math inline">\(\beta_1\)</span> and intercepts that differ by <span class="math inline">\(\beta_2\)</span>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fitted =</span> <span class="fu">predict</span>(fit_adj)) <span class="sc">|&gt;</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement, <span class="at">colour =</span> sex)) <span class="sc">+</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fitted), <span class="at">linewidth =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fitted =</span> <span class="fu">predict</span>(fit_adj)) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement, <span class="at">colour =</span> sex)) <span class="sc">+</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fitted), <span class="at">linewidth =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -907,9 +1287,9 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <p>So <span class="math inline">\(\beta_1\)</span> is the expected difference in engagement between two users who differ by one unit in consistency <strong>and have the same sex</strong>. This is what <em>holding sex constant</em>, <em>controlling for sex</em> or <em>adjusting for sex</em> means. The coefficient <span class="math inline">\(\beta_2\)</span> is, in the same way, the difference between men and women of the same consistency. The model also fits better: <span class="math inline">\(R^2\)</span>, the proportion of variance explained (see <em>Variance explained</em> in <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>), goes from 0.13 to 0.31.</p>
 <p>The confidence interval for the adjusted slope is still far from zero:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit_adj, <span class="st">"consistency"</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency  5.14   14.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit_adj, <span class="st">"consistency"</span>)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency  5.14   14.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Consistency is still associated with engagement among users of the same sex, but about 62% of the slope we saw at first was due to the difference between women and men.</p>
 <section id="what-adjusting-can-and-cannot-do" class="level3">
@@ -942,9 +1322,9 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <h3 class="anchored" data-anchor-id="example-modeling-a-falling-object">Example: modeling a falling object</h3>
 <p>To understand these models, imagine you are Galileo in the 16th century, trying to describe the velocity of a falling object. An assistant climbs the Tower of Pisa and drops a ball, while several other assistants record the position at different times. Let’s simulate some data using the physics equations that are now known, and add some measurement error. The <strong>behdslabs</strong> function <code>rfalling_object</code> generates these simulations:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(behdslabs)</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>falling_object <span class="ot">&lt;-</span> <span class="fu">rfalling_object</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(behdslabs)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>falling_object <span class="ot">&lt;-</span> <span class="fu">rfalling_object</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The assistants hand the data to Galileo, and this is what he sees:</p>
 <div class="cell" data-layout-align="center">
@@ -982,21 +1362,21 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 x_i^2 + \varepsilon_i,\,\, i=1,\dots,n
 <p>To pose a new physical theory and start making predictions about other falling objects, Galileo needs actual numbers, rather than unknown parameters. Using LSE seems like a reasonable approach. How do we find the LSE?</p>
 <p>LSE calculations do not require the errors to be approximately normal. The <code>lm</code> function will find the <span class="math inline">\(\beta\)</span>s that will minimize the residual sum of squares:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> falling_object <span class="sc">|&gt;</span> </span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time_sq =</span> time<span class="sc">^</span><span class="dv">2</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(observed_distance<span class="sc">~</span>time<span class="sc">+</span>time_sq, <span class="at">data =</span> _)</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>coefficients</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)   55.253      0.719   76.87 2.25e-16</span></span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time          -0.226      1.027   -0.22 8.30e-01</span></span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time_sq       -4.776      0.305  -15.68 7.16e-09</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> falling_object <span class="sc">|&gt;</span> </span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">time_sq =</span> time<span class="sc">^</span><span class="dv">2</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(observed_distance<span class="sc">~</span>time<span class="sc">+</span>time_sq, <span class="at">data =</span> _)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>coefficients</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)   55.253      0.719   76.87 2.25e-16</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time          -0.226      1.027   -0.22 8.30e-01</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time_sq       -4.776      0.305  -15.68 7.16e-09</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Let’s check if the estimated parabola fits the data. The <strong>broom</strong> function <code>augment</code> allows us to do this easily:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">augment</span>(fit) <span class="sc">|&gt;</span> </span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(time, observed_distance)) <span class="sc">+</span> </span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(time, .fitted), <span class="at">col =</span> <span class="st">"blue"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>broom<span class="sc">::</span><span class="fu">augment</span>(fit) <span class="sc">|&gt;</span> </span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(time, observed_distance)) <span class="sc">+</span> </span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(time, .fitted), <span class="at">col =</span> <span class="st">"blue"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1007,7 +1387,7 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 x_i^2 + \varepsilon_i,\,\, i=1,\dots,n
 </div>
 <p>The residuals confirm that the normal approximation for the errors is reasonable:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">which=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit, <span class="at">which=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1023,11 +1403,11 @@ d(t) = h_0 + v_0 t -  0.5 \times 9.8 \, t^2
 <p>with <span class="math inline">\(t\)</span> as time in seconds and <span class="math inline">\(h_0\)</span> and <span class="math inline">\(v_0\)</span> the starting height and velocity, respectively. The data we simulated above followed this equation, adding measurement error to simulate <code>n</code> observations for dropping the ball <span class="math inline">\((v_0=0)\)</span> from the tower of Pisa <span class="math inline">\((h_0=55.86)\)</span>.</p>
 <p>These are consistent with the parameter estimates:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit)</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept) 53.67  56.83</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time        -2.49   2.03</span></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time_sq     -5.45  -4.11</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept) 53.67  56.83</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time        -2.49   2.03</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; time_sq     -5.45  -4.11</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The Tower of Pisa height is within the confidence interval for <span class="math inline">\(\beta_0\)</span>, the initial velocity 0 is in the confidence interval for <span class="math inline">\(\beta_1\)</span> (note the p-value is larger than 0.05), and the acceleration constant is in a confidence interval for <span class="math inline">\(-2 \times \beta_2\)</span>.</p>
 </section>
@@ -1049,10 +1429,10 @@ y_i = \beta_0 + \beta_1 \sin(2\pi t_i/12) + \beta_2 \cos(2\pi t_i/12) + \varepsi
 <p>6. Fit a regression model to each of the datasets in the Anscombe quartet introduced in the previous chapter (<code>anscombe</code> dataset) and examine the diagnostic plots.</p>
 <p>10. In the previous chapter (exercise 7), we computed the correlation between consistency and engagement separately for women and for men. We can compute these correlations using:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>cors <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(consistency_index)) <span class="sc">|&gt;</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">cor =</span> <span class="fu">cor</span>(consistency_index, engagement_score))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>cors <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(consistency_index)) <span class="sc">|&gt;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">cor =</span> <span class="fu">cor</span>(consistency_index, engagement_score))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>We noticed a difference. Is this difference statistically significant? To answer this, we will compute the slopes of the regression lines along with their standard errors. Start by using <code>lm</code> to compute the LSE of the slopes and the standard errors, separately for women and for men.</p>
 <p>11. Repeat exercise 10, but compute a confidence interval as well.</p>
@@ -1061,6 +1441,10 @@ y_i = \beta_0 + \beta_1 \sin(2\pi t_i/12) + \beta_2 \cos(2\pi t_i/12) + \varepsi
 <p>14. Using <code>app_engagement_experiment</code>, fit a model for the engagement score with the consistency index, sex and interface version (<code>ui_version</code>) as predictors. How does the coefficient of consistency compare with the one in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 26.6</span></a>? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.</p>
 <p>15. Fit the model of <a href="#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a> with <code>ui_version</code> instead of <code>sex</code>. Which level is the reference? Interpret the intercept and the coefficient, and compare the result with <code>t.test(..., var.equal = TRUE)</code>.</p>
 <p>16. Simulate a confounder measured with error. Generate <code>z &lt;- rnorm(1000)</code>, <code>x &lt;- z + rnorm(1000)</code> and <code>y &lt;- z + rnorm(1000)</code>, so that <code>x</code> has no effect on <code>y</code>. Fit <code>lm(y ~ x)</code> and <code>lm(y ~ x + z)</code>. Then replace <code>z</code> in the second model with a noisy measure, <code>z_obs &lt;- z + rnorm(1000, sd = 1)</code>. What happens to the coefficient of <code>x</code>? Explain why, using <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 26.6</span></a>.</p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): exercises 17-19 on the expanded Model diagnostics. To review. -->
+<p>17. Using <code>app_engagement_experiment</code>, fit a model for the error rate (<code>error_rate_pct</code>) with the consistency index as predictor. Draw the diagnostic plots with <code>plot(fit, which = 1:3)</code>. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?</p>
+<p>18. For the model of exercise 17, compute Cook’s distance with <code>cooks.distance()</code>. How many users are above <span class="math inline">\(4/N\)</span>? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?</p>
+<p>19. Simulate a pilot study with 20 users and no relationship: <code>x &lt;- rnorm(20)</code> and <code>y &lt;- rnorm(20)</code>. Add one user with <code>x = 5</code> and a value of <code>y</code> of your choice. For which values of <code>y</code> does the slope become significant? Look at <code>plot(fit, which = 5)</code> for one of them, and explain why leverage alone is not enough to make a point influential.</p>
 
 
 </section>
