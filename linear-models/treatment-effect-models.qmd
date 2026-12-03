@@ -367,7 +367,7 @@ emmeans(m3, ~ ui_version)
 adj <- summary(emmeans(m3, ~ ui_version))
 ```
 
-The difference between the two adjusted means, `r fmt(diff(adj$emmean))` points, is the coefficient of `ui_version` in `m3`. This model has no interaction, so it assumes that the redesign has the same effect for everyone, and the marginal means print no warning; whether that assumption is reasonable is a question about the model, not about **emmeans**.
+The difference between the two adjusted means, `r fmt(diff(adj$emmean))` points, is the coefficient of `ui_version` in `m3`. This model has no interaction, so it assumes that the redesign has the same effect for everyone, and the marginal means print no warning; whether that assumption is reasonable is a question about the model, not about **emmeans**. Models with several predictors, and how to show their results, are the topic of @sec-multiple-regression.
 
 In short, one fitted model can answer many questions: `emmeans()` gives the means, `pairs()` and `contrast()` the comparisons, and `eff_size()` their size. For more, see the **emmeans** vignettes [*Basics of estimated marginal means*](https://cran.r-project.org/web/packages/emmeans/vignettes/basics.html) and [*Interaction analysis in emmeans*](https://cran.r-project.org/web/packages/emmeans/vignettes/interactions.html).
 

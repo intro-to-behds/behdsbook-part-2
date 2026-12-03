@@ -251,7 +251,7 @@ ci_all <- confint(fit_all)["consistency", ]
 - **Coefficients.** One row per coefficient: the estimate, its standard error, the t statistic (estimate divided by standard error) and the p-value of the test that the coefficient is 0. The intercept is the predicted engagement at a consistency of 0, a value no user has, so its test is rarely of interest. The stars only repeat the p-values.
 - **Residual standard error.** The estimate of $\sigma$, the standard deviation of the errors: a typical distance of a user from the line, here `r round(sm_all$sigma, 1)` points. It is reported on $N - p$ = `r sm_all$df[2]` degrees of freedom, the number of users minus the number of coefficients.
 - **Multiple R-squared.** The proportion of the variance of engagement that the line accounts for, `r round(sm_all$r.squared, 2)` (see *Variance explained* in @sec-regression). With one predictor, it is the square of the correlation, `r round(cor(engagement$consistency, engagement$engagement), 2)`$^2$. "Explained" is meant in the statistical sense: it says nothing about causes. The **adjusted R-squared** corrects it for the number of predictors; with one predictor and many users the two are almost the same.
-- **F-statistic.** The test of the whole model: does it predict the outcome better than the mean alone? With one predictor, it asks the same question as the t test of the slope, and $F = t^2$: `r round(t_all, 2)`$^2$ = `r round(fstat_all[1], 1)`. With several predictors, the F test and the t tests of the single coefficients ask different questions.
+- **F-statistic.** The test of the whole model: does it predict the outcome better than the mean alone? With one predictor, it asks the same question as the t test of the slope, and $F = t^2$: `r round(t_all, 2)`$^2$ = `r round(fstat_all[1], 1)`. With several predictors, the F test and the t tests of the single coefficients ask different questions (@sec-mr-t-and-f).
 
 Some of these numbers are familiar. The p-value of the slope is the p-value of the correlation test of @sec-correlation:
 
@@ -522,7 +522,7 @@ Rules of thumb, such as a Cook's distance above $4/N$ or above 1, are flags that
 
 ### Independence comes from the design
 
-The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which we only mention in this book (see within-subjects designs in @sec-experimental-designs).
+The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which this book only introduces briefly (*Repeated measures* in @sec-assumptions-fail; see also within-subjects designs in @sec-experimental-designs).
 
 ### A checking routine
 
@@ -536,7 +536,7 @@ Whatever the p-value, check a model in this order:
 6. Independence: does the design give one observation per person?
 7. Report what you checked, and what you did about it.
 
-`plot(fit)` draws the plots of steps 2–5. The **performance** package draws them all at once, with explanations, with `performance::check_model(fit)`.
+`plot(fit)` draws the plots of steps 2–5. The **performance** package draws them all at once, with explanations, with `performance::check_model(fit)`. A model with several predictors needs a few more checks, such as additivity and multicollinearity (@sec-mr-checking).
 
 
 
@@ -682,7 +682,7 @@ Adjusting with a linear model is a powerful tool, but it is easy to ask too much
 3. **Not every variable should be adjusted for.** Adjusting for a confounder removes a spurious association, but adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (see *Adjusting is not free* in @sec-association-not-causation). Which variables to include is a causal decision, not a statistical one.
 4. **An adjusted association is still an association.** The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of @sec-association-not-causation, and the interpretation questions of @sec-results-to-conclusions.
 
-Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an *interaction* term. We introduce interactions in @sec-treatment-effect-models, where we also use the linear model to analyse an experiment.
+Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an *interaction* term. We introduce interactions in @sec-treatment-effect-models, where we also use the linear model to analyse an experiment, and interactions between numerical predictors in @sec-mr-interactions.
 
 
 ## Measurement error models

@@ -136,18 +136,21 @@ The following mistakes are frequent in papers, reports and the press. Most of th
 
 <!-- 22 Nov 2026 (Claude), at the instructor's request: new section, read after the regression weeks; "We controlled for it" moved here from Common interpretation mistakes. To review. -->
 :::{.callout-note}
-This section assumes the *Linear Models* part, and in particular @sec-adjusting-confounder. You can skip it on a first reading and come back to it after the chapters on regression.
+This section assumes the *Linear Models* part, and in particular @sec-adjusting-confounder, @sec-multiple-regression and @sec-model-building. You can skip it on a first reading and come back to it after the chapters on regression.
 :::
+
+<!-- 3 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 5): links to the two new chapters, Multiple Regression and Building and Comparing Models, in the callout and in three of the points below. To review. -->
+
 
 Regression models with several predictors are the most common way to analyse observational data, and they bring their own interpretation mistakes.
 
 **"We controlled for it".** Adjusting for a confounder removes its influence only as far as the confounder is well measured. A covariate measured with error leaves part of the confounding in place (see *Measurement error and its consequences* in @sec-measurement), and confounders that were not measured are not controlled at all.
 
-**An adjusted coefficient is not a causal effect.** A coefficient "adjusted for age and sex" is still an association: the association among people of the same age and sex. It can be read causally only if the design and the arguments of @sec-association-not-causation rule out the other explanations, including the confounders that were not in the model.
+**An adjusted coefficient is not a causal effect.** A coefficient "adjusted for age and sex" is still an association: the association among people of the same age and sex. It can be read causally only if the design and the arguments of @sec-association-not-causation rule out the other explanations, including the confounders that were not in the model. Reading every coefficient of an exploratory model as a "factor associated with" the outcome is one of the common mistakes of @sec-model-mistakes.
 
-**Which variables, and why?** Adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (*Adjusting is not free* in @sec-association-not-causation). A good report says why each covariate was included, and whether the choice was made before seeing the data (@sec-credible-evidence).
+**Which variables, and why?** Adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (*Adjusting is not free* in @sec-association-not-causation). A good report says why each covariate was included, and whether the choice was made before seeing the data (@sec-credible-evidence; on choosing the variables from the question, see @sec-model-definition).
 
-**R² is not importance.** $R^2$ is the proportion of variance in the outcome that the model explains in this sample (see *Variance explained* in @sec-regression). A small $R^2$ can go with an effect that matters a great deal, for example a small average benefit of an intervention given to millions of people, and a large $R^2$ can come from predictors that are of no practical interest. Nor does a high $R^2$ mean that the model is the right one for a causal question: a model can predict well without identifying causes (*Explanation and prediction* in @sec-association-not-causation).
+**R² is not importance.** $R^2$ is the proportion of variance in the outcome that the model explains in this sample (see *Variance explained* in @sec-regression). A small $R^2$ can go with an effect that matters a great deal, for example a small average benefit of an intervention given to millions of people, and a large $R^2$ can come from predictors that are of no practical interest. Nor does a high $R^2$ mean that the model is the right one for a causal question: a model can predict well without identifying causes (*Explanation and prediction* in @sec-association-not-causation). On $R^2$, adjusted $R^2$ and the other measures of a model's performance, see @sec-model-performance.
 
 **Going beyond the range of the data.** A regression line describes the data within the range of values that were observed. The intercept of a model, for example, is the prediction for a value of 0 of every predictor, which may not exist (a consistency index of 0, an age of 0). Predictions outside the observed range, *extrapolations*, rest on the assumption that the line continues, which the data cannot check.
 
