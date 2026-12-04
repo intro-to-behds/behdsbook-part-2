@@ -406,14 +406,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Treatment Effect Models</span></span></a>
+  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
+  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -628,7 +628,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="planned-contrasts" class="level2" data-number="20.5">
 <h2 data-number="20.5" class="anchored" data-anchor-id="planned-contrasts"><span class="header-section-number">20.5</span> Planned contrasts</h2>
 <p>Corrections are needed when we look at many comparisons without having said in advance which ones matter. A better strategy, when theory allows it, is to decide <em>before</em> collecting the data which few comparisons answer the research question, write them down (ideally in a preregistration), and test only those. These <em>planned contrasts</em> keep the family small, so the tests keep their power. For example, in the attention experiment of <a href="anova.html" class="quarto-xref"><span>Chapter 19</span></a>, the hypothesis “any distractor increases errors” can be tested with one contrast (no distractor vs the average of the two distractor conditions) instead of three post-hoc tests.</p>
-<p><a href="../linear-models/treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 27.5</span></a> shows how to compute a planned contrast, and all pairwise comparisons with a correction, with the <code>emmeans</code> package. Good open sources on planned contrasts:</p>
+<p><a href="../linear-models/treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 28.2</span></a> shows how to compute a planned contrast, and all pairwise comparisons with a correction, with the <code>emmeans</code> package. Good open sources on planned contrasts:</p>
 <ul>
 <li>D. J. Schad, S. Vasishth, S. Hohenstein, and R. Kliegl (2020), <em>How to capitalize on a priori contrasts in linear (mixed) models: A tutorial</em>, Journal of Memory and Language, 110, 104038, <a href="https://doi.org/10.1016/j.jml.2019.104038" class="uri">https://doi.org/10.1016/j.jml.2019.104038</a>; freely available on <a href="https://arxiv.org/abs/1807.10451">arXiv</a>.</li>
 <li>The <code>emmeans</code> vignette <a href="https://cran.r-project.org/web/packages/emmeans/vignettes/comparisons.html"><em>Comparisons and contrasts</em></a>, which works directly with models fitted with <code>afex</code>.</li>

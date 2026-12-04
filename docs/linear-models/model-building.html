@@ -67,7 +67,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../linear-models/glm.html" rel="next">
-<link href="../linear-models/multiple-regression.html" rel="prev">
+<link href="../linear-models/treatment-effect-models.html" rel="prev">
 <link href="../cover.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -435,14 +435,14 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Treatment Effect Models</span></span></a>
+  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
+  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -512,7 +512,7 @@ window.Quarto = {
   <ul>
   <li><a href="#sec-model-definition" id="toc-sec-model-definition" class="nav-link active" data-scroll-target="#sec-model-definition"><span class="header-section-number">29.1</span> The model comes from the question</a>
   <ul class="collapse">
-  <li><a href="#what-can-a-third-variable-be" id="toc-what-can-a-third-variable-be" class="nav-link" data-scroll-target="#what-can-a-third-variable-be">What can a third variable be?</a></li>
+  <li><a href="#what-can-a-further-variable-be" id="toc-what-can-a-further-variable-be" class="nav-link" data-scroll-target="#what-can-a-further-variable-be">What can a further variable be?</a></li>
   <li><a href="#for-explanation-decide-in-advance" id="toc-for-explanation-decide-in-advance" class="nav-link" data-scroll-target="#for-explanation-decide-in-advance">For explanation, decide in advance</a></li>
   </ul></li>
   <li><a href="#sec-model-performance" id="toc-sec-model-performance" class="nav-link" data-scroll-target="#sec-model-performance"><span class="header-section-number">29.2</span> How good is a model?</a>
@@ -586,7 +586,7 @@ Draft
 </div>
 </div>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
-<p>The previous chapter showed how to read, check and report a model with several predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.</p>
+<p><a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> showed how to read, check and report a model with several predictors, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.</p>
 <p>We use the same data as in the previous chapters:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
@@ -631,9 +631,10 @@ Draft
 </tbody>
 </table>
 <p>Most questions in behavioural research are about explanation, and this chapter is mostly about them. Machine learning is mostly about prediction (see the optional section at the end).</p>
-<section id="what-can-a-third-variable-be" class="level3">
-<h3 class="anchored" data-anchor-id="what-can-a-third-variable-be">What can a third variable be?</h3>
-<p>In <a href="multiple-regression.html#sec-mr-several-predictors" class="quarto-xref"><span>Section 28.1</span></a>, the slope of consistency was 26.1 alone and 9.9 taking sex into account. Is the second number “better”? The statistics cannot say: it depends on what the added variable <em>is</em>, which is a causal question. A third variable Z can play four roles in the relation between a predictor X and an outcome Y:</p>
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): "third variable" became "further variable" (a third, a fourth, and so on). -->
+<section id="what-can-a-further-variable-be" class="level3">
+<h3 class="anchored" data-anchor-id="what-can-a-further-variable-be">What can a further variable be?</h3>
+<p>In <a href="multiple-regression.html#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.1</span></a>, the slope of consistency was 26.1 alone and 9.9 taking sex into account. Is the second number “better”? The statistics cannot say: it depends on what the added variable <em>is</em>, which is a causal question. Any further variable Z that we consider adding to a model, a third one, but also a fourth, a fifth and so on, can play one of four roles in the relation between a predictor X and an outcome Y:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 19%">
@@ -666,7 +667,7 @@ Draft
 <tr class="even">
 <td>moderator</td>
 <td>Z changes the effect of X on Y</td>
-<td>as an interaction (<a href="multiple-regression.html#sec-mr-interactions" class="quarto-xref"><span>Section 28.2</span></a>)</td>
+<td>as an interaction (<a href="multiple-regression.html#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a>)</td>
 </tr>
 </tbody>
 </table>
@@ -733,7 +734,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(fit_small)<span class="sc">$</span>r.squared</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.113</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Adding the interface version raises <span class="math inline">\(R^2\)</span> from 0.31 to 0.43: it accounts for 11% more of the variance. The interface × sex interaction of <a href="treatment-effect-models.html#sec-emmeans" class="quarto-xref"><span>Section 27.6</span></a> adds only 0.007: significant (p = 0.002), but small. <span class="math inline">\(\Delta R^2\)</span> compares <em>nested</em> models, where the larger contains the smaller, with the same outcome and data; its test is the comparison of models with <code>anova</code> (<em>Comparing models</em> below).</p>
+<p>Adding the interface version raises <span class="math inline">\(R^2\)</span> from 0.31 to 0.43: it accounts for 11% more of the variance. The interface × sex interaction of <a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a> adds only 0.007: significant (p = 0.002), but small. <span class="math inline">\(\Delta R^2\)</span> compares <em>nested</em> models, where the larger contains the smaller, with the same outcome and data; its test is the comparison of models with <code>anova</code> (<em>Comparing models</em> below).</p>
 </section>
 <section id="residual-standard-error" class="level3">
 <h3 class="anchored" data-anchor-id="residual-standard-error">Residual standard error</h3>
@@ -782,7 +783,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </div>
 </div>
 </div>
-<p>With more predictors, <span class="math inline">\(R^2\)</span> on the 40 users goes from 0.45 to 0.75, while on the other users it falls from 0.36 to -0.54: below 0, worse than predicting the mean for everyone. This is <strong>overfitting</strong>. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (<a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), and the problem grows with many predictors and few observations (see <em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>). <span class="math inline">\(R^2\)</span> on the data used to fit the model is always optimistic.</p>
+<p>With more predictors, <span class="math inline">\(R^2\)</span> on the 40 users goes from 0.45 to 0.75, while on the other users it falls from 0.36 to -0.54: below 0, worse than predicting the mean for everyone. This is <strong>overfitting</strong>. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data (<a href="#sec-lm-to-ml" class="quarto-xref"><span>Section 29.6</span></a>). It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (<a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), and the problem grows with many predictors and few observations (see <em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). <span class="math inline">\(R^2\)</span> on the data used to fit the model is always optimistic.</p>
 </section>
 <section id="aic-and-bic" class="level3">
 <h3 class="anchored" data-anchor-id="aic-and-bic">AIC and BIC</h3>
@@ -930,7 +931,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <li>The question.</li>
 <li>The design.</li>
 <li>One main model, decided in advance, and a few alternatives if they answer real questions.</li>
-<li>Check the assumptions (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>).</li>
+<li>Check the assumptions (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>).</li>
 <li>A sensitivity check: for example, the results with and without an influential point, or with an alternative set of control variables.</li>
 <li>Report the estimate, its confidence interval and its size, what you decided, and why.</li>
 </ol>
@@ -1027,7 +1028,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </section>
 <section id="sec-assumptions-fail" class="level2" data-number="29.4">
 <h2 data-number="29.4" class="anchored" data-anchor-id="sec-assumptions-fail"><span class="header-section-number">29.4</span> When the assumptions fail</h2>
-<p>The checks of <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a> and <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a> tell us that something is wrong. Each problem has a remedy:</p>
+<p>The checks of <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a> and <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a> tell us that something is wrong. Each problem has a remedy:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1134,7 +1135,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </section>
 <section id="repeated-measures" class="level3">
 <h3 class="anchored" data-anchor-id="repeated-measures">Repeated measures</h3>
-<p>Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (<em>Independence</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a> and <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. <em>Mixed-effects models</em> handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the <strong>lme4</strong> package, <code>(1 | user)</code> gives each user their own intercept. For the 30 users of <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a> who each tried both apps:</p>
+<p>Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (<em>Independence</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a> and <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. <em>Mixed-effects models</em> handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the <strong>lme4</strong> package, <code>(1 | user)</code> gives each user their own intercept. For the 30 users of <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a> who each tried both apps:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>within_app <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">sprintf</span>(<span class="st">"u%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), <span class="at">base =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">60</span>, <span class="dv">12</span>)) <span class="sc">|&gt;</span></span>
@@ -1154,7 +1155,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </section>
 <section id="harmful-collinearity" class="level3">
 <h3 class="anchored" data-anchor-id="harmful-collinearity">Harmful collinearity</h3>
-<p>Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see <em>Multicollinearity</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>). Then there are four options:</p>
+<p>Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see <em>Multicollinearity</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). Then there are four options:</p>
 <ul>
 <li><strong>more information</strong>: more data, or a design in which the predictors vary separately;</li>
 <li><strong>one score</strong>: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;</li>
@@ -1261,8 +1262,8 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">q2 =</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> <span class="fl">0.25</span>),</span>
 <span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> <span class="fl">0.5</span> <span class="sc">*</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The two correlate 0.94. Alone, questionnaire 1 has a coefficient of 0.56 (p &lt; 0.001); together, the coefficients are 0.53 (p = 0.184) and 0.04 (p = 0.923), while the model as a whole has p &lt; 0.001. This is the multicollinearity of <a href="multiple-regression.html#sec-multicollinearity" class="quarto-xref"><span>Section 28.4.8</span></a>: choose one measure, or combine them into one score, decided before seeing the results.</p>
-<p><strong>Mistake 5: reading main effects with an interaction.</strong> In <code>lm(engagement ~ ui_version * sex)</code>, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (<a href="treatment-effect-models.html#sec-emmeans" class="quarto-xref"><span>Section 27.6</span></a>).</p>
+<p>The two correlate 0.94. Alone, questionnaire 1 has a coefficient of 0.56 (p &lt; 0.001); together, the coefficients are 0.53 (p = 0.184) and 0.04 (p = 0.923), while the model as a whole has p &lt; 0.001. This is the multicollinearity of <a href="multiple-regression.html#sec-multicollinearity" class="quarto-xref"><span>Section 27.6.8</span></a>: choose one measure, or combine them into one score, decided before seeing the results.</p>
+<p><strong>Mistake 5: reading main effects with an interaction.</strong> In <code>lm(engagement ~ ui_version * sex)</code>, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (<a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>).</p>
 <p><strong>Mistake 6: predicting outside the data.</strong> A line is estimated where there are data; outside that range, it is a guess. The intercept of a model, the prediction at 0 for every predictor, is often such a guess (see <em>Going beyond the range of the data</em> in <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>).</p>
 <p><strong>Mistake 7: forgetting the diagnostics.</strong> A small p-value is not a model that fits: one user out of 31 can make a “result” (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>).</p>
 <p><strong>What to do instead</strong> (adapted from Lewer et al., 2025, Box 2):</p>
@@ -1308,7 +1309,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 a line                   1.65      1.49</span></span>
 <span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 a flexible curve         1.14      2.34</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in <em>How good is a model?</em>. The honest error is the one on data the model has not seen. A <em>train/test split</em> fits the model on part of the data and measures the error on the rest. <em>Cross-validation</em> repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.</p>
+<p>The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in <em>How good is a model?</em>. When the goal is prediction, overfitting is the main problem to guard against, and much of machine learning is about how to avoid it. The honest error is the one on data the model has not seen. A <em>train/test split</em> fits the model on part of the data and measures the error on the rest. <em>Cross-validation</em> repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.</p>
 <p><strong>Ridge and lasso.</strong> These are linear models with a penalty that shrinks the coefficients towards zero; the lasso can set some exactly to zero, and so selects predictors. The strength of the penalty is chosen by cross-validation. In this simulation, 3 of 8 predictors have a real effect:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
@@ -1338,17 +1339,30 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </section>
 <section id="sec-regression-workflow" class="level2" data-number="29.7">
 <h2 data-number="29.7" class="anchored" data-anchor-id="sec-regression-workflow"><span class="header-section-number">29.7</span> A regression workflow</h2>
-<p>The steps before, during and after a regression, as covered in this part of the book:</p>
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): the list is now in a callout, to make it more visible. -->
+<p>The steps before, during and after a regression, as covered in this part of the book, are summarised in the box below.</p>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A regression workflow in eight steps
+</div>
+</div>
+<div class="callout-body-container callout-body">
 <ol type="1">
 <li><strong>The question.</strong> What do you want to know? Explanation or prediction sets the rules for every step that follows (<em>The model comes from the question</em>).</li>
-<li><strong>Choose the variables, in advance.</strong> Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (<em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>).</li>
+<li><strong>Choose the variables, in advance.</strong> Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (<em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>).</li>
 <li><strong>Look at the data.</strong> The distribution of each variable, and the relation of each predictor with the outcome.</li>
 <li><strong>Look at the predictors together.</strong> Their correlations: are two of them measuring the same thing?</li>
 <li><strong>Fit</strong> the model decided in advance.</li>
-<li><strong>Plot</strong> the predicted means or the coefficients with their confidence intervals (<em>Showing and reporting a model</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 28</span></a>).</li>
-<li><strong>Check</strong> the residuals, influential points, the VIF, independence (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 28.4</span></a>). If a check fails, go back and change the model (<em>When the assumptions fail</em>), and report the change.</li>
-<li><strong>Report and interpret</strong> the estimate with its 95% confidence interval, the test, <span class="math inline">\(n\)</span>, <span class="math inline">\(R^2\)</span>, what you checked, and every change to the planned model (<em>A good report</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 28</span></a>; <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a>).</li>
+<li><strong>Plot</strong> the predicted means or the coefficients with their confidence intervals (<em>Showing and reporting a model</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>).</li>
+<li><strong>Check</strong> the residuals, influential points, the VIF, independence (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). If a check fails, go back and change the model (<em>When the assumptions fail</em>), and report the change.</li>
+<li><strong>Report and interpret</strong> the estimate with its 95% confidence interval, the test, <span class="math inline">\(n\)</span>, <span class="math inline">\(R^2\)</span>, what you checked, and every change to the planned model (<em>A good report</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>; <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a>).</li>
 </ol>
+</div>
+</div>
 </section>
 <section id="further-reading" class="level2" data-number="29.8">
 <h2 data-number="29.8" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">29.8</span> Further reading</h2>
@@ -1357,7 +1371,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <li>A. Kalnins &amp; K. Praitis Hill (2025), <em>The VIF score. What is it good for? Absolutely nothing</em>, Organizational Research Methods, 28(1), 58–75, <a href="https://doi.org/10.1177/10944281231216381" class="uri">https://doi.org/10.1177/10944281231216381</a>.</li>
 <li>D. Lewer, T. D. Brothers, E. O’Nions &amp; J. Pickavance (2025), <em>“Factors associated with”: problems of using exploratory multivariable regression to identify causal risk factors</em>, BMJ Medicine, 4, e001375, <a href="https://doi.org/10.1136/bmjmed-2025-001375" class="uri">https://doi.org/10.1136/bmjmed-2025-001375</a>. Open access.</li>
 <li>M. J. Whittingham, P. A. Stephens, R. B. Bradbury &amp; R. P. Freckleton (2006), <em>Why do we still use stepwise modelling in ecology and behaviour?</em>, Journal of Animal Ecology, 75(5), 1182–1189, <a href="https://doi.org/10.1111/j.1365-2656.2006.01141.x" class="uri">https://doi.org/10.1111/j.1365-2656.2006.01141.x</a>.</li>
-<li>The references on multicollinearity and sample size in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 28</span></a>, in particular Vanhove (2021) and Gregorich et al.&nbsp;(2021).</li>
+<li>The references on multicollinearity and sample size in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>, in particular Vanhove (2021) and Gregorich et al.&nbsp;(2021).</li>
 </ul>
 </section>
 <section id="exercises" class="level2" data-number="29.9">
@@ -1774,8 +1788,8 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../linear-models/multiple-regression.html" class="pagination-link" aria-label="Multiple Regression">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span>
+      <a href="../linear-models/treatment-effect-models.html" class="pagination-link" aria-label="Categorical Predictors and ANOVA">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

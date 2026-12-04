@@ -1,6 +1,6 @@
 # The Linear Model Framework {#sec-linear-model-framework}
 
-_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size*, *A binary predictor: dummy variables* and *Adjusting for a confounder*, and the section *Model diagnostics* expanded; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
+_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size* and *A binary predictor: dummy variables*, and the section *Model diagnostics* expanded; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only), instructor decision of 22 Nov 2026 (same data as Ch. 15). The measurement-error section (rfalling_object, base R co2 in exercises 1-5) is left as it is. -->
 
@@ -51,7 +51,7 @@ $$
 
 with $\bar{x} = \sum_{i=1}^N x_i / N$ the average of $x$. The slope $\beta_1$ is unchanged, but $\beta_0$ now represents the height when $x_i = \bar{x}$, which is the engagement of a user of average consistency.
 
-At the end of this chapter, and in @sec-treatment-effect-models, we will see how the linear model representation permits us to use the same mathematical frameworks in other contexts and to achieve more complicated goals than predicting one variable from another.
+In @sec-multiple-regression and @sec-treatment-effect-models, we will see how the linear model representation permits us to use the same mathematical frameworks in other contexts and to achieve more complicated goals than predicting one variable from another.
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-03 ("Many names, one role", "'Independent' is a misleading name", "And 'covariate'?"). To review. -->
 
@@ -220,7 +220,7 @@ confint(fit, "consistency", level = 0.95)
 ```
 
 
-Hypothesis testing with regression models is commonly used in psychology, epidemiology and economics to make statements such as "the effect of A on B was statistically significant after adjusting for X, Y, and Z". However, several assumptions have to hold for these statements to be useful. We show what adjusting means, and when it helps, at the end of this chapter (@sec-adjusting-confounder).
+Hypothesis testing with regression models is commonly used in psychology, epidemiology and economics to make statements such as "the effect of A on B was statistically significant after adjusting for X, Y, and Z". However, several assumptions have to hold for these statements to be useful. We show what adjusting means, and when it helps, in @sec-adjusting-confounder.
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-04 ("Reading summary(lm())", "Familiar numbers", "The last line: the whole model", "confint()"). To review. -->
 
@@ -335,8 +335,6 @@ In fact, residuals are often denoted as $\hat{\varepsilon}$. This motivates seve
 We prefer plots rather than summaries based on, for example, correlation because, as noted in @sec-ascombe, correlation is not always the best summary of association. The function `plot` applied to an `lm` object automatically plots these.
 
 
-
-
 ```{r diagnostic-plots, echo=-1}
 #| out-width: 100%
 #| fig.height: 2.5
@@ -346,10 +344,9 @@ plot(fit, which = 1:3)
 ```
 
 
-
 This function can produce six different plots, and the argument `which` lets you specify which you want to see. You can learn more by reading the `plot.lm` help file. However, some of the plots are based on more advanced concepts beyond the scope of this book. To learn more, we recommend an advanced book on regression analysis included in the Recommended Reading section.
 
-At the end of this chapter, and in @sec-treatment-effect-models, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.
+In @sec-multiple-regression and @sec-treatment-effect-models, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
 
@@ -539,8 +536,7 @@ Whatever the p-value, check a model in this order:
 `plot(fit)` draws the plots of steps 2–5. The **performance** package draws them all at once, with explanations, with `performance::check_model(fit)`. A model with several predictors needs a few more checks, such as additivity and multicollinearity (@sec-mr-checking).
 
 
-
-<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: two new sections for Week 10 (dummy variables; adjusting for a confounder). Not in Irizarry's book. Draft, to review. -->
+<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: two new sections for Week 10 (dummy variables; adjusting for a confounder, moved to multiple-regression.qmd on 4 Dec 2026). Not in Irizarry's book. Draft, to review. -->
 
 ## A binary predictor: dummy variables {#sec-dummy-variables}
 
@@ -602,87 +598,7 @@ The t statistic of the `sexM` row and the t statistic of Student's t-test are th
 
 This equivalence is the first example of a general fact: many of the tests of *Basic Statistics* are special cases of the linear model. A categorical predictor with more than two levels needs more than one dummy variable, one fewer than the number of levels, and gives the ANOVA of @sec-anova. We return to this in @sec-treatment-effect-models.
 
-## Adjusting for a confounder {#sec-adjusting-confounder}
-
-In the previous chapter, the regression line of engagement on consistency had a slope of `r round(coef(lm(engagement ~ consistency, data = engagement))[2], 1)`: users who are 0.1 more consistent are, on average, about `r round(coef(lm(engagement ~ consistency, data = engagement))[2] / 10, 1)` points more engaged. But the users are women and men, and the two groups differ on both variables:
-
-```{r}
-engagement |>
-  group_by(sex) |>
-  summarize(consistency = mean(consistency), engagement = mean(engagement), n = n())
-```
-
-Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential **confounder** (see *Confounding* in @sec-association-not-causation). The first way to check is to **stratify**, that is, to look at the association within each sex:
-
-```{r consistency-engagement-by-sex}
-#| message: false
-#| fig-height: 3.5
-#| fig-width: 5
-engagement |>
-  ggplot(aes(consistency, engagement)) +
-  geom_smooth(method = "lm", se = FALSE, colour = "grey50", linetype = 2) +
-  geom_point(aes(colour = sex), alpha = 0.4) +
-  geom_smooth(aes(colour = sex), method = "lm", se = FALSE)
-```
-
-The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:
-
-```{r}
-engagement |>
-  group_by(sex) |>
-  summarize(r = cor(consistency, engagement))
-```
-
-Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The linear model offers another way: we add the confounder to the model as a second predictor. With $x_i$ the consistency of user $i$ and $z_i$ a dummy variable for sex (1 for men, 0 for women), the model is
-
-$$
-Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
-$$
-
-In R, we add the predictor with `+`:
-
-```{r}
-fit_adj <- lm(engagement ~ consistency + sex, data = engagement)
-summary(fit_adj)$coef
-```
-
-```{r, echo=FALSE}
-b_unadj <- coef(lm(engagement ~ consistency, data = engagement))[2]
-b_adj <- coef(fit_adj)
-```
-
-The slope for consistency drops from `r round(b_unadj, 1)` to `r round(b_adj["consistency"], 1)`. To see what the new coefficients mean, plug in the two values of $z_i$. For women, $z_i = 0$, and the model is the line $\beta_0 + \beta_1 x$. For men, $z_i = 1$, and it is the line $(\beta_0 + \beta_2) + \beta_1 x$. These are **two parallel lines**, with the same slope $\beta_1$ and intercepts that differ by $\beta_2$:
-
-```{r adjusted-parallel-lines}
-#| fig-height: 3.5
-#| fig-width: 5
-engagement |>
-  mutate(fitted = predict(fit_adj)) |>
-  ggplot(aes(consistency, engagement, colour = sex)) +
-  geom_point(alpha = 0.4) +
-  geom_line(aes(y = fitted), linewidth = 1)
-```
-
-So $\beta_1$ is the expected difference in engagement between two users who differ by one unit in consistency **and have the same sex**. This is what *holding sex constant*, *controlling for sex* or *adjusting for sex* means. The coefficient $\beta_2$ is, in the same way, the difference between men and women of the same consistency. The model also fits better: $R^2$, the proportion of variance explained (see *Variance explained* in @sec-regression), goes from `r round(summary(lm(engagement ~ consistency, data = engagement))$r.squared, 2)` to `r round(summary(fit_adj)$r.squared, 2)`.
-
-The confidence interval for the adjusted slope is still far from zero:
-
-```{r}
-confint(fit_adj, "consistency")
-```
-
-Consistency is still associated with engagement among users of the same sex, but about `r round(100 * (1 - b_adj["consistency"] / b_unadj))`% of the slope we saw at first was due to the difference between women and men.
-
-### What adjusting can and cannot do
-
-Adjusting with a linear model is a powerful tool, but it is easy to ask too much of it. Four limits matter in practice:
-
-1. **Only measured confounders are adjusted for.** The adjusted slope still contains the effect of every confounder we did not include, such as free time or motivation. Randomisation, not adjustment, is what balances unmeasured variables (@sec-experimental-designs).
-2. **Only well-measured confounders are fully adjusted for.** If a confounder is measured with error, adjusting for it removes only part of its influence, and the rest stays in the coefficient of interest (see *Measurement error and its consequences* in @sec-measurement). Sex is recorded with little error; a questionnaire score of stress is not.
-3. **Not every variable should be adjusted for.** Adjusting for a confounder removes a spurious association, but adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (see *Adjusting is not free* in @sec-association-not-causation). Which variables to include is a causal decision, not a statistical one.
-4. **An adjusted association is still an association.** The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of @sec-association-not-causation, and the interpretation questions of @sec-results-to-conclusions.
-
-Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an *interaction* term. We introduce interactions in @sec-treatment-effect-models, where we also use the linear model to analyse an experiment, and interactions between numerical predictors in @sec-mr-interactions.
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): the section *Adjusting for a confounder* (reviewed 29 Nov 2026) moved to the start of multiple-regression.qmd, with its id sec-adjusting-confounder and exercises 14 and 16. -->
 
 
 ## Measurement error models
@@ -833,16 +749,14 @@ We noticed a difference. Is this difference statistically significant? To answer
 
 13\. Repeat exercises 10 to 12 with the error rate (`error_rate_pct`) as the outcome instead of the engagement score.
 
-14\. Using `app_engagement_experiment`, fit a model for the engagement score with the consistency index, sex and interface version (`ui_version`) as predictors. How does the coefficient of consistency compare with the one in @sec-adjusting-confounder? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.
 
-15\. Fit the model of @sec-dummy-variables with `ui_version` instead of `sex`. Which level is the reference? Interpret the intercept and the coefficient, and compare the result with `t.test(..., var.equal = TRUE)`.
+14\. Fit the model of @sec-dummy-variables with `ui_version` instead of `sex`. Which level is the reference? Interpret the intercept and the coefficient, and compare the result with `t.test(..., var.equal = TRUE)`.
 
-16\. Simulate a confounder measured with error. Generate `z <- rnorm(1000)`, `x <- z + rnorm(1000)` and `y <- z + rnorm(1000)`, so that `x` has no effect on `y`. Fit `lm(y ~ x)` and `lm(y ~ x + z)`. Then replace `z` in the second model with a noisy measure, `z_obs <- z + rnorm(1000, sd = 1)`. What happens to the coefficient of `x`? Explain why, using @sec-adjusting-confounder.
 
-<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): exercises 17-19 on the expanded Model diagnostics. To review. -->
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): exercises 15-17 (numbered 17-19 until 4 Dec 2026) on the expanded Model diagnostics. To review. -->
 
-17\. Using `app_engagement_experiment`, fit a model for the error rate (`error_rate_pct`) with the consistency index as predictor. Draw the diagnostic plots with `plot(fit, which = 1:3)`. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?
+15\. Using `app_engagement_experiment`, fit a model for the error rate (`error_rate_pct`) with the consistency index as predictor. Draw the diagnostic plots with `plot(fit, which = 1:3)`. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?
 
-18\. For the model of exercise 17, compute Cook's distance with `cooks.distance()`. How many users are above $4/N$? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?
+16\. For the model of exercise 15, compute Cook's distance with `cooks.distance()`. How many users are above $4/N$? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?
 
-19\. Simulate a pilot study with 20 users and no relationship: `x <- rnorm(20)` and `y <- rnorm(20)`. Add one user with `x = 5` and a value of `y` of your choice. For which values of `y` does the slope become significant? Look at `plot(fit, which = 5)` for one of them, and explain why leverage alone is not enough to make a point influential.
+17\. Simulate a pilot study with 20 users and no relationship: `x <- rnorm(20)` and `y <- rnorm(20)`. Add one user with `x = 5` and a value of `y` of your choice. For which values of `y` does the slope become significant? Look at `plot(fit, which = 5)` for one of them, and explain why leverage alone is not enough to make a point influential.

@@ -20,7 +20,7 @@ fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format 
 p_txt <- function(p) sub("= ", "", fmt_p(p))
 ```
 
-The previous chapter showed how to read, check and report a model with several predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.
+@sec-multiple-regression showed how to read, check and report a model with several predictors, and @sec-treatment-effect-models how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.
 
 We use the same data as in the previous chapters:
 
@@ -46,7 +46,9 @@ Two goals set two different sets of rules (see also @sec-association-not-causati
 
 Most questions in behavioural research are about explanation, and this chapter is mostly about them. Machine learning is mostly about prediction (see the optional section at the end).
 
-### What can a third variable be?
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): "third variable" became "further variable" (a third, a fourth, and so on). -->
+
+### What can a further variable be?
 
 ```{r}
 #| echo: false
@@ -54,7 +56,7 @@ b_unadj <- coef(lm(engagement ~ consistency, data = engagement))[["consistency"]
 b_adj <- coef(lm(engagement ~ consistency + sex, data = engagement))[["consistency"]]
 ```
 
-In @sec-mr-several-predictors, the slope of consistency was `r fmt(b_unadj)` alone and `r fmt(b_adj)` taking sex into account. Is the second number "better"? The statistics cannot say: it depends on what the added variable *is*, which is a causal question. A third variable Z can play four roles in the relation between a predictor X and an outcome Y:
+In @sec-adjusting-confounder, the slope of consistency was `r fmt(b_unadj)` alone and `r fmt(b_adj)` taking sex into account. Is the second number "better"? The statistics cannot say: it depends on what the added variable *is*, which is a causal question. Any further variable Z that we consider adding to a model, a third one, but also a fourth, a fifth and so on, can play one of four roles in the relation between a predictor X and an outcome Y:
 
 | Z is a… | Causal structure | Should we add it? |
 |---------|------------------|-------------------|
@@ -189,7 +191,7 @@ ov0 <- overfit[overfit$j == 0, ]
 ov20 <- overfit[overfit$j == 20, ]
 ```
 
-With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
+With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data (@sec-lm-to-ml). It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
 
 ### AIC and BIC
 
@@ -573,7 +575,7 @@ tibble(model = c("a line", "a flexible curve"),
        error_new = c(rmse(fit1, test), rmse(fit9, test)))
 ```
 
-The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in *How good is a model?*. The honest error is the one on data the model has not seen. A *train/test split* fits the model on part of the data and measures the error on the rest. *Cross-validation* repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.
+The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in *How good is a model?*. When the goal is prediction, overfitting is the main problem to guard against, and much of machine learning is about how to avoid it. The honest error is the one on data the model has not seen. A *train/test split* fits the model on part of the data and measures the error on the rest. *Cross-validation* repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.
 
 **Ridge and lasso.** These are linear models with a penalty that shrinks the coefficients towards zero; the lasso can set some exactly to zero, and so selects predictors. The strength of the penalty is chosen by cross-validation. In this simulation, 3 of 8 predictors have a real effect:
 
@@ -597,7 +599,12 @@ tibble(predictor = colnames(X),
 
 ## A regression workflow {#sec-regression-workflow}
 
-The steps before, during and after a regression, as covered in this part of the book:
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): the list is now in a callout, to make it more visible. -->
+
+The steps before, during and after a regression, as covered in this part of the book, are summarised in the box below.
+
+:::{.callout-tip}
+## A regression workflow in eight steps
 
 1. **The question.** What do you want to know? Explanation or prediction sets the rules for every step that follows (*The model comes from the question*).
 2. **Choose the variables, in advance.** Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (*How many observations per coefficient?* in @sec-mr-checking).
@@ -607,6 +614,7 @@ The steps before, during and after a regression, as covered in this part of the 
 6. **Plot** the predicted means or the coefficients with their confidence intervals (*Showing and reporting a model* in @sec-multiple-regression).
 7. **Check** the residuals, influential points, the VIF, independence (@sec-diagnostic-plots, @sec-mr-checking). If a check fails, go back and change the model (*When the assumptions fail*), and report the change.
 8. **Report and interpret** the estimate with its 95% confidence interval, the test, $n$, $R^2$, what you checked, and every change to the planned model (*A good report* in @sec-multiple-regression; @sec-results-to-conclusions).
+:::
 
 ## Further reading
 
