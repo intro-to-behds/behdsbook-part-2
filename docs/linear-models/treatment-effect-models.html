@@ -764,21 +764,57 @@ Why one dummy variable per level is one too many
 </div>
 </div>
 </div>
+<!-- 4 Dec 2026 (Claude), at the instructor's request: car::Anova(type = "III") with sum coding, and what happens with treatment coding. Numbers checked: sum coding gives the afex F values exactly. To review. -->
+<p>The same Type III tests can be obtained from an <code>lm</code> fit with the function <code>Anova</code> of the <strong>car</strong> package (with a capital A, not the <code>anova</code> of base R), with <code>type = "III"</code>. The model must be the correct one: the factors need sum coding, which <code>lm</code> does not use by default, so we set it with the <code>contrasts</code> argument:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fit_sum <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> ui_version <span class="sc">*</span> sex, <span class="at">data =</span> experiment,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">contrasts =</span> <span class="fu">list</span>(<span class="at">ui_version =</span> contr.sum, <span class="at">sex =</span> contr.sum))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">Anova</span>(fit_sum, <span class="at">type =</span> <span class="st">"III"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Anova Table (Type III tests)</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Response: engagement_score</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 Sum Sq  Df  F value Pr(&gt;F)    </span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    3647180   1 23566.39 &lt;2e-16 ***</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_version       21167   1   136.77 &lt;2e-16 ***</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sex              61227   1   395.62 &lt;2e-16 ***</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_version:sex    1381   1     8.92 0.0029 ** </span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residuals       120095 776                    </span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The F statistics are the same as those of <code>aov_ez</code> above. With the default treatment coding, <code>Anova(type = "III")</code> runs without any warning, but its main effects test the effect of each factor at the reference level of the other (the redesign for women, sex with the standard interface), not the averages:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit_treat <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> ui_version <span class="sc">*</span> sex, <span class="at">data =</span> experiment)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Anova</span>(fit_treat, <span class="at">type =</span> <span class="st">"III"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Anova Table (Type III tests)</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Response: engagement_score</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                Sum Sq  Df F value Pr(&gt;F)    </span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    619545   1 4003.21 &lt;2e-16 ***</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_version       5991   1   38.71  8e-10 ***</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sex             22344   1  144.38 &lt;2e-16 ***</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_version:sex   1381   1    8.92 0.0029 ** </span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residuals      120095 776                   </span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The interaction test is the same, but the F of <code>ui_version</code> drops from 136.8 to 38.7. Type III tests of main effects make sense only with sum coding.</p>
 </section>
 </section>
 <section id="exercises" class="level2" data-number="28.4">
 <h2 data-number="28.4" class="anchored" data-anchor-id="exercises"><span class="header-section-number">28.4</span> Exercises</h2>
 <p>1. Once you fit a model, the estimate of the standard error <span class="math inline">\(\sigma\)</span> can be obtained as follows:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> ui_version, <span class="at">data =</span> experiment)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>sigma</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> ui_version, <span class="at">data =</span> experiment)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>sigma</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Compute the estimate of <span class="math inline">\(\sigma\)</span> using both the model that includes only interface version and a model that accounts for sex. Are the estimates the same? If not, why not?</p>
 <p>2. One of the assumptions of the linear model fit by <code>lm</code> is that the standard deviation of the errors <span class="math inline">\(\varepsilon_i\)</span> is equal for all <span class="math inline">\(i\)</span>. This implies that it does not depend on the expected value. Group the users by their engagement like this:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> experiment</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>breaks <span class="ot">&lt;-</span> <span class="fu">with</span>(dat, <span class="fu">seq</span>(<span class="fu">min</span>(engagement_score), <span class="fu">max</span>(engagement_score), <span class="dv">2</span>))</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">mutate</span>(dat, <span class="at">group =</span> <span class="fu">cut</span>(engagement_score, breaks, <span class="at">include.lowest=</span><span class="cn">TRUE</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> experiment</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>breaks <span class="ot">&lt;-</span> <span class="fu">with</span>(dat, <span class="fu">seq</span>(<span class="fu">min</span>(engagement_score), <span class="fu">max</span>(engagement_score), <span class="dv">2</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">mutate</span>(dat, <span class="at">group =</span> <span class="fu">cut</span>(engagement_score, breaks, <span class="at">include.lowest=</span><span class="cn">TRUE</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Compute the average and standard deviation of <code>engagement_score</code> for groups with more than 10 observations and use data exploration to verify if this assumption holds.</p>
 <p>3. The dataset also includes a variable indicating in which of two testing batches each user took part (<code>test_batch</code>). Create a boxplot showing engagement by testing batch. Use faceting to make separate plots for each interface and sex combination.</p>
@@ -787,12 +823,12 @@ Why one dummy variable per level is one too many
 <p>6. Fit a linear model and conduct a separate test for the effect of the redesign on consistency for each sex. Note that the effect is statistically significant for women but not for men. Then fit the model to the entire dataset that includes interface version, sex, and their interaction. Notice that the effect of the redesign is significant, yet the interaction effect is not. Explain how this can happen. Hint: To fit a model to the entire dataset with a separate effect for women and men, you can use the formula <code>~ sex + ui_version:sex</code></p>
 <p>7. Survey panels that measure the same quantity can disagree systematically: each panel may have a <em>bias</em>, for example because of how it recruits respondents. A plot of the survey results can suggest such a bias; here we will give it a more rigorous treatment. The <code>product_launch_forecast</code> dataset records surveys, run by many panels, asking people whether they prefer the new or the current version of a product. We will consider two panels that ran daily national surveys in the last weeks before the launch:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(behdslabs)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>polls <span class="ot">&lt;-</span> product_launch_forecast <span class="sc">|&gt;</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(panel <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Panel 136"</span>, <span class="st">"Panel 168"</span>) <span class="sc">&amp;</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>           enddate <span class="sc">&gt;=</span> <span class="st">"2016-10-15"</span> <span class="sc">&amp;</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>           market <span class="sc">==</span> <span class="st">"U.S."</span>) <span class="sc">|&gt;</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">spread =</span> raw_pref_new<span class="sc">/</span><span class="dv">100</span> <span class="sc">-</span> raw_pref_current<span class="sc">/</span><span class="dv">100</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(behdslabs)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>polls <span class="ot">&lt;-</span> product_launch_forecast <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(panel <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Panel 136"</span>, <span class="st">"Panel 168"</span>) <span class="sc">&amp;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>           enddate <span class="sc">&gt;=</span> <span class="st">"2016-10-15"</span> <span class="sc">&amp;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>           market <span class="sc">==</span> <span class="st">"U.S."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">spread =</span> raw_pref_new<span class="sc">/</span><span class="dv">100</span> <span class="sc">-</span> raw_pref_current<span class="sc">/</span><span class="dv">100</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The <em>spread</em> is the preference for the new version minus the preference for the current one. We want to answer the question: Is there a difference in bias between these two panels? Make a plot showing the spreads for each panel.</p>
 <p>8. The data does seem to suggest there is a difference. However, these data are subject to variability. Perhaps the differences we observe are due to chance.</p>
@@ -812,9 +848,9 @@ Y_{ij} = \mu + b_i + \varepsilon_{ij}
 <p>9. On the right side of this model, only <span class="math inline">\(\varepsilon_{ij}\)</span> is a random variable; the other two are constants. What is the expected value of <span class="math inline">\(Y_{1,j}\)</span>?</p>
 <p>10. Suppose we define <span class="math inline">\(\bar{Y}_1\)</span> as the average of survey results from the first panel, <span class="math inline">\(Y_{1,1},\dots,Y_{1,N_1}\)</span>, where <span class="math inline">\(N_1\)</span> is the number of surveys conducted by the first panel:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>polls <span class="sc">|&gt;</span> </span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(panel <span class="sc">==</span> <span class="st">"Panel 136"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">N_1 =</span> <span class="fu">n</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>polls <span class="sc">|&gt;</span> </span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(panel <span class="sc">==</span> <span class="st">"Panel 136"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">N_1 =</span> <span class="fu">n</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>What is the expected value <span class="math inline">\(\bar{Y}_1\)</span>?</p>
 <p>11. What is the standard error of <span class="math inline">\(\bar{Y}_1\)</span> ?</p>
@@ -839,13 +875,13 @@ Y_{ij} = \mu + b_i + \varepsilon_{ij}
 <p>Now notice that we have more than two panels. We can also test for the panel effect using all panels, not just two. The idea is to compare the variability across panels to the variability within panels.</p>
 <p>For this exercise, create a new table:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>polls <span class="ot">&lt;-</span> product_launch_forecast <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(enddate <span class="sc">&gt;=</span> <span class="st">"2016-10-15"</span> <span class="sc">&amp;</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>           market <span class="sc">==</span> <span class="st">"U.S."</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(panel) <span class="sc">|&gt;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">spread =</span> raw_pref_new<span class="sc">/</span><span class="dv">100</span> <span class="sc">-</span> raw_pref_current<span class="sc">/</span><span class="dv">100</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>polls <span class="ot">&lt;-</span> product_launch_forecast <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(enddate <span class="sc">&gt;=</span> <span class="st">"2016-10-15"</span> <span class="sc">&amp;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>           market <span class="sc">==</span> <span class="st">"U.S."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(panel) <span class="sc">|&gt;</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">&gt;=</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">spread =</span> raw_pref_new<span class="sc">/</span><span class="dv">100</span> <span class="sc">-</span> raw_pref_current<span class="sc">/</span><span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Compute the average and standard deviation for each panel and examine the variability across the averages. Compare this to the variability within the panels, summarized by the standard deviation.</p>
 

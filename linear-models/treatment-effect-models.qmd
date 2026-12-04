@@ -169,6 +169,27 @@ table(experiment$ui_version, experiment$sex)
 One of the key aspects of ANOVA (Analysis of Variance) is its ability to decompose the total variance in the data into individual contributions attributable to each factor in the study. This decomposition is unique only when the design is balanced. In unbalanced designs, such as our study of app users, the results depend on the order of the factors or on the type of sums of squares, and they require a more cautious interpretation. In psychology, the convention is to report Type III tests with sum coding, as **afex** does by default.
 :::
 
+<!-- 4 Dec 2026 (Claude), at the instructor's request: car::Anova(type = "III") with sum coding, and what happens with treatment coding. Numbers checked: sum coding gives the afex F values exactly. To review. -->
+
+The same Type III tests can be obtained from an `lm` fit with the function `Anova` of the **car** package (with a capital A, not the `anova` of base R), with `type = "III"`. The model must be the correct one: the factors need sum coding, which `lm` does not use by default, so we set it with the `contrasts` argument:
+
+```{r}
+#| message: false
+library(car)
+fit_sum <- lm(engagement_score ~ ui_version * sex, data = experiment,
+              contrasts = list(ui_version = contr.sum, sex = contr.sum))
+Anova(fit_sum, type = "III")
+```
+
+The F statistics are the same as those of `aov_ez` above. With the default treatment coding, `Anova(type = "III")` runs without any warning, but its main effects test the effect of each factor at the reference level of the other (the redesign for women, sex with the standard interface), not the averages:
+
+```{r}
+fit_treat <- lm(engagement_score ~ ui_version * sex, data = experiment)
+Anova(fit_treat, type = "III")
+```
+
+The interaction test is the same, but the F of `ui_version` drops from `r round(Anova(fit_sum, type = "III")["ui_version", "F value"], 1)` to `r round(Anova(fit_treat, type = "III")["ui_version", "F value"], 1)`. Type III tests of main effects make sense only with sum coding.
+
 ## Exercises
 
 1\. Once you fit a model, the estimate of the standard error $\sigma$ can be obtained as follows:
