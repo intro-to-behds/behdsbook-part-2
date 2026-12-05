@@ -542,10 +542,9 @@ window.Quarto = {
   <li><a href="#harmful-collinearity" id="toc-harmful-collinearity" class="nav-link" data-scroll-target="#harmful-collinearity">Harmful collinearity</a></li>
   </ul></li>
   <li><a href="#sec-model-mistakes" id="toc-sec-model-mistakes" class="nav-link" data-scroll-target="#sec-model-mistakes"><span class="header-section-number">29.5</span> Common mistakes</a></li>
-  <li><a href="#sec-lm-to-ml" id="toc-sec-lm-to-ml" class="nav-link" data-scroll-target="#sec-lm-to-ml"><span class="header-section-number">29.6</span> From linear models to machine learning (optional)</a></li>
-  <li><a href="#sec-regression-workflow" id="toc-sec-regression-workflow" class="nav-link" data-scroll-target="#sec-regression-workflow"><span class="header-section-number">29.7</span> A regression workflow</a></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">29.8</span> Further reading</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">29.9</span> Exercises</a></li>
+  <li><a href="#sec-regression-workflow" id="toc-sec-regression-workflow" class="nav-link" data-scroll-target="#sec-regression-workflow"><span class="header-section-number">29.6</span> A regression workflow</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">29.7</span> Further reading</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">29.8</span> Exercises</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/model-building.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -586,7 +585,8 @@ Draft
 </div>
 </div>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
-<p><a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> showed how to read, check and report a model with several predictors, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.</p>
+<!-- 5 Dec 2026 (Claude), at the instructor's request: the optional section "From linear models to machine learning" (sec-lm-to-ml, from deck 12-Supp-1, never reviewed) removed as confusing and outside the course; train/test and cross-validation are now defined in one sentence in "Comparing models". -->
+<p><a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> showed how to read, check and report a model with several predictors, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a step-by-step workflow for a regression.</p>
 <p>We use the same data as in the previous chapters:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
@@ -783,7 +783,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </div>
 </div>
 </div>
-<p>With more predictors, <span class="math inline">\(R^2\)</span> on the 40 users goes from 0.45 to 0.75, while on the other users it falls from 0.36 to -0.54: below 0, worse than predicting the mean for everyone. This is <strong>overfitting</strong>. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data (<a href="#sec-lm-to-ml" class="quarto-xref"><span>Section 29.6</span></a>). It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (<a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), and the problem grows with many predictors and few observations (see <em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). <span class="math inline">\(R^2\)</span> on the data used to fit the model is always optimistic.</p>
+<p>With more predictors, <span class="math inline">\(R^2\)</span> on the 40 users goes from 0.45 to 0.75, while on the other users it falls from 0.36 to -0.54: below 0, worse than predicting the mean for everyone. This is <strong>overfitting</strong>. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (<a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), and the problem grows with many predictors and few observations (see <em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). <span class="math inline">\(R^2\)</span> on the data used to fit the model is always optimistic.</p>
 </section>
 <section id="aic-and-bic" class="level3">
 <h3 class="anchored" data-anchor-id="aic-and-bic">AIC and BIC</h3>
@@ -923,7 +923,7 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </section>
 <section id="for-prediction-new-data" class="level3">
 <h3 class="anchored" data-anchor-id="for-prediction-new-data">For prediction, new data</h3>
-<p>If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split or cross-validation (see <em>From linear models to machine learning</em> below).</p>
+<p>If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split (fit the model on part of the data, measure its error on the rest) or cross-validation (repeat the split several times, leaving out a different part each time, and average the errors). This is the territory of machine learning, which this book does not cover.</p>
 </section>
 <section id="a-checklist" class="level3">
 <h3 class="anchored" data-anchor-id="a-checklist">A checklist</h3>
@@ -1275,70 +1275,8 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 <li>the effect reported with its confidence interval, not as “significant” or “not significant”.</li>
 </ol>
 </section>
-<section id="sec-lm-to-ml" class="level2" data-number="29.6">
-<h2 data-number="29.6" class="anchored" data-anchor-id="sec-lm-to-ml"><span class="header-section-number">29.6</span> From linear models to machine learning (optional)</h2>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p>This section is optional. It is a short look at what changes when the goal is prediction.</p>
-</div>
-</div>
-</div>
-<p>Machine learning uses the same backbone, <code>y ~ x1 + x2 + ...</code>, with different names: the outcome is the <em>target</em>, and the predictors are the <em>features</em> (see <em>Many names, one role</em> in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>). The difference is the goal: machine learning is mostly about predicting new cases as well as possible, not about estimating one effect.</p>
-<p><strong>Fit is not prediction.</strong> A flexible model can follow the noise of its sample. Here 20 points are generated from a line, and we fit both a line and a 9th-degree polynomial:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">10</span>)</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(x, <span class="at">y =</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="fl">1.5</span>))</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> <span class="fu">gen</span>(<span class="dv">20</span>)</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">gen</span>(<span class="dv">1000</span>) <span class="sc">|&gt;</span> <span class="fu">filter</span>(x <span class="sc">&gt;</span> <span class="fu">min</span>(train<span class="sc">$</span>x), x <span class="sc">&lt;</span> <span class="fu">max</span>(train<span class="sc">$</span>x))</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(fit, d) <span class="fu">sqrt</span>(<span class="fu">mean</span>((d<span class="sc">$</span>y <span class="sc">-</span> <span class="fu">predict</span>(fit, d))<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>fit1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(x, <span class="dv">1</span>), <span class="at">data =</span> train)</span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>fit9 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(x, <span class="dv">9</span>), <span class="at">data =</span> train)</span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">model =</span> <span class="fu">c</span>(<span class="st">"a line"</span>, <span class="st">"a flexible curve"</span>),</span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">error_sample =</span> <span class="fu">c</span>(<span class="fu">rmse</span>(fit1, train), <span class="fu">rmse</span>(fit9, train)),</span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">error_new =</span> <span class="fu">c</span>(<span class="fu">rmse</span>(fit1, test), <span class="fu">rmse</span>(fit9, test)))</span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 3</span></span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   model            error_sample error_new</span></span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;                   &lt;dbl&gt;     &lt;dbl&gt;</span></span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 a line                   1.65      1.49</span></span>
-<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 a flexible curve         1.14      2.34</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in <em>How good is a model?</em>. When the goal is prediction, overfitting is the main problem to guard against, and much of machine learning is about how to avoid it. The honest error is the one on data the model has not seen. A <em>train/test split</em> fits the model on part of the data and measures the error on the rest. <em>Cross-validation</em> repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.</p>
-<p><strong>Ridge and lasso.</strong> These are linear models with a penalty that shrinks the coefficients towards zero; the lasso can set some exactly to zero, and so selects predictors. The strength of the penalty is chosen by cross-validation. In this simulation, 3 of 8 predictors have a real effect:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="dv">8</span>), <span class="dv">100</span>, <span class="dv">8</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>)))</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>y_l <span class="ot">&lt;-</span> <span class="fl">1.0</span> <span class="sc">*</span> X[, <span class="dv">1</span>] <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> X[, <span class="dv">2</span>] <span class="sc">+</span> <span class="fl">0.3</span> <span class="sc">*</span> X[, <span class="dv">3</span>] <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">100</span>)</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>cv <span class="ot">&lt;-</span> glmnet<span class="sc">::</span><span class="fu">cv.glmnet</span>(X, y_l, <span class="at">alpha =</span> <span class="dv">1</span>)</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">predictor =</span> <span class="fu">colnames</span>(X),</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">true =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.6</span>, <span class="fl">0.3</span>, <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">5</span>)),</span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">lm =</span> <span class="fu">coef</span>(<span class="fu">lm</span>(y_l <span class="sc">~</span> X))[<span class="sc">-</span><span class="dv">1</span>],</span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">lasso =</span> <span class="fu">as.numeric</span>(<span class="fu">coef</span>(cv, <span class="at">s =</span> <span class="st">"lambda.1se"</span>))[<span class="sc">-</span><span class="dv">1</span>]) <span class="sc">|&gt;</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), \(v) <span class="fu">round</span>(v, <span class="dv">2</span>))) <span class="sc">|&gt;</span></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">8</span>)</span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 4</span></span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   predictor  true    lm lasso</span></span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 x1          1    0.95  0.65</span></span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 x2          0.6  0.64  0.36</span></span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 x3          0.3  0.47  0.17</span></span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 x4          0    0.09  0   </span></span>
-<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 x5          0    0.12  0   </span></span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 6 x6          0   -0.06  0   </span></span>
-<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 7 x7          0    0.19  0   </span></span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 8 x8          0   -0.1   0</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p><code>lm</code> gives every noise predictor a small coefficient; the lasso sets them to zero and keeps the real ones, somewhat shrunk. Shrunk coefficients often predict better on new data, but they are biased, so they are not the tool for estimating an effect.</p>
-<p><strong>More flexible relatives</strong>, such as decision trees, random forests and neural networks, are harder to read than a line, but many still minimize an error on the training data, as least squares does. Some things carry over to all of them: the data must measure the construct (<a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>); confounding does not disappear, and predicting is not causing (<a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>); and data about people need consent and care (<a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
-</section>
-<section id="sec-regression-workflow" class="level2" data-number="29.7">
-<h2 data-number="29.7" class="anchored" data-anchor-id="sec-regression-workflow"><span class="header-section-number">29.7</span> A regression workflow</h2>
+<section id="sec-regression-workflow" class="level2" data-number="29.6">
+<h2 data-number="29.6" class="anchored" data-anchor-id="sec-regression-workflow"><span class="header-section-number">29.6</span> A regression workflow</h2>
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): the list is now in a callout, to make it more visible. -->
 <p>The steps before, during and after a regression, as covered in this part of the book, are summarised in the box below.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
@@ -1364,8 +1302,8 @@ A regression workflow in eight steps
 </div>
 </div>
 </section>
-<section id="further-reading" class="level2" data-number="29.8">
-<h2 data-number="29.8" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">29.8</span> Further reading</h2>
+<section id="further-reading" class="level2" data-number="29.7">
+<h2 data-number="29.7" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">29.7</span> Further reading</h2>
 <ul>
 <li>G. Arcara (2024), <em>Improving equivalent scores for clinical neuropsychology: a new method for regression model selection</em>, Neurological Sciences, 45(12), 5685–5695, <a href="https://doi.org/10.1007/s10072-024-07806-z" class="uri">https://doi.org/10.1007/s10072-024-07806-z</a>.</li>
 <li>A. Kalnins &amp; K. Praitis Hill (2025), <em>The VIF score. What is it good for? Absolutely nothing</em>, Organizational Research Methods, 28(1), 58–75, <a href="https://doi.org/10.1177/10944281231216381" class="uri">https://doi.org/10.1177/10944281231216381</a>.</li>
@@ -1374,8 +1312,8 @@ A regression workflow in eight steps
 <li>The references on multicollinearity and sample size in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>, in particular Vanhove (2021) and Gregorich et al.&nbsp;(2021).</li>
 </ul>
 </section>
-<section id="exercises" class="level2" data-number="29.9">
-<h2 data-number="29.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">29.9</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="29.8">
+<h2 data-number="29.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">29.8</span> Exercises</h2>
 <p>1. For each pair of variables, say whether the third is a confounder, a mediator, a collider or a moderator, and whether you would add it to a model of the effect of the first on the second: (a) an online training programme and memory scores, with the hours of practice done; (b) screen time and sleep quality, with age; (c) a new interface and the error rate, with the user’s experience, which changes how much the interface helps; (d) talent and attractiveness among actors, with being cast in a film.</p>
 <p>2. Using <code>engagement</code>, fit <code>lm(engagement ~ consistency + sex)</code> and <code>lm(engagement ~ consistency + sex + ui_version + error_rate)</code>. Compare their <span class="math inline">\(R^2\)</span>, adjusted <span class="math inline">\(R^2\)</span>, residual standard error, AIC and BIC, and test the two added predictors together with <code>anova</code>. Which measures agree?</p>
 <p>3. Repeat the overfitting simulation of <em>How good is a model?</em> with 100 users instead of 40. How do the two curves change? What does this say about the number of observations per coefficient?</p>

@@ -8,6 +8,7 @@ This chapter was written for this book on 2 December 2026, and is not yet review
 :::
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
+<!-- 5 Dec 2026 (Claude), at the instructor's request: the optional section "From linear models to machine learning" (sec-lm-to-ml, from deck 12-Supp-1, never reviewed) removed as confusing and outside the course; train/test and cross-validation are now defined in one sentence in "Comparing models". -->
 
 ```{r}
 #| message: false
@@ -20,7 +21,7 @@ fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format 
 p_txt <- function(p) sub("= ", "", fmt_p(p))
 ```
 
-@sec-multiple-regression showed how to read, check and report a model with several predictors, and @sec-treatment-effect-models how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a short look at machine learning and a step-by-step workflow for a regression.
+@sec-multiple-regression showed how to read, check and report a model with several predictors, and @sec-treatment-effect-models how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a step-by-step workflow for a regression.
 
 We use the same data as in the previous chapters:
 
@@ -191,7 +192,7 @@ ov0 <- overfit[overfit$j == 0, ]
 ov20 <- overfit[overfit$j == 20, ]
 ```
 
-With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data (@sec-lm-to-ml). It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
+With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
 
 ### AIC and BIC
 
@@ -258,7 +259,7 @@ AIC, unlike `anova`, can also compare models that are not nested, for example tw
 
 ### For prediction, new data
 
-If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split or cross-validation (see *From linear models to machine learning* below).
+If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split (fit the model on part of the data, measure its error on the rest) or cross-validation (repeat the split several times, leaving out a different part each time, and average the errors). This is the territory of machine learning, which this book does not cover.
 
 ### A checklist
 
@@ -548,54 +549,6 @@ The two correlate `r fmt(cor(quest$q1, quest$q2), 2)`. Alone, questionnaire 1 ha
 3. confounders in; mediators and colliders out;
 4. a preregistration, with any deviation explained;
 5. the effect reported with its confidence interval, not as "significant" or "not significant".
-
-## From linear models to machine learning (optional) {#sec-lm-to-ml}
-
-:::{.callout-note}
-This section is optional. It is a short look at what changes when the goal is prediction.
-:::
-
-Machine learning uses the same backbone, `y ~ x1 + x2 + ...`, with different names: the outcome is the *target*, and the predictors are the *features* (see *Many names, one role* in @sec-linear-model-framework). The difference is the goal: machine learning is mostly about predicting new cases as well as possible, not about estimating one effect.
-
-**Fit is not prediction.** A flexible model can follow the noise of its sample. Here 20 points are generated from a line, and we fit both a line and a 9th-degree polynomial:
-
-```{r}
-set.seed(2026)
-gen <- function(n) {
-  x <- runif(n, 0, 10)
-  tibble(x, y = 2 + 0.5 * x + rnorm(n, sd = 1.5))
-}
-train <- gen(20)
-test <- gen(1000) |> filter(x > min(train$x), x < max(train$x))
-rmse <- function(fit, d) sqrt(mean((d$y - predict(fit, d))^2))
-fit1 <- lm(y ~ poly(x, 1), data = train)
-fit9 <- lm(y ~ poly(x, 9), data = train)
-tibble(model = c("a line", "a flexible curve"),
-       error_sample = c(rmse(fit1, train), rmse(fit9, train)),
-       error_new = c(rmse(fit1, test), rmse(fit9, test)))
-```
-
-The flexible curve has a smaller error on its own sample and a larger one on new data: overfitting, as in *How good is a model?*. When the goal is prediction, overfitting is the main problem to guard against, and much of machine learning is about how to avoid it. The honest error is the one on data the model has not seen. A *train/test split* fits the model on part of the data and measures the error on the rest. *Cross-validation* repeats this: it splits the data into, say, five parts, fits the model five times, each time leaving out a different part, and averages the five errors.
-
-**Ridge and lasso.** These are linear models with a penalty that shrinks the coefficients towards zero; the lasso can set some exactly to zero, and so selects predictors. The strength of the penalty is chosen by cross-validation. In this simulation, 3 of 8 predictors have a real effect:
-
-```{r}
-#| message: false
-set.seed(2026)
-X <- matrix(rnorm(100 * 8), 100, 8, dimnames = list(NULL, paste0("x", 1:8)))
-y_l <- 1.0 * X[, 1] + 0.6 * X[, 2] + 0.3 * X[, 3] + rnorm(100)
-cv <- glmnet::cv.glmnet(X, y_l, alpha = 1)
-tibble(predictor = colnames(X),
-       true = c(1, 0.6, 0.3, rep(0, 5)),
-       lm = coef(lm(y_l ~ X))[-1],
-       lasso = as.numeric(coef(cv, s = "lambda.1se"))[-1]) |>
-  mutate(across(where(is.numeric), \(v) round(v, 2))) |>
-  print(n = 8)
-```
-
-`lm` gives every noise predictor a small coefficient; the lasso sets them to zero and keeps the real ones, somewhat shrunk. Shrunk coefficients often predict better on new data, but they are biased, so they are not the tool for estimating an effect.
-
-**More flexible relatives**, such as decision trees, random forests and neural networks, are harder to read than a line, but many still minimize an error on the training data, as least squares does. Some things carry over to all of them: the data must measure the construct (@sec-measurement); confounding does not disappear, and predicting is not causing (@sec-association-not-causation); and data about people need consent and care (@sec-research-ethics).
 
 ## A regression workflow {#sec-regression-workflow}
 

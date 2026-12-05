@@ -188,7 +188,7 @@ fit_treat <- lm(engagement_score ~ ui_version * sex, data = experiment)
 Anova(fit_treat, type = "III")
 ```
 
-The interaction test is the same, but the F of `ui_version` drops from `r round(Anova(fit_sum, type = "III")["ui_version", "F value"], 1)` to `r round(Anova(fit_treat, type = "III")["ui_version", "F value"], 1)`. Type III tests of main effects make sense only with sum coding.
+The interaction test is the same, but the F of `ui_version` drops from `r round(car::Anova(fit_sum, type = "III")["ui_version", "F value"], 1)` to `r round(car::Anova(fit_treat, type = "III")["ui_version", "F value"], 1)`. Type III tests of main effects make sense only with sum coding.
 
 ## Exercises
 
