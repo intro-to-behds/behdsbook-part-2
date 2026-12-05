@@ -510,14 +510,14 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-adjusting-confounder" id="toc-sec-adjusting-confounder" class="nav-link active" data-scroll-target="#sec-adjusting-confounder"><span class="header-section-number">27.1</span> Adjusting for a confounder</a>
-  <ul class="collapse">
-  <li><a href="#what-adjusting-can-and-cannot-do" id="toc-what-adjusting-can-and-cannot-do" class="nav-link" data-scroll-target="#what-adjusting-can-and-cannot-do">What adjusting can and cannot do</a></li>
-  </ul></li>
-  <li><a href="#sec-mr-several-predictors" id="toc-sec-mr-several-predictors" class="nav-link" data-scroll-target="#sec-mr-several-predictors"><span class="header-section-number">27.2</span> From one predictor to several</a>
+  <li><a href="#sec-mr-several-predictors" id="toc-sec-mr-several-predictors" class="nav-link active" data-scroll-target="#sec-mr-several-predictors"><span class="header-section-number">27.1</span> From one predictor to several</a>
   <ul class="collapse">
   <li><a href="#two-numerical-predictors" id="toc-two-numerical-predictors" class="nav-link" data-scroll-target="#two-numerical-predictors">Two numerical predictors</a></li>
   <li><a href="#sec-mr-t-and-f" id="toc-sec-mr-t-and-f" class="nav-link" data-scroll-target="#sec-mr-t-and-f">Is each predictor significant, or the model?</a></li>
+  </ul></li>
+  <li><a href="#sec-adjusting-confounder" id="toc-sec-adjusting-confounder" class="nav-link" data-scroll-target="#sec-adjusting-confounder"><span class="header-section-number">27.2</span> Adjusting for a confounder</a>
+  <ul class="collapse">
+  <li><a href="#what-adjusting-can-and-cannot-do" id="toc-what-adjusting-can-and-cannot-do" class="nav-link" data-scroll-target="#what-adjusting-can-and-cannot-do">What adjusting can and cannot do</a></li>
   </ul></li>
   <li><a href="#sec-mr-interactions" id="toc-sec-mr-interactions" class="nav-link" data-scroll-target="#sec-mr-interactions"><span class="header-section-number">27.3</span> Interactions</a>
   <ul class="collapse">
@@ -587,12 +587,12 @@ Draft
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor. The first section, <em>Adjusting for a confounder</em>, was reviewed on 29 November 2026, when it was part of <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>.</p>
+<p>This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor. The section <em>Adjusting for a confounder</em> was reviewed on 29 November 2026, when it was part of <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>; on 5 December 2026 its first half (the model with two predictors and the parallel lines) moved to <em>From one predictor to several</em>, and it gained a callout, so it needs a new review.</p>
 </div>
 </div>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 3): new chapter for Week 11, from decks 11-01 (multiple regression), 11-02 (interactions with numerical predictors), 11-Supp-2 (planes, lines, contours), 11-05 (checking a multiple regression; the full version at tag alt-slides/week11-05-v1 and planning/Book-material-checking-multiple-regression.md, with its numbers and references) and 11-04 (showing and reporting a model). Same data and seeds as the decks. To review. -->
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): chapter reorganised. Adjusting for a confounder moved here from linear-model-framework.qmd; Estimated marginal means moved here from treatment-effect-models.qmd, which now comes after this chapter; new subsection "Two factors" (deck 11-02); the subsection "Taking into account is a choice" merged into "What adjusting can and cannot do". To review. -->
-<p>So far, our models had one predictor, a number (<a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a> and <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>) or a dummy variable for two groups (<a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a>). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts from the most common reason to add a predictor, a confounder. It then shows how to read a model with several predictors, how to model interactions, how to obtain the means that a model predicts, and how to check, show and report the model. <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> applies the same ideas to factors with more than two levels and to the analysis of variance, and <a href="model-building.html" class="quarto-xref"><span>Chapter 29</span></a> asks which predictors to put in a model, and how to compare models.</p>
+<p>So far, our models had one predictor, a number (<a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a> and <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>) or a dummy variable for two groups (<a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a>). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts by adding a second predictor and reading what each coefficient means, then turns to the most common reason to add one, a confounder. It then shows how to model interactions, how to obtain the means that a model predicts, and how to check, show and report the model. <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> applies the same ideas to factors with more than two levels and to the analysis of variance, and <a href="model-building.html" class="quarto-xref"><span>Chapter 29</span></a> asks which predictors to put in a model, and how to compare models.</p>
 <p>We use the same data as in the previous chapters, the <code>app_engagement_experiment</code> dataset of <strong>behdslabs</strong>: 780 users of an app, with their engagement score, consistency index, error rate (the percentage of sessions with a user error), sex, and the interface version they were randomly assigned to.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
@@ -606,66 +606,30 @@ Draft
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>experiment <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ui_version =</span> <span class="fu">relevel</span>(ui_version, <span class="at">ref =</span> <span class="st">"standard"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: new section for Week 10, reviewed by G. Arcara on 29 Nov 2026. 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): moved here from linear-model-framework.qmd (Week 11, deck 11-01 opens with it), with "In the previous chapter" -> @sec-regression, fit_unadj defined here, pointers to @sec-model-building and @sec-several-predictors added (they replace the former subsection "Taking into account is a choice"), and the closing pointer to interactions in this chapter. -->
-<section id="sec-adjusting-confounder" class="level2" data-number="27.1">
-<h2 data-number="27.1" class="anchored" data-anchor-id="sec-adjusting-confounder"><span class="header-section-number">27.1</span> Adjusting for a confounder</h2>
-<p>In <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>, the regression line of engagement on consistency had a slope of 26.1: users who are 0.1 more consistent are, on average, about 2.6 points more engaged. But the users are women and men, and the two groups differ on both variables:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">consistency =</span> <span class="fu">mean</span>(consistency), <span class="at">engagement =</span> <span class="fu">mean</span>(engagement), <span class="at">n =</span> <span class="fu">n</span>())</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   consistency engagement     n</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;int&gt;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F            1.04       59.5   397</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M            1.25       77.1   379</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential <strong>confounder</strong> (see <em>Confounding</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). The first way to check is to <strong>stratify</strong>, that is, to look at the association within each sex:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/consistency-engagement-by-sex-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(consistency, engagement))</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex       r</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F     0.120</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M     0.168</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The linear model offers another way: we add the confounder to the model as a second predictor. With <span class="math inline">\(x_i\)</span> the consistency of user <span class="math inline">\(i\)</span> and <span class="math inline">\(z_i\)</span> a dummy variable for sex (1 for men, 0 for women), the model is</p>
+<!-- 5 Dec 2026 (Claude), at the instructor's request: chapter reordered so that the mechanics come first, as in deck 11-01. This section now opens with the consistency + sex model, the parallel lines and "holding sex constant" (moved from "Adjusting for a confounder", reviewed 29 Nov 2026, reworded without the causal framing); the confounder section follows it. To review. -->
+<section id="sec-mr-several-predictors" class="level2" data-number="27.1">
+<h2 data-number="27.1" class="anchored" data-anchor-id="sec-mr-several-predictors"><span class="header-section-number">27.1</span> From one predictor to several</h2>
+<p>In <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>, the regression line of engagement on consistency had a slope of 26.1: users who are 0.1 more consistent are, on average, about 2.6 points more engaged. That model had one predictor. What if we have more than one? With <span class="math inline">\(x_i\)</span> the consistency of user <span class="math inline">\(i\)</span> and <span class="math inline">\(z_i\)</span> a dummy variable for sex (1 for men, 0 for women; see <a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a>), a model with both predictors is</p>
 <p><span class="math display">\[
 Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 \]</span></p>
 <p>In R, we add the predictor with <code>+</code>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_adj <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)<span class="sc">$</span>coef</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87 1.30e-65</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08 4.94e-05</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31 2.30e-41</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit_adj <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)<span class="sc">$</span>coef</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87 1.30e-65</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08 4.94e-05</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31 2.30e-41</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The slope for consistency drops from 26.1 to 9.9. To see what the new coefficients mean, plug in the two values of <span class="math inline">\(z_i\)</span>. For women, <span class="math inline">\(z_i = 0\)</span>, and the model is the line <span class="math inline">\(\beta_0 + \beta_1 x\)</span>. For men, <span class="math inline">\(z_i = 1\)</span>, and it is the line <span class="math inline">\((\beta_0 + \beta_2) + \beta_1 x\)</span>. These are <strong>two parallel lines</strong>, with the same slope <span class="math inline">\(\beta_1\)</span> and intercepts that differ by <span class="math inline">\(\beta_2\)</span>:</p>
+<p>A model with more than one predictor is a <strong>multiple regression</strong>, also called a <em>multivariable</em> regression. A <em>multivariate</em> model is something else, a model with several outcomes, although papers often mix up the two words.</p>
+<p>To see what the coefficients mean, plug in the two values of <span class="math inline">\(z_i\)</span>. For women, <span class="math inline">\(z_i = 0\)</span>, and the model is the line <span class="math inline">\(\beta_0 + \beta_1 x\)</span>. For men, <span class="math inline">\(z_i = 1\)</span>, and it is the line <span class="math inline">\((\beta_0 + \beta_2) + \beta_1 x\)</span>. These are <strong>two parallel lines</strong>, with the same slope <span class="math inline">\(\beta_1\)</span> and intercepts that differ by <span class="math inline">\(\beta_2\)</span>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fitted =</span> <span class="fu">predict</span>(fit_adj)) <span class="sc">|&gt;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement, <span class="at">colour =</span> sex)) <span class="sc">+</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fitted), <span class="at">linewidth =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fitted =</span> <span class="fu">predict</span>(fit_adj)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement, <span class="at">colour =</span> sex)) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fitted), <span class="at">linewidth =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -674,63 +638,42 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 </div>
 </div>
 </div>
-<p>So <span class="math inline">\(\beta_1\)</span> is the expected difference in engagement between two users who differ by one unit in consistency <strong>and have the same sex</strong>. This is what <em>holding sex constant</em>, <em>controlling for sex</em> or <em>adjusting for sex</em> means. The coefficient <span class="math inline">\(\beta_2\)</span> is, in the same way, the difference between men and women of the same consistency. The model also fits better: <span class="math inline">\(R^2\)</span>, the proportion of variance explained (see <em>Variance explained</em> in <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>), goes from 0.13 to 0.31.</p>
-<p>The confidence interval for the adjusted slope is still far from zero:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit_adj, <span class="st">"consistency"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency  5.14   14.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>Consistency is still associated with engagement among users of the same sex, but about 62% of the slope we saw at first was due to the difference between women and men.</p>
-<section id="what-adjusting-can-and-cannot-do" class="level3">
-<h3 class="anchored" data-anchor-id="what-adjusting-can-and-cannot-do">What adjusting can and cannot do</h3>
-<p>Adjusting with a linear model is a powerful tool, but it is easy to ask too much of it. Four limits matter in practice:</p>
-<ol type="1">
-<li><strong>Only measured confounders are adjusted for.</strong> The adjusted slope still contains the effect of every confounder we did not include, such as free time or motivation. Randomisation, not adjustment, is what balances unmeasured variables (<a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>).</li>
-<li><strong>Only well-measured confounders are fully adjusted for.</strong> If a confounder is measured with error, adjusting for it removes only part of its influence, and the rest stays in the coefficient of interest (see <em>Measurement error and its consequences</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). Sex is recorded with little error; a questionnaire score of stress is not.</li>
-<li><strong>Not every variable should be adjusted for.</strong> Adjusting for a confounder removes a spurious association, but adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (see <em>Adjusting is not free</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). Which variables to include is a causal decision, not a statistical one (see <em>The model comes from the question</em> in <a href="model-building.html" class="quarto-xref"><span>Chapter 29</span></a>).</li>
-<li><strong>An adjusted association is still an association.</strong> The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>, and the interpretation questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a> (in particular <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>).</li>
-</ol>
-<p>Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an <em>interaction</em> term. We introduce interactions later in this chapter (<a href="#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a>).</p>
-</section>
-</section>
-<section id="sec-mr-several-predictors" class="level2" data-number="27.2">
-<h2 data-number="27.2" class="anchored" data-anchor-id="sec-mr-several-predictors"><span class="header-section-number">27.2</span> From one predictor to several</h2>
-<p>A model with more than one predictor, such as <code>engagement ~ consistency + sex</code>, is a <strong>multiple regression</strong>, also called a <em>multivariable</em> regression. A <em>multivariate</em> model is something else, a model with several outcomes, although papers often mix up the two words. Each coefficient of a multiple regression is the effect of one predictor <em>taking into account</em> the others, as the slope of consistency in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.1</span></a> was the difference between two users of the same sex.</p>
+<p>So <span class="math inline">\(\beta_1\)</span> is the expected difference in engagement between two users who differ by one unit in consistency <strong>and have the same sex</strong>: the slope of consistency <em>holding sex constant</em>, or <em>taking sex into account</em>. The coefficient <span class="math inline">\(\beta_2\)</span> is, in the same way, the difference between men and women of the same consistency. In general, each coefficient of a multiple regression is the effect of one predictor <em>taking into account</em> the others. The model also fits better: <span class="math inline">\(R^2\)</span>, the proportion of variance explained (see <em>Variance explained</em> in <a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a>), goes from 0.13 to 0.31.</p>
+<p>Taking sex into account changed the slope of consistency a lot, from 26.1 to 9.9. Why it changed, and when this change is what we want, is the topic of <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>. First, we look at other kinds of predictors and at the tests of a multiple regression.</p>
 <section id="two-numerical-predictors" class="level3">
 <h3 class="anchored" data-anchor-id="two-numerical-predictors">Two numerical predictors</h3>
 <p>The other predictors do not have to be factors. Here is a model with consistency and the error rate:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> error_rate, <span class="at">data =</span> engagement)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit2)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept) consistency  error_rate </span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       -3.09       37.05        2.59</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fit2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> error_rate, <span class="at">data =</span> engagement)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(fit2)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept) consistency  error_rate </span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       -3.09       37.05        2.59</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>One more unit of consistency, <strong>at the same error rate</strong>, goes with 37.1 more points of engagement; one more percentage point of error rate, <strong>at the same consistency</strong>, with 2.6 more points. To see what “at the same” means, take three hypothetical users and ask the model for their predicted engagement:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>users3 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>),</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">consistency =</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">1.0</span>),</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">error_rate =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">11</span>))</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>users3 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">predicted =</span> <span class="fu">predict</span>(fit2, <span class="at">newdata =</span> users3))</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   user  consistency error_rate predicted</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 A               1         10      59.9</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 B               2         10      96.9</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 C               1         11      62.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>users3 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>),</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">consistency =</span> <span class="fu">c</span>(<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">1.0</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">error_rate =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">11</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>users3 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">predicted =</span> <span class="fu">predict</span>(fit2, <span class="at">newdata =</span> users3))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   user  consistency error_rate predicted</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 A               1         10      59.9</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 B               2         10      96.9</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 C               1         11      62.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>From A to B only consistency changes, and the prediction grows by 37.1 points, the coefficient of consistency. From A to C only the error rate changes, and the prediction grows by 2.6 points, the coefficient of the error rate. This is what “holding the other predictors constant” means: change one predictor, keep the others fixed. The model makes the comparison for us, even if no two users in the data have exactly these values.</p>
 <p>With sex, the model gave one line for each sex. With the error rate, every value of the error rate has its own line, all parallel. Here are three of them, at the 10th, 50th and 90th percentiles of the error rate:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>q_err <span class="ot">&lt;-</span> <span class="fu">quantile</span>(engagement<span class="sc">$</span>error_rate, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">consistency =</span> <span class="fu">range</span>(engagement<span class="sc">$</span>consistency),</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">error_rate =</span> q_err) <span class="sc">|&gt;</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pred =</span> <span class="fu">predict</span>(fit2, <span class="at">newdata =</span> <span class="fu">pick</span>(<span class="fu">everything</span>())),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">error_rate =</span> <span class="fu">factor</span>(<span class="fu">round</span>(error_rate, <span class="dv">1</span>)))</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(engagement, <span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> grid, <span class="fu">aes</span>(<span class="at">y =</span> pred, <span class="at">colour =</span> error_rate), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">colour =</span> <span class="st">"error rate (%)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>q_err <span class="ot">&lt;-</span> <span class="fu">quantile</span>(engagement<span class="sc">$</span>error_rate, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">consistency =</span> <span class="fu">range</span>(engagement<span class="sc">$</span>consistency),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">error_rate =</span> q_err) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pred =</span> <span class="fu">predict</span>(fit2, <span class="at">newdata =</span> <span class="fu">pick</span>(<span class="fu">everything</span>())),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">error_rate =</span> <span class="fu">factor</span>(<span class="fu">round</span>(error_rate, <span class="dv">1</span>)))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(engagement, <span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> grid, <span class="fu">aes</span>(<span class="at">y =</span> pred, <span class="at">colour =</span> error_rate), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">colour =</span> <span class="st">"error rate (%)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -745,26 +688,26 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <h3 class="anchored" data-anchor-id="sec-mr-t-and-f">Is each predictor significant, or the model?</h3>
 <p>The output of <code>summary</code> for a multiple regression has the same parts as with one predictor (see <em>Reading the output of <code>summary(lm())</code></em> in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; lm(formula = engagement ~ consistency + sex, data = engagement)</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residuals:</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    Min     1Q Median     3Q    Max </span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; -28.27 -10.21  -2.12   8.60  68.67 </span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)    </span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87  &lt; 2e-16 ***</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08  4.9e-05 ***</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31  &lt; 2e-16 ***</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residual standard error: 13.4 on 773 degrees of freedom</span></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Multiple R-squared:  0.313,  Adjusted R-squared:  0.312 </span></span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; F-statistic:  176 on 2 and 773 DF,  p-value: &lt;2e-16</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_adj)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Call:</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; lm(formula = engagement ~ consistency + sex, data = engagement)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residuals:</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;    Min     1Q Median     3Q    Max </span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; -28.27 -10.21  -2.12   8.60  68.67 </span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)    </span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    49.20       2.61   18.87  &lt; 2e-16 ***</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency     9.91       2.43    4.08  4.9e-05 ***</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; sexM           15.59       1.09   14.31  &lt; 2e-16 ***</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Residual standard error: 13.4 on 773 degrees of freedom</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Multiple R-squared:  0.313,  Adjusted R-squared:  0.312 </span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; F-statistic:  176 on 2 and 773 DF,  p-value: &lt;2e-16</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>With several predictors, its two kinds of tests ask different questions:</p>
 <ul>
@@ -772,6 +715,72 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <li>the <strong>F test</strong> in the last line asks whether the predictors, all together, predict the outcome better than the mean alone.</li>
 </ul>
 <p>Usually the two agree, but not always. When two predictors carry almost the same information, each may be non-significant on its own, taking into account the other, while the model as a whole is clearly significant (see <em>Multicollinearity</em> below). Comparing models that differ by a group of predictors, for example all the dummy variables of a factor, is another F test, discussed in <a href="model-building.html#sec-model-comparison" class="quarto-xref"><span>Section 29.3</span></a>.</p>
+<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: new section for Week 10, reviewed by G. Arcara on 29 Nov 2026. 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): moved here from linear-model-framework.qmd, with pointers to @sec-model-building and @sec-several-predictors added (they replace the former subsection "Taking into account is a choice"). 5 Dec 2026 (Claude), at the instructor's request: moved after "From one predictor to several", which now holds the model, the parallel lines and "holding sex constant"; new opening paragraph (every coefficient is adjusted for the other predictors); the four limits summarised in one paragraph; new callout on mediators and colliders. To review. -->
+</section>
+</section>
+<section id="sec-adjusting-confounder" class="level2" data-number="27.2">
+<h2 data-number="27.2" class="anchored" data-anchor-id="sec-adjusting-confounder"><span class="header-section-number">27.2</span> Adjusting for a confounder</h2>
+<p>Every coefficient of a multiple regression is <em>adjusted</em> for the other predictors in the model: this is what “holding the other predictors constant” means. In this sense, adding a predictor always adjusts for it, whatever the variable is. The most common reason to add one is a <strong>confounder</strong>, a variable that affects both the predictor and the outcome, and the model with consistency and sex of <a href="#sec-mr-several-predictors" class="quarto-xref"><span>Section 27.1</span></a> is an example. Why did the slope of consistency drop from 26.1 to 9.9 when we added sex? The users are women and men, and the two groups differ on both variables:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">consistency =</span> <span class="fu">mean</span>(consistency), <span class="at">engagement =</span> <span class="fu">mean</span>(engagement), <span class="at">n =</span> <span class="fu">n</span>())</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex   consistency engagement     n</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;      &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F            1.04       59.5   397</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M            1.25       77.1   379</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential confounder (see <em>Confounding</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). The simplest way to check is to <strong>stratify</strong>, that is, to look at the association within each sex:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, engagement)) <span class="sc">+</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">colour =</span> sex), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multiple-regression_files/figure-html/consistency-engagement-by-sex-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">r =</span> <span class="fu">cor</span>(consistency, engagement))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 2</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   sex       r</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 F     0.120</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 M     0.168</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The multiple regression does the same job in one model: its two parallel lines are the lines within each sex, forced to share one slope, and that slope, 9.9, lies between the slopes of the two sexes. Its confidence interval is still far from zero:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit_adj, <span class="st">"consistency"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             2.5 % 97.5 %</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; consistency  5.14   14.7</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Consistency is still associated with engagement among users of the same sex, but about 62% of the slope we saw at first was due to the difference between women and men.</p>
+<section id="what-adjusting-can-and-cannot-do" class="level3">
+<h3 class="anchored" data-anchor-id="what-adjusting-can-and-cannot-do">What adjusting can and cannot do</h3>
+<p>Adjusting with a linear model is a powerful tool, but it is easy to ask too much of it. It adjusts only for the confounders we measured: free time or motivation, which we did not measure, are still in the slope of consistency, and only randomisation balances unmeasured variables (<a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>). It adjusts only partly for a confounder measured with error: sex is recorded with little error, a questionnaire score of stress is not (see <em>Predictors measured with error</em> in <a href="#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>, and <em>Measurement error and its consequences</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). It helps only if the added variable really is a confounder (see the box below). And an adjusted association is still an association: the model does not say that making users more consistent would make them more engaged, a causal claim that needs the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a> and the questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a> (in particular <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>).</p>
+<div class="callout callout-style-simple callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Adding a variable is not controlling for a confounder
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>lm()</code> adjusts every coefficient for whatever variable we add, and its output looks the same whatever that variable is. The adjustment removes a bias only if the variable is a <strong>confounder</strong>, a common cause of the predictor and the outcome, as sex is here. If the variable is a <strong>mediator</strong>, a step on the path from the predictor to the outcome, adjusting for it removes part of the effect we want to estimate. If it is a <strong>collider</strong>, a common effect of the predictor and the outcome, adjusting for it creates an association that is not there. The data alone cannot tell which of these a variable is: the decision comes from what we know about the variable, and should be made before looking at the results. See <em>What can a further variable be?</em> in <a href="model-building.html#sec-model-definition" class="quarto-xref"><span>Section 29.1</span></a> for the four roles a variable can play, and <em>Adjusting is not free</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a> for examples.</p>
+</div>
+</div>
+<p>Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an <em>interaction</em> term, the topic of the next section (<a href="#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a>).</p>
 </section>
 </section>
 <section id="sec-mr-interactions" class="level2" data-number="27.3">
@@ -1151,7 +1160,7 @@ Estimated marginal mean
 <span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Confidence level used: 0.95</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The redesign has a medium effect for women, <span class="math inline">\(d\)</span> = 0.62, and a large one for men, <span class="math inline">\(d\)</span> = 1.05. The sign is negative only because, as with <code>pairs</code>, the comparison is standard minus redesigned: it follows the order of the comparison.</p>
-<p><strong>Adjusted means.</strong> Estimated marginal means also work in models with a numerical predictor, where they become <em>adjusted means</em> (on adjusting for a variable, see <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.1</span></a>, at the start of this chapter). In a model with the consistency index, sex and interface version, <strong>emmeans</strong> gives the mean engagement of each interface holding consistency at its average and averaging over sex:</p>
+<p><strong>Adjusted means.</strong> Estimated marginal means also work in models with a numerical predictor, where they become <em>adjusted means</em> (on adjusting for a variable, see <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>). In a model with the consistency index, sex and interface version, <strong>emmeans</strong> gives the mean engagement of each interface holding consistency at its average and averaging over sex:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> consistency_index <span class="sc">+</span> sex <span class="sc">+</span> ui_version,</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">data =</span> experiment)</span>
@@ -1464,7 +1473,7 @@ Estimated marginal mean
 </tr>
 </tbody>
 </table>
-<p>Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p &lt; 0.001): the t and F tests of <a href="#sec-mr-t-and-f" class="quarto-xref"><span>Section 27.2.2</span></a> disagree. The data say that usage matters, but not which of the two measures.</p>
+<p>Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p &lt; 0.001): the t and F tests of <a href="#sec-mr-t-and-f" class="quarto-xref"><span>Section 27.1.2</span></a> disagree. The data say that usage matters, but not which of the two measures.</p>
 <p><strong>Unbiased, but imprecise.</strong> Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
@@ -1710,8 +1719,8 @@ Estimated marginal mean
 <p>5. Simulate two predictors with a correlation of about 0.9 and a true slope of 0.5 each, with 40 observations: <code>x1 &lt;- rnorm(40)</code>, <code>x2 &lt;- x1 + rnorm(40, sd = 0.45)</code>, <code>y &lt;- 0.5 * x1 + 0.5 * x2 + rnorm(40)</code>. Fit <code>lm(y ~ x1 + x2)</code> and compute the VIFs. Then repeat with 400 observations. How do the standard errors and the VIFs change? What does this say about the rules of thumb for the VIF?</p>
 <p>6. Make a forest plot of the model of exercise 1 with <code>broom::tidy(conf.int = TRUE)</code>, with consistency standardized. Then show the predicted engagement across the range of consistency with <code>emmeans(..., at = )</code>, and with partial residuals from <strong>ggeffects</strong>.</p>
 <!-- 4 Dec 2026 (Claude): exercises 7 and 8 moved here from linear-model-framework.qmd (formerly 14 and 16), with the section Adjusting for a confounder. -->
-<p>7. Using <code>app_engagement_experiment</code>, fit a model for the engagement score with the consistency index, sex and interface version (<code>ui_version</code>) as predictors. How does the coefficient of consistency compare with the one in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.1</span></a>? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.</p>
-<p>8. Simulate a confounder measured with error. Generate <code>z &lt;- rnorm(1000)</code>, <code>x &lt;- z + rnorm(1000)</code> and <code>y &lt;- z + rnorm(1000)</code>, so that <code>x</code> has no effect on <code>y</code>. Fit <code>lm(y ~ x)</code> and <code>lm(y ~ x + z)</code>. Then replace <code>z</code> in the second model with a noisy measure, <code>z_obs &lt;- z + rnorm(1000, sd = 1)</code>. What happens to the coefficient of <code>x</code>? Explain why, using <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.1</span></a>.</p>
+<p>7. Using <code>app_engagement_experiment</code>, fit a model for the engagement score with the consistency index, sex and interface version (<code>ui_version</code>) as predictors. How does the coefficient of consistency compare with the one in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.</p>
+<p>8. Simulate a confounder measured with error. Generate <code>z &lt;- rnorm(1000)</code>, <code>x &lt;- z + rnorm(1000)</code> and <code>y &lt;- z + rnorm(1000)</code>, so that <code>x</code> has no effect on <code>y</code>. Fit <code>lm(y ~ x)</code> and <code>lm(y ~ x + z)</code>. Then replace <code>z</code> in the second model with a noisy measure, <code>z_obs &lt;- z + rnorm(1000, sd = 1)</code>. What happens to the coefficient of <code>x</code>? Explain why, using <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>.</p>
 
 
 </section>

@@ -4,7 +4,7 @@ _Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Int
 
 :::{.callout-warning}
 ## Draft
-This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor. The first section, *Adjusting for a confounder*, was reviewed on 29 November 2026, when it was part of @sec-linear-model-framework.
+This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor. The section *Adjusting for a confounder* was reviewed on 29 November 2026, when it was part of @sec-linear-model-framework; on 5 December 2026 its first half (the model with two predictors and the parallel lines) moved to *From one predictor to several*, and it gained a callout, so it needs a new review.
 :::
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 3): new chapter for Week 11, from decks 11-01 (multiple regression), 11-02 (interactions with numerical predictors), 11-Supp-2 (planes, lines, contours), 11-05 (checking a multiple regression; the full version at tag alt-slides/week11-05-v1 and planning/Book-material-checking-multiple-regression.md, with its numbers and references) and 11-04 (showing and reporting a model). Same data and seeds as the decks. To review. -->
@@ -22,7 +22,7 @@ fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format 
 
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): chapter reorganised. Adjusting for a confounder moved here from linear-model-framework.qmd; Estimated marginal means moved here from treatment-effect-models.qmd, which now comes after this chapter; new subsection "Two factors" (deck 11-02); the subsection "Taking into account is a choice" merged into "What adjusting can and cannot do". To review. -->
 
-So far, our models had one predictor, a number (@sec-regression and @sec-linear-model-framework) or a dummy variable for two groups (@sec-dummy-variables). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts from the most common reason to add a predictor, a confounder. It then shows how to read a model with several predictors, how to model interactions, how to obtain the means that a model predicts, and how to check, show and report the model. @sec-treatment-effect-models applies the same ideas to factors with more than two levels and to the analysis of variance, and @sec-model-building asks which predictors to put in a model, and how to compare models.
+So far, our models had one predictor, a number (@sec-regression and @sec-linear-model-framework) or a dummy variable for two groups (@sec-dummy-variables). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts by adding a second predictor and reading what each coefficient means, then turns to the most common reason to add one, a confounder. It then shows how to model interactions, how to obtain the means that a model predicts, and how to check, show and report the model. @sec-treatment-effect-models applies the same ideas to factors with more than two levels and to the analysis of variance, and @sec-model-building asks which predictors to put in a model, and how to compare models.
 
 We use the same data as in the previous chapters, the `app_engagement_experiment` dataset of **behdslabs**: `r nrow(app_engagement_experiment)` users of an app, with their engagement score, consistency index, error rate (the percentage of sessions with a user error), sex, and the interface version they were randomly assigned to.
 
@@ -41,40 +41,16 @@ experiment <- app_engagement_experiment |>
   mutate(ui_version = relevel(ui_version, ref = "standard"))
 ```
 
-<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: new section for Week 10, reviewed by G. Arcara on 29 Nov 2026. 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): moved here from linear-model-framework.qmd (Week 11, deck 11-01 opens with it), with "In the previous chapter" -> @sec-regression, fit_unadj defined here, pointers to @sec-model-building and @sec-several-predictors added (they replace the former subsection "Taking into account is a choice"), and the closing pointer to interactions in this chapter. -->
+<!-- 5 Dec 2026 (Claude), at the instructor's request: chapter reordered so that the mechanics come first, as in deck 11-01. This section now opens with the consistency + sex model, the parallel lines and "holding sex constant" (moved from "Adjusting for a confounder", reviewed 29 Nov 2026, reworded without the causal framing); the confounder section follows it. To review. -->
 
-## Adjusting for a confounder {#sec-adjusting-confounder}
+## From one predictor to several {#sec-mr-several-predictors}
 
-In @sec-regression, the regression line of engagement on consistency had a slope of `r round(coef(lm(engagement ~ consistency, data = engagement))[2], 1)`: users who are 0.1 more consistent are, on average, about `r round(coef(lm(engagement ~ consistency, data = engagement))[2] / 10, 1)` points more engaged. But the users are women and men, and the two groups differ on both variables:
-
-```{r}
-engagement |>
-  group_by(sex) |>
-  summarize(consistency = mean(consistency), engagement = mean(engagement), n = n())
+```{r, echo=FALSE}
+fit_unadj <- lm(engagement ~ consistency, data = engagement)
+b_unadj <- coef(fit_unadj)[["consistency"]]
 ```
 
-Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential **confounder** (see *Confounding* in @sec-association-not-causation). The first way to check is to **stratify**, that is, to look at the association within each sex:
-
-```{r consistency-engagement-by-sex}
-#| message: false
-#| fig-height: 3.5
-#| fig-width: 5
-engagement |>
-  ggplot(aes(consistency, engagement)) +
-  geom_smooth(method = "lm", se = FALSE, colour = "grey50", linetype = 2) +
-  geom_point(aes(colour = sex), alpha = 0.4) +
-  geom_smooth(aes(colour = sex), method = "lm", se = FALSE)
-```
-
-The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:
-
-```{r}
-engagement |>
-  group_by(sex) |>
-  summarize(r = cor(consistency, engagement))
-```
-
-Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The linear model offers another way: we add the confounder to the model as a second predictor. With $x_i$ the consistency of user $i$ and $z_i$ a dummy variable for sex (1 for men, 0 for women), the model is
+In @sec-regression, the regression line of engagement on consistency had a slope of `r round(b_unadj, 1)`: users who are 0.1 more consistent are, on average, about `r round(b_unadj / 10, 1)` points more engaged. That model had one predictor. What if we have more than one? With $x_i$ the consistency of user $i$ and $z_i$ a dummy variable for sex (1 for men, 0 for women; see @sec-dummy-variables), a model with both predictors is
 
 $$
 Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
@@ -88,12 +64,12 @@ summary(fit_adj)$coef
 ```
 
 ```{r, echo=FALSE}
-fit_unadj <- lm(engagement ~ consistency, data = engagement)
-b_unadj <- coef(fit_unadj)[["consistency"]]
 b_adj <- coef(fit_adj)
 ```
 
-The slope for consistency drops from `r round(b_unadj, 1)` to `r round(b_adj["consistency"], 1)`. To see what the new coefficients mean, plug in the two values of $z_i$. For women, $z_i = 0$, and the model is the line $\beta_0 + \beta_1 x$. For men, $z_i = 1$, and it is the line $(\beta_0 + \beta_2) + \beta_1 x$. These are **two parallel lines**, with the same slope $\beta_1$ and intercepts that differ by $\beta_2$:
+A model with more than one predictor is a **multiple regression**, also called a *multivariable* regression. A *multivariate* model is something else, a model with several outcomes, although papers often mix up the two words.
+
+To see what the coefficients mean, plug in the two values of $z_i$. For women, $z_i = 0$, and the model is the line $\beta_0 + \beta_1 x$. For men, $z_i = 1$, and it is the line $(\beta_0 + \beta_2) + \beta_1 x$. These are **two parallel lines**, with the same slope $\beta_1$ and intercepts that differ by $\beta_2$:
 
 ```{r adjusted-parallel-lines}
 #| fig-height: 3.5
@@ -105,31 +81,9 @@ engagement |>
   geom_line(aes(y = fitted), linewidth = 1)
 ```
 
-So $\beta_1$ is the expected difference in engagement between two users who differ by one unit in consistency **and have the same sex**. This is what *holding sex constant*, *controlling for sex* or *adjusting for sex* means. The coefficient $\beta_2$ is, in the same way, the difference between men and women of the same consistency. The model also fits better: $R^2$, the proportion of variance explained (see *Variance explained* in @sec-regression), goes from `r round(summary(lm(engagement ~ consistency, data = engagement))$r.squared, 2)` to `r round(summary(fit_adj)$r.squared, 2)`.
+So $\beta_1$ is the expected difference in engagement between two users who differ by one unit in consistency **and have the same sex**: the slope of consistency *holding sex constant*, or *taking sex into account*. The coefficient $\beta_2$ is, in the same way, the difference between men and women of the same consistency. In general, each coefficient of a multiple regression is the effect of one predictor *taking into account* the others. The model also fits better: $R^2$, the proportion of variance explained (see *Variance explained* in @sec-regression), goes from `r round(summary(fit_unadj)$r.squared, 2)` to `r round(summary(fit_adj)$r.squared, 2)`.
 
-The confidence interval for the adjusted slope is still far from zero:
-
-```{r}
-confint(fit_adj, "consistency")
-```
-
-Consistency is still associated with engagement among users of the same sex, but about `r round(100 * (1 - b_adj["consistency"] / b_unadj))`% of the slope we saw at first was due to the difference between women and men.
-
-### What adjusting can and cannot do
-
-Adjusting with a linear model is a powerful tool, but it is easy to ask too much of it. Four limits matter in practice:
-
-1. **Only measured confounders are adjusted for.** The adjusted slope still contains the effect of every confounder we did not include, such as free time or motivation. Randomisation, not adjustment, is what balances unmeasured variables (@sec-experimental-designs).
-2. **Only well-measured confounders are fully adjusted for.** If a confounder is measured with error, adjusting for it removes only part of its influence, and the rest stays in the coefficient of interest (see *Measurement error and its consequences* in @sec-measurement). Sex is recorded with little error; a questionnaire score of stress is not.
-3. **Not every variable should be adjusted for.** Adjusting for a confounder removes a spurious association, but adjusting for a mediator removes part of the effect we want to estimate, and adjusting for a collider creates an association that was not there (see *Adjusting is not free* in @sec-association-not-causation). Which variables to include is a causal decision, not a statistical one (see *The model comes from the question* in @sec-model-building).
-4. **An adjusted association is still an association.** The model says how engagement and consistency go together among users of the same sex. It does not say that making users more consistent would make them more engaged: these data are observational with respect to consistency. Interpreting the adjusted coefficient causally requires the arguments of @sec-association-not-causation, and the interpretation questions of @sec-results-to-conclusions (in particular @sec-several-predictors).
-
-Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an *interaction* term. We introduce interactions later in this chapter (@sec-mr-interactions).
-
-
-## From one predictor to several {#sec-mr-several-predictors}
-
-A model with more than one predictor, such as `engagement ~ consistency + sex`, is a **multiple regression**, also called a *multivariable* regression. A *multivariate* model is something else, a model with several outcomes, although papers often mix up the two words. Each coefficient of a multiple regression is the effect of one predictor *taking into account* the others, as the slope of consistency in @sec-adjusting-confounder was the difference between two users of the same sex.
+Taking sex into account changed the slope of consistency a lot, from `r round(b_unadj, 1)` to `r round(b_adj["consistency"], 1)`. Why it changed, and when this change is what we want, is the topic of @sec-adjusting-confounder. First, we look at other kinds of predictors and at the tests of a multiple regression.
 
 ### Two numerical predictors
 
@@ -196,6 +150,59 @@ With several predictors, its two kinds of tests ask different questions:
 - the **F test** in the last line asks whether the predictors, all together, predict the outcome better than the mean alone.
 
 Usually the two agree, but not always. When two predictors carry almost the same information, each may be non-significant on its own, taking into account the other, while the model as a whole is clearly significant (see *Multicollinearity* below). Comparing models that differ by a group of predictors, for example all the dummy variables of a factor, is another F test, discussed in @sec-model-comparison.
+
+<!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: new section for Week 10, reviewed by G. Arcara on 29 Nov 2026. 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): moved here from linear-model-framework.qmd, with pointers to @sec-model-building and @sec-several-predictors added (they replace the former subsection "Taking into account is a choice"). 5 Dec 2026 (Claude), at the instructor's request: moved after "From one predictor to several", which now holds the model, the parallel lines and "holding sex constant"; new opening paragraph (every coefficient is adjusted for the other predictors); the four limits summarised in one paragraph; new callout on mediators and colliders. To review. -->
+
+## Adjusting for a confounder {#sec-adjusting-confounder}
+
+Every coefficient of a multiple regression is *adjusted* for the other predictors in the model: this is what "holding the other predictors constant" means. In this sense, adding a predictor always adjusts for it, whatever the variable is. The most common reason to add one is a **confounder**, a variable that affects both the predictor and the outcome, and the model with consistency and sex of @sec-mr-several-predictors is an example. Why did the slope of consistency drop from `r round(b_unadj, 1)` to `r round(b_adj["consistency"], 1)` when we added sex? The users are women and men, and the two groups differ on both variables:
+
+```{r}
+engagement |>
+  group_by(sex) |>
+  summarize(consistency = mean(consistency), engagement = mean(engagement), n = n())
+```
+
+Men are, on average, both more consistent and more engaged. Part of the association between consistency and engagement could therefore come from sex: sex is a potential confounder (see *Confounding* in @sec-association-not-causation). The simplest way to check is to **stratify**, that is, to look at the association within each sex:
+
+```{r consistency-engagement-by-sex}
+#| message: false
+#| fig-height: 3.5
+#| fig-width: 5
+engagement |>
+  ggplot(aes(consistency, engagement)) +
+  geom_smooth(method = "lm", se = FALSE, colour = "grey50", linetype = 2) +
+  geom_point(aes(colour = sex), alpha = 0.4) +
+  geom_smooth(aes(colour = sex), method = "lm", se = FALSE)
+```
+
+The dashed line is the regression line computed on all users. Within each sex, the lines are much flatter. The correlations tell the same story:
+
+```{r}
+engagement |>
+  group_by(sex) |>
+  summarize(r = cor(consistency, engagement))
+```
+
+Stratifying works well with one confounder with two levels. With a numerical confounder, or with several confounders, the strata become too many and too small. The multiple regression does the same job in one model: its two parallel lines are the lines within each sex, forced to share one slope, and that slope, `r round(b_adj["consistency"], 1)`, lies between the slopes of the two sexes. Its confidence interval is still far from zero:
+
+```{r}
+confint(fit_adj, "consistency")
+```
+
+Consistency is still associated with engagement among users of the same sex, but about `r round(100 * (1 - b_adj["consistency"] / b_unadj))`% of the slope we saw at first was due to the difference between women and men.
+
+### What adjusting can and cannot do
+
+Adjusting with a linear model is a powerful tool, but it is easy to ask too much of it. It adjusts only for the confounders we measured: free time or motivation, which we did not measure, are still in the slope of consistency, and only randomisation balances unmeasured variables (@sec-experimental-designs). It adjusts only partly for a confounder measured with error: sex is recorded with little error, a questionnaire score of stress is not (see *Predictors measured with error* in @sec-mr-checking, and *Measurement error and its consequences* in @sec-measurement). It helps only if the added variable really is a confounder (see the box below). And an adjusted association is still an association: the model does not say that making users more consistent would make them more engaged, a causal claim that needs the arguments of @sec-association-not-causation and the questions of @sec-results-to-conclusions (in particular @sec-several-predictors).
+
+:::{.callout-important}
+## Adding a variable is not controlling for a confounder
+
+`lm()` adjusts every coefficient for whatever variable we add, and its output looks the same whatever that variable is. The adjustment removes a bias only if the variable is a **confounder**, a common cause of the predictor and the outcome, as sex is here. If the variable is a **mediator**, a step on the path from the predictor to the outcome, adjusting for it removes part of the effect we want to estimate. If it is a **collider**, a common effect of the predictor and the outcome, adjusting for it creates an association that is not there. The data alone cannot tell which of these a variable is: the decision comes from what we know about the variable, and should be made before looking at the results. See *What can a further variable be?* in @sec-model-definition for the four roles a variable can play, and *Adjusting is not free* in @sec-association-not-causation for examples.
+:::
+
+Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an *interaction* term, the topic of the next section (@sec-mr-interactions).
 
 ## Interactions {#sec-mr-interactions}
 
@@ -512,7 +519,7 @@ dd <- summary(d)
 
 The redesign has a medium effect for women, $d$ = `r fmt(abs(dd$effect.size[1]), 2)`, and a large one for men, $d$ = `r fmt(abs(dd$effect.size[2]), 2)`. The sign is negative only because, as with `pairs`, the comparison is standard minus redesigned: it follows the order of the comparison.
 
-**Adjusted means.** Estimated marginal means also work in models with a numerical predictor, where they become *adjusted means* (on adjusting for a variable, see @sec-adjusting-confounder, at the start of this chapter). In a model with the consistency index, sex and interface version, **emmeans** gives the mean engagement of each interface holding consistency at its average and averaging over sex:
+**Adjusted means.** Estimated marginal means also work in models with a numerical predictor, where they become *adjusted means* (on adjusting for a variable, see @sec-adjusting-confounder). In a model with the consistency index, sex and interface version, **emmeans** gives the mean engagement of each interface holding consistency at its average and averaging over sex:
 
 ```{r}
 m3 <- lm(engagement_score ~ consistency_index + sex + ui_version,
