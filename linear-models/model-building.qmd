@@ -3,6 +3,7 @@
 _Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*._
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
+<!-- 6 Dec 2026 (Claude), at the instructor's request: the section "When the assumptions fail" (sec-assumptions-fail) and exercise 6 moved to the new chapter assumptions-checks.qmd. -->
 <!-- 5 Dec 2026 (Claude), at the instructor's request: the optional section "From linear models to machine learning" (sec-lm-to-ml, from deck 12-Supp-1, never reviewed) removed as confusing and outside the course; train/test and cross-validation are now defined in one sentence in "Comparing models". -->
 
 ```{r}
@@ -16,7 +17,7 @@ fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format 
 p_txt <- function(p) sub("= ", "", fmt_p(p))
 ```
 
-@sec-multiple-regression showed how to read, check and report a model with several predictors, and @sec-treatment-effect-models how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a step-by-step workflow for a regression.
+@sec-multiple-regression showed how to read, check and report a model with several predictors, and @sec-treatment-effect-models how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, and which mistakes to avoid. How to check a model, and what to do when a check fails, is the topic of @sec-assumptions-checks. It ends with a step-by-step workflow for a regression.
 
 We use the same data as in the previous chapters:
 
@@ -187,7 +188,7 @@ ov0 <- overfit[overfit$j == 0, ]
 ov20 <- overfit[overfit$j == 20, ]
 ```
 
-With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-mr-checking). $R^2$ on the data used to fit the model is always optimistic.
+With more predictors, $R^2$ on the 40 users goes from `r fmt(ov0[[2]], 2)` to `r fmt(ov20[[2]], 2)`, while on the other users it falls from `r fmt(ov0[[3]], 2)` to `r fmt(ov20[[3]], 2)`: below 0, worse than predicting the mean for everyone. This is **overfitting**. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (@sec-credible-evidence), and the problem grows with many predictors and few observations (see *How many observations per coefficient?* in @sec-checks-before-data). $R^2$ on the data used to fit the model is always optimistic.
 
 ### AIC and BIC
 
@@ -261,7 +262,7 @@ If the goal is to predict, none of these measures is enough: judge a model on da
 1. The question.
 2. The design.
 3. One main model, decided in advance, and a few alternatives if they answer real questions.
-4. Check the assumptions (@sec-diagnostic-plots, @sec-mr-checking).
+4. Check the assumptions (@sec-assumptions-checks).
 5. A sensitivity check: for example, the results with and without an influential point, or with an alternative set of control variables.
 6. Report the estimate, its confidence interval and its size, what you decided, and why.
 
@@ -349,126 +350,6 @@ The real predictors are kept almost every time, while the noise ones come and go
 
 In general, avoid stepwise selection. Decide the model from the question, compare a few candidate models, and, to predict, check the model on new data.
 
-## When the assumptions fail {#sec-assumptions-fail}
-
-The checks of @sec-diagnostic-plots and @sec-mr-checking tell us that something is wrong. Each problem has a remedy:
-
-| Problem | What you see | What to do |
-|---------|--------------|------------|
-| curvature | a curve in the residuals | a curved term, a transformation |
-| unequal spread | a funnel | a transformation, robust standard errors |
-| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another model |
-| repeated measures | (the design) | averages per participant, mixed-effects models |
-| an outcome that is not a continuous number | 0/1, ordered answers, counts | generalized linear models |
-| harmful collinearity | wide confidence intervals, odd signs | more data, one score, a joint question |
-
-Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.
-
-### Curvature
-
-```{r}
-set.seed(2026)
-practice <- tibble(block = sample(1:20, 200, replace = TRUE)) |>
-  mutate(rt = 400 + 300 * exp(-block / 4) + rnorm(200, 0, 30))
-fit_line <- lm(rt ~ block, data = practice)
-fit_curve <- lm(rt ~ block + I(block^2), data = practice)
-```
-
-For the practice curve of @sec-diagnostic-plots, a quadratic term, `I(block^2)`, bends the line; the residuals of the curved model show much less pattern:
-
-```{r model-curvature}
-#| fig-height: 3.5
-#| fig-width: 9
-#| out-width: 100%
-par(mfrow = c(1, 2))
-plot(rt ~ block, data = practice, col = "grey50")
-grid_b <- data.frame(block = seq(1, 20, by = 0.2))
-lines(grid_b$block, predict(fit_line, grid_b), lty = 2)
-lines(grid_b$block, predict(fit_curve, grid_b), lwd = 2, col = "steelblue")
-plot(fit_curve, which = 1)
-```
-
-A transformation of the predictor, such as `log(block)`, is another option. When no simple form fits, more flexible curves exist, such as splines and generalized additive models (GAMs).
-
-### Unequal spread
-
-Reaction times are often right-skewed, with a spread that grows with the mean. In this simulation, the spread is proportional to the mean of each of five conditions:
-
-```{r}
-set.seed(2026)
-spread <- tibble(condition = rep(1:5, each = 40)) |>
-  mutate(rt = (450 + 75 * condition) * exp(rnorm(200, sd = 0.15)))
-fit_raw <- lm(rt ~ condition, data = spread)
-fit_log <- lm(log(rt) ~ condition, data = spread)
-```
-
-```{r model-log-spread}
-#| fig-height: 3.5
-#| fig-width: 9
-#| out-width: 100%
-par(mfrow = c(1, 2))
-plot(fitted(fit_raw), resid(fit_raw), main = "RT: a funnel",
-     xlab = "fitted", ylab = "residual")
-plot(fitted(fit_log), resid(fit_log), main = "log(RT): even",
-     xlab = "fitted", ylab = "residual")
-```
-
-The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (*Constant spread* in @sec-diagnostic-plots).
-
-### Non-normal residuals
-
-With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* in @sec-diagnostic-plots). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
-
-### Repeated measures
-
-Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (*Independence* in @sec-mr-checking). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of @sec-two-groups and @sec-anova. *Mixed-effects models* handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the **lme4** package, `(1 | user)` gives each user their own intercept. For the 30 users of @sec-mr-checking who each tried both apps:
-
-```{r}
-#| message: false
-set.seed(2026)
-within_app <- tibble(user = sprintf("u%02d", 1:30), base = rnorm(30, 60, 12)) |>
-  crossing(app = factor(c("standard", "new"), levels = c("standard", "new"))) |>
-  mutate(engagement = round(base + ifelse(app == "new", 4, 0) + rnorm(60, 0, 4), 1))
-fit_mixed <- lme4::lmer(engagement ~ app + (1 | user), data = within_app)
-coef(summary(fit_mixed))
-```
-
-The estimate is the same as with `lm`, but the standard error, `r fmt(coef(summary(fit_mixed))["appnew", "Std. Error"], 2)`, is now close to that of the paired t-test, not to the much larger one of `lm`. Mixed-effects models are beyond this book; the generalized versions are mentioned in *Beyond logistic and Poisson regression* (@sec-generalized-linear-models).
-
-### The outcome is not a continuous number
-
-Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of @sec-generalized-linear-models, with the same formulas, and ordinal regression for Likert items (@sec-ordinal-regression).
-
-### Harmful collinearity
-
-Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see *Multicollinearity* in @sec-mr-checking). Then there are four options:
-
-- **more information**: more data, or a design in which the predictors vary separately;
-- **one score**: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;
-- **a joint question**: test the predictors together;
-- **prediction only**: penalized models such as ridge and lasso (see the last section).
-
-Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:
-
-```{r}
-set.seed(2028)
-usage <- tibble(minutes = rnorm(60, 30, 8)) |>
-  mutate(sessions = 2 + 0.25 * minutes + rnorm(60, 0, 0.6),
-         wellbeing = 40 + 0.15 * minutes + 0.6 * sessions + rnorm(60, 0, 3))
-fit_none <- lm(wellbeing ~ 1, data = usage)
-fit_both <- lm(wellbeing ~ minutes + sessions, data = usage)
-anova(fit_none, fit_both)
-```
-
-```{r}
-#| echo: false
-p_ind <- coef(summary(fit_both))[c("minutes", "sessions"), 4]
-```
-
-Separately, the two coefficients have p = `r fmt(p_ind[1], 2)` and p = `r fmt(p_ind[2], 2)`; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.
-
-A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins & Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.
-
 ## Common mistakes {#sec-model-mistakes}
 
 Lewer et al. (2025) reviewed a common kind of study, the search for "factors associated with" an outcome with a multivariable regression, and the mistakes it invites. Here are seven, most of them discussed in this chapter and the previous ones.
@@ -535,7 +416,7 @@ The two correlate `r fmt(cor(quest$q1, quest$q2), 2)`. Alone, questionnaire 1 ha
 
 **Mistake 6: predicting outside the data.** A line is estimated where there are data; outside that range, it is a guess. The intercept of a model, the prediction at 0 for every predictor, is often such a guess (see *Going beyond the range of the data* in @sec-several-predictors).
 
-**Mistake 7: forgetting the diagnostics.** A small p-value is not a model that fits: one user out of 31 can make a "result" (@sec-diagnostic-plots).
+**Mistake 7: forgetting the diagnostics.** A small p-value is not a model that fits: one user out of 31 can make a "result" (@sec-first-checks).
 
 **What to do instead** (adapted from Lewer et al., 2025, Box 2):
 
@@ -555,22 +436,21 @@ The steps before, during and after a regression, as covered in this part of the 
 ## A regression workflow in eight steps
 
 1. **The question.** What do you want to know? Explanation or prediction sets the rules for every step that follows (*The model comes from the question*).
-2. **Choose the variables, in advance.** Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (*How many observations per coefficient?* in @sec-mr-checking).
+2. **Choose the variables, in advance.** Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (*How many observations per coefficient?* in @sec-checks-before-data).
 3. **Look at the data.** The distribution of each variable, and the relation of each predictor with the outcome.
 4. **Look at the predictors together.** Their correlations: are two of them measuring the same thing?
 5. **Fit** the model decided in advance.
 6. **Plot** the predicted means or the coefficients with their confidence intervals (*Showing and reporting a model* in @sec-multiple-regression).
-7. **Check** the residuals, influential points, the VIF, independence (@sec-diagnostic-plots, @sec-mr-checking). If a check fails, go back and change the model (*When the assumptions fail*), and report the change.
+7. **Check** the residuals, influential points, the VIF, independence (@sec-assumptions-checks). If a check fails, go back and change the model (@sec-assumptions-fail), and report the change.
 8. **Report and interpret** the estimate with its 95% confidence interval, the test, $n$, $R^2$, what you checked, and every change to the planned model (*A good report* in @sec-multiple-regression; @sec-results-to-conclusions).
 :::
 
 ## Further reading
 
 - G. Arcara (2024), *Improving equivalent scores for clinical neuropsychology: a new method for regression model selection*, Neurological Sciences, 45(12), 5685–5695, <https://doi.org/10.1007/s10072-024-07806-z>.
-- A. Kalnins & K. Praitis Hill (2025), *The VIF score. What is it good for? Absolutely nothing*, Organizational Research Methods, 28(1), 58–75, <https://doi.org/10.1177/10944281231216381>.
 - D. Lewer, T. D. Brothers, E. O'Nions & J. Pickavance (2025), *"Factors associated with": problems of using exploratory multivariable regression to identify causal risk factors*, BMJ Medicine, 4, e001375, <https://doi.org/10.1136/bmjmed-2025-001375>. Open access.
 - M. J. Whittingham, P. A. Stephens, R. B. Bradbury & R. P. Freckleton (2006), *Why do we still use stepwise modelling in ecology and behaviour?*, Journal of Animal Ecology, 75(5), 1182–1189, <https://doi.org/10.1111/j.1365-2656.2006.01141.x>.
-- The references on multicollinearity and sample size in @sec-multiple-regression, in particular Vanhove (2021) and Gregorich et al. (2021).
+- The references on multicollinearity and sample size in @sec-assumptions-checks, in particular Vanhove (2021) and Gregorich et al. (2021).
 
 ## Exercises
 
@@ -584,4 +464,3 @@ The steps before, during and after a regression, as covered in this part of the 
 
 5\. In the mindfulness study of *Common mistakes*, fit `lm(sleep ~ app)`. Combine its coefficient with the coefficient of `sleep` in `lm(wellbeing ~ app + sleep)`: what do you get, and how does it compare with the total effect of the app?
 
-6\. Using the simulated `spread` data of *When the assumptions fail*, compare the coefficient of `condition` in `fit_raw` and in `fit_log`. Use `exp()` to express the second as a percentage change in reaction time per condition. Which is easier to communicate?

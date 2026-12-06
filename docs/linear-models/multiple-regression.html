@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../linear-models/treatment-effect-models.html" rel="next">
+<link href="../linear-models/assumptions-checks.html" rel="next">
 <link href="../linear-models/linear-model-framework.html" rel="prev">
 <link href="../cover.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -441,20 +441,26 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../linear-models/assumptions-checks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Assumptions and Checks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../linear-models/model-building.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -477,19 +483,19 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
   </div>
 </li>
       </ul>
@@ -528,18 +534,7 @@ window.Quarto = {
   </ul></li>
   <li><a href="#sec-mr-plane" id="toc-sec-mr-plane" class="nav-link" data-scroll-target="#sec-mr-plane"><span class="header-section-number">27.4</span> Seeing a model with two numerical predictors (optional)</a></li>
   <li><a href="#sec-emmeans" id="toc-sec-emmeans" class="nav-link" data-scroll-target="#sec-emmeans"><span class="header-section-number">27.5</span> Estimated marginal means</a></li>
-  <li><a href="#sec-mr-checking" id="toc-sec-mr-checking" class="nav-link" data-scroll-target="#sec-mr-checking"><span class="header-section-number">27.6</span> Checking a multiple regression</a>
-  <ul class="collapse">
-  <li><a href="#the-same-plots" id="toc-the-same-plots" class="nav-link" data-scroll-target="#the-same-plots">The same plots</a></li>
-  <li><a href="#linearity-one-predictor-at-a-time" id="toc-linearity-one-predictor-at-a-time" class="nav-link" data-scroll-target="#linearity-one-predictor-at-a-time">Linearity, one predictor at a time</a></li>
-  <li><a href="#additivity" id="toc-additivity" class="nav-link" data-scroll-target="#additivity">Additivity</a></li>
-  <li><a href="#influence-in-several-dimensions" id="toc-influence-in-several-dimensions" class="nav-link" data-scroll-target="#influence-in-several-dimensions">Influence in several dimensions</a></li>
-  <li><a href="#independence-not-a-dataset-for-lm" id="toc-independence-not-a-dataset-for-lm" class="nav-link" data-scroll-target="#independence-not-a-dataset-for-lm">Independence: not a dataset for <code>lm()</code></a></li>
-  <li><a href="#predictors-measured-with-error" id="toc-predictors-measured-with-error" class="nav-link" data-scroll-target="#predictors-measured-with-error">Predictors measured with error</a></li>
-  <li><a href="#how-many-observations-per-coefficient" id="toc-how-many-observations-per-coefficient" class="nav-link" data-scroll-target="#how-many-observations-per-coefficient">How many observations per coefficient?</a></li>
-  <li><a href="#sec-multicollinearity" id="toc-sec-multicollinearity" class="nav-link" data-scroll-target="#sec-multicollinearity">Multicollinearity</a></li>
-  <li><a href="#a-checking-routine" id="toc-a-checking-routine" class="nav-link" data-scroll-target="#a-checking-routine">A checking routine</a></li>
-  </ul></li>
+  <li><a href="#checking-a-multiple-regression" id="toc-checking-a-multiple-regression" class="nav-link" data-scroll-target="#checking-a-multiple-regression"><span class="header-section-number">27.6</span> Checking a multiple regression</a></li>
   <li><a href="#sec-mr-reporting" id="toc-sec-mr-reporting" class="nav-link" data-scroll-target="#sec-mr-reporting"><span class="header-section-number">27.7</span> Showing and reporting a model</a>
   <ul class="collapse">
   <li><a href="#two-incomplete-reports" id="toc-two-incomplete-reports" class="nav-link" data-scroll-target="#two-incomplete-reports">Two incomplete reports</a></li>
@@ -549,8 +544,7 @@ window.Quarto = {
   <li><a href="#how-big-is-the-effect" id="toc-how-big-is-the-effect" class="nav-link" data-scroll-target="#how-big-is-the-effect">How big is the effect?</a></li>
   <li><a href="#a-good-report" id="toc-a-good-report" class="nav-link" data-scroll-target="#a-good-report">A good report</a></li>
   </ul></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">27.8</span> Further reading</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">27.9</span> Exercises</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">27.8</span> Exercises</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/multiple-regression.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -579,7 +573,7 @@ window.Quarto = {
 <p><em>Written for this book by Giorgio Arcara. This chapter is not in Irizarry’s <em>Introduction to Data Science</em>.</em></p>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 3): new chapter for Week 11, from decks 11-01 (multiple regression), 11-02 (interactions with numerical predictors), 11-Supp-2 (planes, lines, contours), 11-05 (checking a multiple regression; the full version at tag alt-slides/week11-05-v1 and planning/Book-material-checking-multiple-regression.md, with its numbers and references) and 11-04 (showing and reporting a model). Same data and seeds as the decks. To review. -->
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): chapter reorganised. Adjusting for a confounder moved here from linear-model-framework.qmd; Estimated marginal means moved here from treatment-effect-models.qmd, which now comes after this chapter; new subsection "Two factors" (deck 11-02); the subsection "Taking into account is a choice" merged into "What adjusting can and cannot do". To review. -->
-<p>So far, our models had one predictor, a number (<a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a> and <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>) or a dummy variable for two groups (<a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a>). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts by adding a second predictor and reading what each coefficient means, then turns to the most common reason to add one, a confounder. It then shows how to model interactions, how to obtain the means that a model predicts, and how to check, show and report the model. <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> applies the same ideas to factors with more than two levels and to the analysis of variance, and <a href="model-building.html" class="quarto-xref"><span>Chapter 29</span></a> asks which predictors to put in a model, and how to compare models.</p>
+<p>So far, our models had one predictor, a number (<a href="regression.html" class="quarto-xref"><span>Chapter 25</span></a> and <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>) or a dummy variable for two groups (<a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a>). Most models used in behavioural research have several predictors, numerical and categorical, and sometimes interactions between them. This chapter starts by adding a second predictor and reading what each coefficient means, then turns to the most common reason to add one, a confounder. It then shows how to model interactions, how to obtain the means that a model predicts, and how to show and report the model; how to check it is the topic of <a href="assumptions-checks.html" class="quarto-xref"><span>Chapter 28</span></a>. <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 29</span></a> applies the same ideas to factors with more than two levels and to the analysis of variance, and <a href="model-building.html" class="quarto-xref"><span>Chapter 30</span></a> asks which predictors to put in a model, and how to compare models.</p>
 <p>We use the same data as in the previous chapters, the <code>app_engagement_experiment</code> dataset of <strong>behdslabs</strong>: 780 users of an app, with their engagement score, consistency index, error rate (the percentage of sessions with a user error), sex, and the interface version they were randomly assigned to.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
@@ -701,7 +695,7 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 <li>the <strong>t test</strong> of a coefficient asks whether that predictor adds something, <em>taking into account</em> the others;</li>
 <li>the <strong>F test</strong> in the last line asks whether the predictors, all together, predict the outcome better than the mean alone.</li>
 </ul>
-<p>Usually the two agree, but not always. When two predictors carry almost the same information, each may be non-significant on its own, taking into account the other, while the model as a whole is clearly significant (see <em>Multicollinearity</em> below). Comparing models that differ by a group of predictors, for example all the dummy variables of a factor, is another F test, discussed in <a href="model-building.html#sec-model-comparison" class="quarto-xref"><span>Section 29.3</span></a>.</p>
+<p>Usually the two agree, but not always. When two predictors carry almost the same information, each may be non-significant on its own, taking into account the other, while the model as a whole is clearly significant (see <a href="assumptions-checks.html#sec-multicollinearity" class="quarto-xref"><span>Section 28.3.5</span></a>). Comparing models that differ by a group of predictors, for example all the dummy variables of a factor, is another F test, discussed in <a href="model-building.html#sec-model-comparison" class="quarto-xref"><span>Section 30.3</span></a>.</p>
 <!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: new section for Week 10, reviewed by G. Arcara on 29 Nov 2026. 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): moved here from linear-model-framework.qmd, with pointers to @sec-model-building and @sec-several-predictors added (they replace the former subsection "Taking into account is a choice"). 5 Dec 2026 (Claude), at the instructor's request: moved after "From one predictor to several", which now holds the model, the parallel lines and "holding sex constant"; new opening paragraph (every coefficient is adjusted for the other predictors); the four limits summarised in one paragraph; new callout on mediators and colliders. 6 Dec 2026 (Claude), at the instructor's request: callout shortened to one sentence, its content merged into the paragraph after it. To review. -->
 </section>
 </section>
@@ -763,7 +757,7 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 </div>
 </div>
 </div>
-<p>This happens only if the variable is a <strong>confounder</strong>, a common cause of the predictor and the outcome, as sex is here. <code>lm()</code> adjusts every coefficient for whatever variable we add, and its output looks the same whatever that variable is. If the variable is a <strong>mediator</strong>, a step on the path from the predictor to the outcome, adjusting for it removes part of the effect we want to estimate; if it is a <strong>collider</strong>, a common effect of the two, adjusting for it creates an association that is not there (see <em>What can a further variable be?</em> in <a href="model-building.html#sec-model-definition" class="quarto-xref"><span>Section 29.1</span></a>, and <em>Adjusting is not free</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). The data alone cannot tell which of these a variable is: the decision comes from what we know about it, and should be made before looking at the results. Even for a real confounder, adjusting has limits. It adjusts only for the confounders we measured: free time or motivation, which we did not measure, are still in the slope of consistency, and only randomisation balances unmeasured variables (<a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>). It adjusts only partly for a confounder measured with error: sex is recorded with little error, a questionnaire score of stress is not (see <em>Predictors measured with error</em> in <a href="#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>, and <em>Measurement error and its consequences</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). And an adjusted association is still an association: the model does not say that making users more consistent would make them more engaged, a causal claim that needs the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a> and the questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a> (in particular <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>).</p>
+<p>This happens only if the variable is a <strong>confounder</strong>, a common cause of the predictor and the outcome, as sex is here. <code>lm()</code> adjusts every coefficient for whatever variable we add, and its output looks the same whatever that variable is. If the variable is a <strong>mediator</strong>, a step on the path from the predictor to the outcome, adjusting for it removes part of the effect we want to estimate; if it is a <strong>collider</strong>, a common effect of the two, adjusting for it creates an association that is not there (see <em>What can a further variable be?</em> in <a href="model-building.html#sec-model-definition" class="quarto-xref"><span>Section 30.1</span></a>, and <em>Adjusting is not free</em> in <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>). The data alone cannot tell which of these a variable is: the decision comes from what we know about it, and should be made before looking at the results. Even for a real confounder, adjusting has limits. It adjusts only for the confounders we measured: free time or motivation, which we did not measure, are still in the slope of consistency, and only randomisation balances unmeasured variables (<a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>). It adjusts only partly for a confounder measured with error: sex is recorded with little error, a questionnaire score of stress is not (see <em>The predictors, decided and measured in advance</em> in <a href="assumptions-checks.html#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>, and <em>Measurement error and its consequences</em> in <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>). And an adjusted association is still an association: the model does not say that making users more consistent would make them more engaged, a causal claim that needs the arguments of <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a> and the questions of <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 32</span></a> (in particular <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 32.4</span></a>).</p>
 <p>Finally, the model assumed that the two lines are parallel: that the association between consistency and engagement is the same for women and men. When this is not true, the lines must be allowed to have different slopes, with an <em>interaction</em> term, the topic of the next section (<a href="#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a>).</p>
 </section>
 </section>
@@ -868,8 +862,8 @@ Y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \varepsilon_i
 </ul>
 <p>The mean of men with the redesigned interface needs all four: 55.7 + 7.8 + 15.1 + 5.3 = 83.8. The interaction coefficient is not a prediction on its own: it is what must be added to the other steps.</p>
 <p>Reading these coefficients is tricky. With an interaction in the model, a “main effect” coefficient such as <code>ui_versionredesigned</code> is not the effect of the redesign in general, but its effect at the reference level of the other factor: here, for women only.</p>
-<p>The interaction term answers our question: the effect of the redesign is 5.3 points larger for men (95% CI 1.8 to 8.8, p = 0.003). Comparing the model with and without the interaction, with <code>anova(fit_ui_sex_add, fit_ui_sex)</code>, gives the same test: F = 8.92 = 2.99<span class="math inline">\(^2\)</span> (on comparing models, see <a href="model-building.html#sec-model-comparison" class="quarto-xref"><span>Section 29.3</span></a>).</p>
-<p>The same design, analysed as a two-way ANOVA with <strong>afex</strong>, is in <em>Two factors, between subjects</em> in <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>; <a href="treatment-effect-models.html#sec-anova-lm" class="quarto-xref"><span>Section 28.3</span></a> shows how that ANOVA table relates to this model, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> where the four coefficients come from. To obtain the effect of the redesign for men directly, with its confidence interval, we ask the model for the means it predicts (<a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>, after the other two types of interaction).</p>
+<p>The interaction term answers our question: the effect of the redesign is 5.3 points larger for men (95% CI 1.8 to 8.8, p = 0.003). Comparing the model with and without the interaction, with <code>anova(fit_ui_sex_add, fit_ui_sex)</code>, gives the same test: F = 8.92 = 2.99<span class="math inline">\(^2\)</span> (on comparing models, see <a href="model-building.html#sec-model-comparison" class="quarto-xref"><span>Section 30.3</span></a>).</p>
+<p>The same design, analysed as a two-way ANOVA with <strong>afex</strong>, is in <em>Two factors, between subjects</em> in <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>; <a href="treatment-effect-models.html#sec-anova-lm" class="quarto-xref"><span>Section 29.3</span></a> shows how that ANOVA table relates to this model, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 29</span></a> where the four coefficients come from. To obtain the effect of the redesign for men directly, with its confidence interval, we ask the model for the means it predicts (<a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>, after the other two types of interaction).</p>
 </section>
 <section id="a-factor-and-a-numerical-predictor" class="level3">
 <h3 class="anchored" data-anchor-id="a-factor-and-a-numerical-predictor">A factor and a numerical predictor</h3>
@@ -1127,7 +1121,7 @@ Estimated marginal mean
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  average_redesign         10.42 0.891 776  11.690 &lt;0.0001</span></span>
 <span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  difference_of_effects     5.32 1.780 776   2.990  0.0029</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The difference of the effects, 5.3 points, is the interaction coefficient of <code>lm</code>, and it is statistically significant (p = 0.003): the redesign does not have the same effect for women and men. The average effect of 10.4 points then describes nobody. It is too large for women (7.8) and too small for men (13.1), and a report saying “the redesign increases engagement by about 10 points” hides the finding that matters most for whoever has to decide whether to adopt it. Here the two effects at least go in the same direction. In a <em>crossover</em> interaction, where the effect is positive in one group and negative in the other, the average effect can be close to zero, and a marginal mean would suggest that the treatment does nothing when it does something in both groups, in opposite directions. So, when the interaction is real, report the simple effects, the means of one factor separately for each level of the other. Report a marginal mean only when the average is itself the question (for example, the effect expected in a population with as many women as men), and say what it averages over. The same holds for the main effects of an ANOVA, which compare marginal means (<a href="treatment-effect-models.html#sec-anova-lm" class="quarto-xref"><span>Section 28.3</span></a>): when the interaction is significant, look at it first.</p>
+<p>The difference of the effects, 5.3 points, is the interaction coefficient of <code>lm</code>, and it is statistically significant (p = 0.003): the redesign does not have the same effect for women and men. The average effect of 10.4 points then describes nobody. It is too large for women (7.8) and too small for men (13.1), and a report saying “the redesign increases engagement by about 10 points” hides the finding that matters most for whoever has to decide whether to adopt it. Here the two effects at least go in the same direction. In a <em>crossover</em> interaction, where the effect is positive in one group and negative in the other, the average effect can be close to zero, and a marginal mean would suggest that the treatment does nothing when it does something in both groups, in opposite directions. So, when the interaction is real, report the simple effects, the means of one factor separately for each level of the other. Report a marginal mean only when the average is itself the question (for example, the effect expected in a population with as many women as men), and say what it averages over. The same holds for the main effects of an ANOVA, which compare marginal means (<a href="treatment-effect-models.html#sec-anova-lm" class="quarto-xref"><span>Section 29.3</span></a>): when the interaction is significant, look at it first.</p>
 <p><strong>How big?</strong> A difference in points is easier to judge when compared with the variability of the outcome. The function <code>eff_size</code> divides each comparison by the residual standard deviation of the model, giving a Cohen’s <span class="math inline">\(d\)</span> (<a href="../basic-stats/effect-size.html" class="quarto-xref"><span>Chapter 22</span></a>):</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">eff_size</span>(emm, <span class="at">sigma =</span> <span class="fu">sigma</span>(fit_ui_sex), <span class="at">edf =</span> <span class="fu">df.residual</span>(fit_ui_sex))</span>
@@ -1157,400 +1151,18 @@ Estimated marginal mean
 <span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Confidence level used: 0.95</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The difference between the two adjusted means, 10.9 points, is the coefficient of <code>ui_version</code> in <code>m3</code>. This model has no interaction, so it assumes that the redesign has the same effect for everyone, and the marginal means print no warning; whether that assumption is reasonable is a question about the model, not about <strong>emmeans</strong>. <em>Showing and reporting a model</em> below uses these means to show a model in a plot.</p>
-<p>In short, one fitted model can answer many questions: <code>emmeans()</code> gives the means, <code>pairs()</code> and <code>contrast()</code> the comparisons, and <code>eff_size()</code> their size. <a href="treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 28.2</span></a> applies them to a factor with five levels. For more, see the <strong>emmeans</strong> vignettes <a href="https://cran.r-project.org/web/packages/emmeans/vignettes/basics.html"><em>Basics of estimated marginal means</em></a> and <a href="https://cran.r-project.org/web/packages/emmeans/vignettes/interactions.html"><em>Interaction analysis in emmeans</em></a>.</p>
+<p>In short, one fitted model can answer many questions: <code>emmeans()</code> gives the means, <code>pairs()</code> and <code>contrast()</code> the comparisons, and <code>eff_size()</code> their size. <a href="treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 29.2</span></a> applies them to a factor with five levels. For more, see the <strong>emmeans</strong> vignettes <a href="https://cran.r-project.org/web/packages/emmeans/vignettes/basics.html"><em>Basics of estimated marginal means</em></a> and <a href="https://cran.r-project.org/web/packages/emmeans/vignettes/interactions.html"><em>Interaction analysis in emmeans</em></a>.</p>
+<!-- 6 Dec 2026 (Claude), at the instructor's request: the section "Checking a multiple regression" (sec-mr-checking, sec-multicollinearity), its Further reading and exercises 4-5 moved to the new chapter assumptions-checks.qmd; a short pointer remains. -->
 </section>
-<section id="sec-mr-checking" class="level2" data-number="27.6">
-<h2 data-number="27.6" class="anchored" data-anchor-id="sec-mr-checking"><span class="header-section-number">27.6</span> Checking a multiple regression</h2>
-<p>With more predictors, the four assumptions of <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a> still apply, and they are still about the residuals: linearity, constant spread, roughly normal errors, independence. Several predictors add new things to check:</p>
-<ul>
-<li><strong>linearity for each predictor</strong>, not only overall;</li>
-<li><strong>additivity</strong>: that the effects add up, with no missing interaction;</li>
-<li><strong>influence in several dimensions</strong>: a point can be unusual in the combination of its predictors;</li>
-<li><strong>predictors measured well</strong>;</li>
-<li><strong>enough data</strong> for the number of coefficients;</li>
-<li><strong>predictors that are not (almost) the same</strong>, the problem called <em>multicollinearity</em>.</li>
-</ul>
-<section id="the-same-plots" class="level3">
-<h3 class="anchored" data-anchor-id="the-same-plots">The same plots</h3>
-<p>We check a model with four predictors:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_real <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> error_rate <span class="sc">+</span> sex <span class="sc">+</span> ui_version,</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> engagement)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>))</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_real, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/mr-real-diagnostics-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness -0.03). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a> shows robust standard errors, and the next chapter what else to do when an assumption fails.</p>
-</section>
-<section id="linearity-one-predictor-at-a-time" class="level3">
-<h3 class="anchored" data-anchor-id="linearity-one-predictor-at-a-time">Linearity, one predictor at a time</h3>
-<p>The plot of residuals against fitted values mixes all the predictors, and can hide a curve in one of them. In this simulation, the outcome depends linearly on <code>x1</code> and in a curved way on <code>x2</code>:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>curve_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x1 =</span> <span class="fu">rnorm</span>(<span class="dv">200</span>), <span class="at">x2 =</span> <span class="fu">runif</span>(<span class="dv">200</span>, <span class="dv">0</span>, <span class="dv">4</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">y =</span> <span class="dv">3</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> (x2 <span class="sc">-</span> <span class="dv">2</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>))</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>fit_curve <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> curve_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>The residuals against the fitted values look fine (left). The <em>component + residual</em> plot of <code>x2</code> (right), drawn by <code>crPlots</code> of the <strong>car</strong> package, shows each user’s partial residual for <code>x2</code>: their residual plus the part of the prediction due to <code>x2</code>, against <code>x2</code>. The straight line is the model; the smooth curve shows the data are curved:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_curve, <span class="at">which =</span> <span class="dv">1</span>)</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">crPlots</span>(fit_curve, <span class="at">terms =</span> <span class="sc">~</span> x2, <span class="at">layout =</span> <span class="cn">NULL</span>, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/mr-crplots-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Check each numerical predictor this way, with <code>car::crPlots(fit)</code>. The same partial residuals are useful to show a model (see <em>Partial residuals</em> below).</p>
-</section>
-<section id="additivity" class="level3">
-<h3 class="anchored" data-anchor-id="additivity">Additivity</h3>
-<p>A model without interactions assumes that the effects add up. With interface version and sex:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>fit_add <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> ui_version <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>the model can only predict parallel lines. Comparing its predictions with the observed means of the four groups shows the problem:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>add_cells <span class="ot">&lt;-</span> engagement <span class="sc">|&gt;</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pred =</span> <span class="fu">fitted</span>(fit_add)) <span class="sc">|&gt;</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(ui_version, sex) <span class="sc">|&gt;</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">data =</span> <span class="fu">mean</span>(engagement), <span class="st">`</span><span class="at">additive model</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">mean</span>(pred),</span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(data, <span class="st">`</span><span class="at">additive model</span><span class="st">`</span>), <span class="at">names_to =</span> <span class="st">"source"</span>, <span class="at">values_to =</span> <span class="st">"mean"</span>)</span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>add_cells</span>
-<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 4</span></span>
-<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   ui_version sex   source          mean</span></span>
-<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;      &lt;fct&gt; &lt;chr&gt;          &lt;dbl&gt;</span></span>
-<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1 standard   F     data            55.7</span></span>
-<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2 standard   F     additive model  54.3</span></span>
-<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3 standard   M     data            70.7</span></span>
-<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4 standard   M     additive model  72.1</span></span>
-<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5 redesigned F     data            63.4</span></span>
-<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # ℹ 3 more rows</span></span>
-<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(add_cells, <span class="fu">aes</span>(ui_version, mean, <span class="at">colour =</span> sex, <span class="at">linetype =</span> source,</span>
-<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>                      <span class="at">group =</span> <span class="fu">interaction</span>(sex, source))) <span class="sc">+</span></span>
-<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> <span class="fu">filter</span>(add_cells, source <span class="sc">==</span> <span class="st">"data"</span>)) <span class="sc">+</span></span>
-<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linetype_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">data =</span> <span class="st">"solid"</span>, <span class="st">`</span><span class="at">additive model</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"dashed"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/mr-additivity-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The data (solid lines) are not parallel: the redesign helps men more. The gaps between the observed means and the additive model’s predictions are the residuals of each group, and they differ by group. The model is missing the interaction of <a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>. Plotting the residuals against each factor, or against combinations of factors, is a quick check.</p>
-</section>
-<section id="influence-in-several-dimensions" class="level3">
-<h3 class="anchored" data-anchor-id="influence-in-several-dimensions">Influence in several dimensions</h3>
-<p>A user can be ordinary on each predictor alone and unusual in their combination. In this simulation, two predictors are correlated, and one user (in red) has a high value of the first and a low value of the second:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>lev <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x1 =</span> <span class="fu">rnorm</span>(<span class="dv">60</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">x2 =</span> <span class="fl">0.85</span> <span class="sc">*</span> x1 <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.5</span>))</span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>lev <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(lev, <span class="fu">tibble</span>(<span class="at">x1 =</span> <span class="fl">1.6</span>, <span class="at">x2 =</span> <span class="sc">-</span><span class="fl">1.4</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">y =</span> x1 <span class="sc">+</span> x2 <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">61</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">odd =</span> <span class="fu">row_number</span>() <span class="sc">==</span> <span class="dv">61</span>)</span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>lev<span class="sc">$</span>y[<span class="dv">61</span>] <span class="ot">&lt;-</span> <span class="dv">4</span></span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>fit_lev <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x1 <span class="sc">+</span> x2, <span class="at">data =</span> lev)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(lev, <span class="fu">aes</span>(x1, x2, <span class="at">colour =</span> odd)) <span class="sc">+</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_rug</span>() <span class="sc">+</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey40"</span>, <span class="st">"red"</span>), <span class="at">guide =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/mr-leverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is 0.34 (the other 60 users at most 0.15), and, since their outcome is also off the plane, their Cook’s distance is 2.19 (the others at most 0.11). Leverage and Cook’s distance (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>) are computed from all the predictors together, so <code>plot(fit, which = 5)</code> finds such users even when no plot of one predictor at a time shows them.</p>
-</section>
-<section id="independence-not-a-dataset-for-lm" class="level3">
-<h3 class="anchored" data-anchor-id="independence-not-a-dataset-for-lm">Independence: not a dataset for <code>lm()</code></h3>
-<p>More predictors do not fix repeated measures. In this simulation, 30 users each tried <em>both</em> apps, so the data have 60 rows but only 30 users:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>within_app <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">sprintf</span>(<span class="st">"u%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), <span class="at">base =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">60</span>, <span class="dv">12</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">crossing</span>(<span class="at">app =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"new"</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"new"</span>))) <span class="sc">|&gt;</span></span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">engagement =</span> <span class="fu">round</span>(base <span class="sc">+</span> <span class="fu">ifelse</span>(app <span class="sc">==</span> <span class="st">"new"</span>, <span class="dv">4</span>, <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">4</span>), <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(user, app, engagement)</span>
-<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>c_within <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">lm</span>(engagement <span class="sc">~</span> app, <span class="at">data =</span> within_app)))</span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>w_wide <span class="ot">&lt;-</span> <span class="fu">pivot_wider</span>(within_app, <span class="at">names_from =</span> app, <span class="at">values_from =</span> engagement)</span>
-<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>t_paired <span class="ot">&lt;-</span> <span class="fu">t.test</span>(w_wide<span class="sc">$</span>new, w_wide<span class="sc">$</span>standard, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th></th>
-<th style="text-align: right;">new − standard</th>
-<th style="text-align: right;">SE</th>
-<th style="text-align: right;">p</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>lm()</code>, 60 rows</td>
-<td style="text-align: right;">5.4</td>
-<td style="text-align: right;">3.68</td>
-<td style="text-align: right;">0.148</td>
-</tr>
-<tr class="even">
-<td>paired t-test</td>
-<td style="text-align: right;">5.4</td>
-<td style="text-align: right;">0.98</td>
-<td style="text-align: right;">&lt; 0.001</td>
-</tr>
-</tbody>
-</table>
-<p>The two rows of a user are not independent: people who are engaged with one app are engaged with the other. <code>lm</code> gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users. Use a paired test or a repeated-measures ANOVA (<a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a>, <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>); mixed-effects models extend regression to repeated measures, and are beyond this book.</p>
-</section>
-<section id="predictors-measured-with-error" class="level3">
-<h3 class="anchored" data-anchor-id="predictors-measured-with-error">Predictors measured with error</h3>
-<p>Adjusting for a confounder works only as well as the confounder is measured. In this simulation, <code>x</code> has <strong>no</strong> effect on <code>y</code>; a confounder drives both, and we observe it with error:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>me <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">conf =</span> <span class="fu">rnorm</span>(<span class="dv">500</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">x =</span> <span class="fl">0.7</span> <span class="sc">*</span> conf <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">500</span>, <span class="dv">0</span>, <span class="fl">0.7</span>),</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> <span class="dv">0</span> <span class="sc">*</span> x <span class="sc">+</span> <span class="dv">1</span> <span class="sc">*</span> conf <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">500</span>),</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">conf_obs =</span> conf <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">500</span>, <span class="dv">0</span>, <span class="dv">1</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 74%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Model</th>
-<th style="text-align: right;">Coefficient of <code>x</code></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>y ~ x</code></td>
-<td style="text-align: right;">0.75</td>
-</tr>
-<tr class="even">
-<td><code>y ~ x + conf</code> (the confounder, measured perfectly)</td>
-<td style="text-align: right;">-0.05</td>
-</tr>
-<tr class="odd">
-<td><code>y ~ x + conf_obs</code> (measured with reliability 0.56)</td>
-<td style="text-align: right;">0.45, p &lt; 0.001</td>
-</tr>
-</tbody>
-</table>
-<p>Adjusting for a badly measured confounder removes only part of it, and leaves a significant coefficient where the true effect is zero: <em>residual confounding</em>. It is the attenuation of <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a> (<span class="math inline">\(X = T + E\)</span>) applied to a confounder. We know the truth here only because we simulated the data. In real data, estimate the reliability of your measures; <em>structural equation models</em> can take measurement error into account.</p>
-</section>
-<section id="how-many-observations-per-coefficient" class="level3">
-<h3 class="anchored" data-anchor-id="how-many-observations-per-coefficient">How many observations per coefficient?</h3>
-<p>Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits <em>this</em> sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population <span class="math inline">\(R^2\)</span> of 0.29), and we vary the number of observations per predictor, with 500 samples for each:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>k_sim <span class="ot">&lt;-</span> <span class="dv">10</span></span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>spv_sim <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>), <span class="cf">function</span>(spv) <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) {</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> k_sim <span class="sc">*</span> spv</span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> k_sim), n)</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.2</span>, k_sim)) <span class="sc">+</span> <span class="fu">rnorm</span>(n)</span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> X)</span>
-<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  X_new <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2000</span> <span class="sc">*</span> k_sim), <span class="dv">2000</span>)</span>
-<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  y_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(X_new <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.2</span>, k_sim)) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2000</span>)</span>
-<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>  p_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X_new) <span class="sc">%*%</span> <span class="fu">coef</span>(f))</span>
-<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(spv, <span class="at">r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>r.squared, <span class="at">adj_r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>adj.r.squared,</span>
-<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">r2_new =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> p_new)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> <span class="fu">mean</span>(y_new))<span class="sc">^</span><span class="dv">2</span>),</span>
-<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">ci_width =</span> <span class="fu">diff</span>(<span class="fu">confint</span>(f)[<span class="dv">2</span>, ]))</span>
-<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>})) <span class="sc">|&gt;</span></span>
-<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(spv) <span class="sc">|&gt;</span></span>
-<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), mean))</span>
-<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>spv_sim</span>
-<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 5</span></span>
-<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     spv    r2 adj_r2  r2_new ci_width</span></span>
-<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     2 0.656  0.275 -0.713     1.52 </span></span>
-<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     5 0.428  0.281  0.0792    0.644</span></span>
-<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    10 0.353  0.280  0.197     0.421</span></span>
-<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4    20 0.322  0.286  0.242     0.288</span></span>
-<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5    50 0.301  0.287  0.269     0.177</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>With 2 observations per predictor, the <span class="math inline">\(R^2\)</span> on these data is 0.66, far above the true 0.29, and on new data it is -0.71: worse than predicting the mean for everyone. The confidence interval of one slope is 1.52 wide, against 0.18 with 50 per predictor. The adjusted <span class="math inline">\(R^2\)</span> stays close to the truth throughout (about 0.28), and the next chapter explains why.</p>
-<p>There is no single rule, but several guides:</p>
-<ul>
-<li>with about <strong>2</strong> observations per coefficient, the slopes and their confidence intervals are still honest, but very wide, and <span class="math inline">\(R^2\)</span> is inflated (Austin &amp; Steyerberg, 2015);</li>
-<li><strong>10–20</strong> per coefficient is the usual rule of thumb for a stable model (Harrell, 2015);</li>
-<li>to test each predictor, <span class="math inline">\(n \geq 104 + k\)</span>; to test the model as a whole, <span class="math inline">\(n \geq 50 + 8k\)</span>, with <span class="math inline">\(k\)</span> the number of predictors (Green, 1991);</li>
-<li>for a model built to predict, compute the sample size from the expected <span class="math inline">\(R^2\)</span> and the number of coefficients (Riley et al., 2019).</li>
-</ul>
-<p>Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1. Decide the model, and so the number of coefficients, before collecting the data.</p>
-</section>
-<section id="sec-multicollinearity" class="level3">
-<h3 class="anchored" data-anchor-id="sec-multicollinearity">Multicollinearity</h3>
-<p>When two predictors carry the same information, the model cannot tell their effects apart. In the extreme case, one predictor is an exact combination of others:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>daily <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">morning =</span> <span class="fu">rpois</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="at">evening =</span> <span class="fu">rpois</span>(<span class="dv">50</span>, <span class="dv">30</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">total =</span> morning <span class="sc">+</span> evening,</span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">wellbeing =</span> <span class="dv">50</span> <span class="sc">+</span> <span class="fl">0.2</span> <span class="sc">*</span> total <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">50</span>, <span class="dv">0</span>, <span class="dv">3</span>))</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(wellbeing <span class="sc">~</span> morning <span class="sc">+</span> evening <span class="sc">+</span> total, <span class="at">data =</span> daily))</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)     morning     evening       total </span></span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      50.526       0.280       0.141          NA</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p><code>total</code> adds nothing that <code>morning</code> and <code>evening</code> do not already say, and <code>lm</code> cannot estimate it: it gives <code>NA</code>. This is <em>perfect collinearity</em>. More common is <em>near</em> collinearity: two predictors that are strongly correlated, such as the minutes spent in an app each day and the number of sessions:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>make_usage <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">minutes =</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">30</span>, <span class="dv">8</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">sessions =</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.25</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.6</span>),</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">wellbeing =</span> <span class="dv">40</span> <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> sessions <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">3</span>))</span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2028</span>)</span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>usage <span class="ot">&lt;-</span> <span class="fu">make_usage</span>()</span>
-<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>fit_both <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> usage)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>The correlation between the two is 0.95.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th></th>
-<th style="text-align: right;">b</th>
-<th style="text-align: right;">SE</th>
-<th style="text-align: right;">p</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>minutes, alone</td>
-<td style="text-align: right;">0.23</td>
-<td style="text-align: right;">0.04</td>
-<td style="text-align: right;">&lt; 0.001</td>
-</tr>
-<tr class="even">
-<td>sessions, alone</td>
-<td style="text-align: right;">0.95</td>
-<td style="text-align: right;">0.18</td>
-<td style="text-align: right;">&lt; 0.001</td>
-</tr>
-<tr class="odd">
-<td>minutes, together</td>
-<td style="text-align: right;">0.07</td>
-<td style="text-align: right;">0.14</td>
-<td style="text-align: right;">0.613</td>
-</tr>
-<tr class="even">
-<td>sessions, together</td>
-<td style="text-align: right;">0.67</td>
-<td style="text-align: right;">0.58</td>
-<td style="text-align: right;">0.258</td>
-</tr>
-</tbody>
-</table>
-<p>Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p &lt; 0.001): the t and F tests of <a href="#sec-mr-t-and-f" class="quarto-xref"><span>Section 27.1.2</span></a> disagree. The data say that usage matters, but not which of the two measures.</p>
-<p><strong>Unbiased, but imprecise.</strong> Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) {</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  co <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> <span class="fu">make_usage</span>()))</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">b_minutes =</span> co[[<span class="st">"minutes"</span>]], <span class="at">b_sessions =</span> co[[<span class="st">"sessions"</span>]])</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(est, <span class="fu">aes</span>(b_minutes, b_sessions)) <span class="sc">+</span></span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fl">0.15</span>, <span class="at">y =</span> <span class="fl">0.6</span>, <span class="at">colour =</span> <span class="st">"red"</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="multiple-regression_files/figure-html/mr-collinear-estimates-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The cloud of estimates is centred on the true values (the red cross): the estimates are <em>unbiased</em>, that is, right on average over many samples (see <em>Estimate properties</em> in <a href="../inference/estimates-confidence-intervals.html" class="quarto-xref"><span>Chapter 15</span></a>). But the cloud is wide, so any single sample can be far off, and when one estimate goes up the other goes down (<span class="math inline">\(r\)</span> = -0.95). The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.</p>
-<p><strong>The variance inflation factor (VIF).</strong> For each predictor, regress it on the other predictors: the VIF is <span class="math inline">\(1 / (1 - R^2_j)\)</span>, where <span class="math inline">\(R^2_j\)</span> is how much of predictor <span class="math inline">\(j\)</span> the others explain. The standard error of its coefficient is multiplied by <span class="math inline">\(\sqrt{\text{VIF}}\)</span> compared with uncorrelated predictors. By hand, and with <code>vif</code> of the <strong>car</strong> package:</p>
-<div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>r2_j <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(minutes <span class="sc">~</span> sessions, <span class="at">data =</span> usage))<span class="sc">$</span>r.squared</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> r2_j)</span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 10.9</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit_both)</span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Registered S3 method overwritten by 'car':</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   method           from</span></span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   na.action.merMod lme4</span></span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  minutes sessions </span></span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     10.9     10.9</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>Here the standard errors are multiplied by about 3.3. In <code>fit_real</code>, the model with consistency, error rate, sex and interface, the VIFs go from 1.3 to 1.4: no problem.</p>
-<p><strong>Rules of thumb, and their limits.</strong> VIFs above 5 or 10 are often called a problem. But what matters is the precision of the coefficient, which also depends on the sample size and on the residual spread. With the same residual spread, the width of the 95% confidence interval of one coefficient is:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th></th>
-<th style="text-align: right;">VIF = 1</th>
-<th style="text-align: right;">VIF = 5</th>
-<th style="text-align: right;">VIF = 10</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>n = 50</td>
-<td style="text-align: right;">0.57</td>
-<td style="text-align: right;">1.29</td>
-<td style="text-align: right;">1.82</td>
-</tr>
-<tr class="even">
-<td>n = 500</td>
-<td style="text-align: right;">0.18</td>
-<td style="text-align: right;">0.39</td>
-<td style="text-align: right;">0.56</td>
-</tr>
-<tr class="odd">
-<td>n = 5000</td>
-<td style="text-align: right;">0.06</td>
-<td style="text-align: right;">0.12</td>
-<td style="text-align: right;">0.18</td>
-</tr>
-</tbody>
-</table>
-<p>A coefficient with a VIF of 10 and 500 people is estimated as precisely as one with a VIF of 1 and 50 people (O’Brien, 2007). More generally:</p>
-<ol type="1">
-<li><strong>Thresholds are arbitrary</strong>: precision also depends on <span class="math inline">\(n\)</span> and on the residual spread (O’Brien, 2007).</li>
-<li><strong>The VIF signals imprecision, not bias</strong>, if the model includes what it should. With a relevant variable missing, collinearity can inflate the bias, even with low VIFs (Morrissey &amp; Ruxton, 2018; Kalnins &amp; Praitis Hill, 2025).</li>
-<li><strong>Dropping a predictor because of its VIF changes the question</strong>, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.</li>
-<li><strong>Factors and interactions</strong>: for a factor, read the generalised VIF that <code>car::vif</code> reports; interaction terms raise the VIF by construction (Fox &amp; Monette, 1992).</li>
-</ol>
-<p><strong>What to do instead.</strong> The question decides, not the VIF. For <em>explanation</em>, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure <em>the same construct twice</em> (two questionnaires of the same thing, <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), combine them into one score, decided before seeing the results. For <em>prediction</em>, there is nothing to fix.</p>
-</section>
-<section id="a-checking-routine" class="level3">
-<h3 class="anchored" data-anchor-id="a-checking-routine">A checking routine</h3>
-<p>The same order as for a model with one predictor (<em>A checking routine</em> in <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>), plus the checks that more predictors add:</p>
-<ol type="1">
-<li>residuals vs fitted (<code>plot(fit, which = 1)</code>);</li>
-<li>component + residual plots for each numerical predictor (<code>car::crPlots(fit)</code>);</li>
-<li>QQ plot of the residuals (<code>which = 2</code>) and spread (<code>which = 3</code>);</li>
-<li>additivity: residuals by group, or observed means against the model’s;</li>
-<li>Cook’s distance (<code>which = 5</code>), with a with/without check for any influential point;</li>
-<li>VIF, read with care (<code>car::vif(fit)</code>);</li>
-<li>independence, from the design;</li>
-<li>report what you checked.</li>
-</ol>
-<p><code>performance::check_model(fit)</code> draws most of these plots in one call.</p>
-</section>
+<section id="checking-a-multiple-regression" class="level2" data-number="27.6">
+<h2 data-number="27.6" class="anchored" data-anchor-id="checking-a-multiple-regression"><span class="header-section-number">27.6</span> Checking a multiple regression</h2>
+<p>A model with several predictors needs the checks of a model with one, and a few more: linearity for each predictor, additivity, influence in the combination of the predictors, and multicollinearity. They are in <a href="assumptions-checks.html#sec-mr-checking" class="quarto-xref"><span>Section 28.3</span></a>, in the chapter on assumptions and checks, which also explains which checks belong before the data are collected (<a href="assumptions-checks.html#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>).</p>
 </section>
 <section id="sec-mr-reporting" class="level2" data-number="27.7">
 <h2 data-number="27.7" class="anchored" data-anchor-id="sec-mr-reporting"><span class="header-section-number">27.7</span> Showing and reporting a model</h2>
 <p>We now report a model of engagement with consistency, sex and interface version:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fit_rep <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex <span class="sc">+</span> ui_version, <span class="at">data =</span> engagement)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_rep <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex <span class="sc">+</span> ui_version, <span class="at">data =</span> engagement)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <section id="two-incomplete-reports" class="level3">
 <h3 class="anchored" data-anchor-id="two-incomplete-reports">Two incomplete reports</h3>
@@ -1568,12 +1180,12 @@ Estimated marginal mean
 <h3 class="anchored" data-anchor-id="a-forest-plot-of-the-coefficients">A forest plot of the coefficients</h3>
 <p>The <code>tidy</code> function of the <strong>broom</strong> package turns the coefficients and their confidence intervals into a data frame, ready for <strong>ggplot2</strong>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(fit_rep, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(estimate, term)) <span class="sc">+</span></span>
-<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
-<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(fit_rep, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(estimate, term)) <span class="sc">+</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high)) <span class="sc">+</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1584,12 +1196,12 @@ Estimated marginal mean
 </div>
 <p>In a <em>forest plot</em>, the distance of each point from 0 shows the size of the effect, and the width of its bar the precision. But the coefficients are in different units: one unit of consistency is almost its whole range (0.54 to 2.00), while sex and interface are differences between two groups. Standardizing the numerical predictor makes the comparison fairer:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(engagement <span class="sc">~</span> <span class="fu">scale</span>(consistency) <span class="sc">+</span> sex <span class="sc">+</span> ui_version, <span class="at">data =</span> engagement) <span class="sc">|&gt;</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>() <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">1</span>)</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;          (Intercept)   scale(consistency)                 sexM </span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 55.4                  2.9                 15.0 </span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_versionredesigned </span></span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 10.9</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(engagement <span class="sc">~</span> <span class="fu">scale</span>(consistency) <span class="sc">+</span> sex <span class="sc">+</span> ui_version, <span class="at">data =</span> engagement) <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>() <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">1</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;          (Intercept)   scale(consistency)                 sexM </span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 55.4                  2.9                 15.0 </span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ui_versionredesigned </span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;                 10.9</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>One standard deviation of consistency is worth 2.9 points, against 15.0 for sex and 10.9 for the interface. Standardize to compare; report in the original units to interpret (see <em>The slope as an effect size</em> in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>).</p>
 </section>
@@ -1597,11 +1209,11 @@ Estimated marginal mean
 <h3 class="anchored" data-anchor-id="show-the-predicted-means">Show the predicted means</h3>
 <p>The coefficients are not the only thing to show. With <strong>emmeans</strong> (<a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>), we can plot what the model predicts, with its uncertainty. For the interaction model of <a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(fit_ui_sex, <span class="sc">~</span> ui_version <span class="sc">|</span> sex) <span class="sc">|&gt;</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(ui_version, emmean, <span class="at">colour =</span> sex, <span class="at">group =</span> sex)) <span class="sc">+</span></span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(fit_ui_sex, <span class="sc">~</span> ui_version <span class="sc">|</span> sex) <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(ui_version, emmean, <span class="at">colour =</span> sex, <span class="at">group =</span> sex)) <span class="sc">+</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1612,12 +1224,12 @@ Estimated marginal mean
 </div>
 <p>For a numerical predictor, the argument <code>at</code> gives the predictions at chosen values, with the other predictors held constant (here, averaged over sex and interface):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(fit_rep, <span class="sc">~</span> consistency,</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">at =</span> <span class="fu">list</span>(<span class="at">consistency =</span> <span class="fu">seq</span>(<span class="fl">0.8</span>, <span class="fl">1.5</span>, <span class="at">by =</span> <span class="fl">0.1</span>))) <span class="sc">|&gt;</span></span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, emmean)) <span class="sc">+</span></span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL), <span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
-<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(fit_rep, <span class="sc">~</span> consistency,</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">at =</span> <span class="fu">list</span>(<span class="at">consistency =</span> <span class="fu">seq</span>(<span class="fl">0.8</span>, <span class="fl">1.5</span>, <span class="at">by =</span> <span class="fl">0.1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(consistency, emmean)) <span class="sc">+</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower.CL, <span class="at">ymax =</span> upper.CL), <span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1630,11 +1242,11 @@ Estimated marginal mean
 </section>
 <section id="partial-residuals" class="level3">
 <h3 class="anchored" data-anchor-id="partial-residuals">Partial residuals</h3>
-<p>A line of predicted values hides the data. <em>Partial residuals</em> put each user back: their residual plus the part of the prediction due to consistency. They show the relationship between consistency and engagement once sex and interface are taken into account, and whether it is a line (the same idea as the component + residual plots of <em>Checking a multiple regression</em>). The <strong>ggeffects</strong> package draws them with <code>predict_response</code> (<code>[all]</code> places each user at their own value of consistency):</p>
+<p>A line of predicted values hides the data. <em>Partial residuals</em> put each user back: their residual plus the part of the prediction due to consistency. They show the relationship between consistency and engagement once sex and interface are taken into account, and whether it is a line (the same idea as the component + residual plots of <a href="assumptions-checks.html#sec-mr-checking" class="quarto-xref"><span>Section 28.3</span></a>). The <strong>ggeffects</strong> package draws them with <code>predict_response</code> (<code>[all]</code> places each user at their own value of consistency):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggeffects)</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>pr <span class="ot">&lt;-</span> <span class="fu">predict_response</span>(fit_rep, <span class="at">terms =</span> <span class="st">"consistency [all]"</span>)</span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pr, <span class="at">show_residuals =</span> <span class="cn">TRUE</span>, <span class="at">show_residuals_line =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggeffects)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>pr <span class="ot">&lt;-</span> <span class="fu">predict_response</span>(fit_rep, <span class="at">terms =</span> <span class="st">"consistency [all]"</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pr, <span class="at">show_residuals =</span> <span class="cn">TRUE</span>, <span class="at">show_residuals_line =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1645,8 +1257,8 @@ Estimated marginal mean
 </div>
 <p>The result is a ggplot, so layers, labels and themes can be added as usual; <code>residualize_over_grid(pr, fit_rep)</code> gives the points as a data frame. The <strong>effects</strong> package draws the same idea with lattice graphics:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(effects)</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">predictorEffect</span>(<span class="st">"consistency"</span>, fit_rep, <span class="at">residuals =</span> <span class="cn">TRUE</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(effects)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">predictorEffect</span>(<span class="st">"consistency"</span>, fit_rep, <span class="at">residuals =</span> <span class="cn">TRUE</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1665,7 +1277,7 @@ Estimated marginal mean
 <li><strong>standardized</strong>: Cohen’s <span class="math inline">\(d\)</span> for group differences with <code>eff_size</code> (<a href="#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>), and standardized slopes for numerical predictors;</li>
 <li><strong><span class="math inline">\(R^2\)</span> and its change, <span class="math inline">\(\Delta R^2\)</span></strong>: adding the interface to a model with consistency and sex raises <span class="math inline">\(R^2\)</span> from 0.31 to 0.43; the interface × sex interaction of <em>Two factors</em> adds only 0.007: significant, but small.</li>
 </ul>
-<p><a href="model-building.html#sec-model-performance" class="quarto-xref"><span>Section 29.2</span></a> discusses <span class="math inline">\(R^2\)</span> and the other measures of how well a model performs.</p>
+<p><a href="model-building.html#sec-model-performance" class="quarto-xref"><span>Section 30.2</span></a> discusses <span class="math inline">\(R^2\)</span> and the other measures of how well a model performs.</p>
 </section>
 <section id="a-good-report" class="level3">
 <h3 class="anchored" data-anchor-id="a-good-report">A good report</h3>
@@ -1679,32 +1291,15 @@ Estimated marginal mean
 <p>In short: plot the coefficients with their confidence intervals or the predicted means; report the size of each effect, saying whether it is in the original units or standardized; report the model, the estimates with their confidence intervals, and the checks, in the supplementary materials if the paper has no room for them.</p>
 </section>
 </section>
-<section id="further-reading" class="level2" data-number="27.8">
-<h2 data-number="27.8" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">27.8</span> Further reading</h2>
-<ul>
-<li>P. C. Austin &amp; E. W. Steyerberg (2015), <em>The number of subjects per variable required in linear regression analyses</em>, Journal of Clinical Epidemiology, 68(6), 627–636, <a href="https://doi.org/10.1016/j.jclinepi.2014.12.014" class="uri">https://doi.org/10.1016/j.jclinepi.2014.12.014</a>.</li>
-<li>J. Fox &amp; G. Monette (1992), <em>Generalized collinearity diagnostics</em>, Journal of the American Statistical Association, 87(417), 178–183.</li>
-<li>S. B. Green (1991), <em>How many subjects does it take to do a regression analysis?</em>, Multivariate Behavioral Research, 26(3), 499–510, <a href="https://doi.org/10.1207/s15327906mbr2603_7" class="uri">https://doi.org/10.1207/s15327906mbr2603_7</a>.</li>
-<li>M. Gregorich, S. Strohmaier, D. Dunkler &amp; G. Heinze (2021), <em>Regression with highly correlated predictors: Variable omission is not the solution</em>, International Journal of Environmental Research and Public Health, 18(8), 4259, <a href="https://doi.org/10.3390/ijerph18084259" class="uri">https://doi.org/10.3390/ijerph18084259</a>.</li>
-<li>F. E. Harrell (2015), <em>Regression Modeling Strategies</em> (2nd ed.), Springer, <a href="https://doi.org/10.1007/978-3-319-19425-7" class="uri">https://doi.org/10.1007/978-3-319-19425-7</a>.</li>
-<li>A. Kalnins &amp; K. Praitis Hill (2025), <em>The VIF score. What is it good for? Absolutely nothing</em>, Organizational Research Methods, 28(1), 58–75, <a href="https://doi.org/10.1177/10944281231216381" class="uri">https://doi.org/10.1177/10944281231216381</a>.</li>
-<li>M. B. Morrissey &amp; G. D. Ruxton (2018), <em>Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity</em>, Philosophy, Theory, and Practice in Biology, 10(3).</li>
-<li>R. M. O’Brien (2007), <em>A caution regarding rules of thumb for variance inflation factors</em>, Quality &amp; Quantity, 41(5), 673–690, <a href="https://doi.org/10.1007/s11135-006-9018-6" class="uri">https://doi.org/10.1007/s11135-006-9018-6</a>.</li>
-<li>R. D. Riley et al.&nbsp;(2019), <em>Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes</em>, Statistics in Medicine, 38(7), 1262–1275, <a href="https://doi.org/10.1002/sim.7993" class="uri">https://doi.org/10.1002/sim.7993</a>.</li>
-<li>J. Vanhove (2021), <em>Collinearity isn’t a disease that needs curing</em>, Meta-Psychology, 5, <a href="https://doi.org/10.15626/MP.2020.2548" class="uri">https://doi.org/10.15626/MP.2020.2548</a>.</li>
-</ul>
-</section>
-<section id="exercises" class="level2" data-number="27.9">
-<h2 data-number="27.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">27.9</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="27.8">
+<h2 data-number="27.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">27.8</span> Exercises</h2>
 <p>1. Using <code>engagement</code> as defined in this chapter, fit <code>lm(engagement ~ consistency + error_rate + sex)</code>. Interpret each coefficient in words, saying what is held constant. Then use <code>predict</code> to compute the predicted engagement of a woman and of a man with the same consistency and error rate. Which coefficient is their difference?</p>
 <p>2. Fit <code>lm(error_rate ~ consistency * sex, data = engagement)</code>. What is the slope of consistency for women, and for men? Is the interaction significant? Draw the two lines with <code>geom_smooth(method = "lm")</code> and compare the plot with the confidence interval of the interaction.</p>
 <p>3. Using the simulated <code>buffer</code> data, fit the interaction model after centring both predictors (<code>stress_c = stress - mean(stress)</code>, and the same for support). Which coefficients change, and which stay the same? What does the coefficient of <code>stress_c</code> mean now?</p>
-<p>4. Check the model of exercise 1 following <em>A checking routine</em>: residual plots, <code>car::crPlots()</code>, Cook’s distance, <code>car::vif()</code>. Write two sentences on what you checked and what you found, as in <em>A good report</em>.</p>
-<p>5. Simulate two predictors with a correlation of about 0.9 and a true slope of 0.5 each, with 40 observations: <code>x1 &lt;- rnorm(40)</code>, <code>x2 &lt;- x1 + rnorm(40, sd = 0.45)</code>, <code>y &lt;- 0.5 * x1 + 0.5 * x2 + rnorm(40)</code>. Fit <code>lm(y ~ x1 + x2)</code> and compute the VIFs. Then repeat with 400 observations. How do the standard errors and the VIFs change? What does this say about the rules of thumb for the VIF?</p>
-<p>6. Make a forest plot of the model of exercise 1 with <code>broom::tidy(conf.int = TRUE)</code>, with consistency standardized. Then show the predicted engagement across the range of consistency with <code>emmeans(..., at = )</code>, and with partial residuals from <strong>ggeffects</strong>.</p>
-<!-- 4 Dec 2026 (Claude): exercises 7 and 8 moved here from linear-model-framework.qmd (formerly 14 and 16), with the section Adjusting for a confounder. -->
-<p>7. Using <code>app_engagement_experiment</code>, fit a model for the engagement score with the consistency index, sex and interface version (<code>ui_version</code>) as predictors. How does the coefficient of consistency compare with the one in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.</p>
-<p>8. Simulate a confounder measured with error. Generate <code>z &lt;- rnorm(1000)</code>, <code>x &lt;- z + rnorm(1000)</code> and <code>y &lt;- z + rnorm(1000)</code>, so that <code>x</code> has no effect on <code>y</code>. Fit <code>lm(y ~ x)</code> and <code>lm(y ~ x + z)</code>. Then replace <code>z</code> in the second model with a noisy measure, <code>z_obs &lt;- z + rnorm(1000, sd = 1)</code>. What happens to the coefficient of <code>x</code>? Explain why, using <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>.</p>
+<p>4. Make a forest plot of the model of exercise 1 with <code>broom::tidy(conf.int = TRUE)</code>, with consistency standardized. Then show the predicted engagement across the range of consistency with <code>emmeans(..., at = )</code>, and with partial residuals from <strong>ggeffects</strong>.</p>
+<!-- 4 Dec 2026 (Claude): exercises 7 and 8 moved here from linear-model-framework.qmd (formerly 14 and 16), with the section Adjusting for a confounder. 6 Dec 2026: renumbered 5 and 6, after exercises 4-5 moved to assumptions-checks.qmd. -->
+<p>5. Using <code>app_engagement_experiment</code>, fit a model for the engagement score with the consistency index, sex and interface version (<code>ui_version</code>) as predictors. How does the coefficient of consistency compare with the one in <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>? Interface version was assigned at random: should it be associated with consistency? Check with a plot or a table.</p>
+<p>6. Simulate a confounder measured with error. Generate <code>z &lt;- rnorm(1000)</code>, <code>x &lt;- z + rnorm(1000)</code> and <code>y &lt;- z + rnorm(1000)</code>, so that <code>x</code> has no effect on <code>y</code>. Fit <code>lm(y ~ x)</code> and <code>lm(y ~ x + z)</code>. Then replace <code>z</code> in the second model with a noisy measure, <code>z_obs &lt;- z + rnorm(1000, sd = 1)</code>. What happens to the coefficient of <code>x</code>? Explain why, using <a href="#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>.</p>
 
 
 </section>
@@ -2116,8 +1711,8 @@ Estimated marginal mean
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../linear-models/treatment-effect-models.html" class="pagination-link" aria-label="Categorical Predictors and ANOVA">
-        <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../linear-models/assumptions-checks.html" class="pagination-link" aria-label="Assumptions and Checks">
+        <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Assumptions and Checks</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

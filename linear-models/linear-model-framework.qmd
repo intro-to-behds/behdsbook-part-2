@@ -1,6 +1,6 @@
 # The Linear Model Framework {#sec-linear-model-framework}
 
-_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size* and *A binary predictor: dummy variables*, and the section *Model diagnostics* expanded; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
+_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/linear-model-framework.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones and the code uses the tidyverse; new sections *Many names, one role*, *Reading the output of `summary(lm())`*, *The slope as an effect size* and *A binary predictor: dummy variables*, and the section *Model diagnostics* expanded with a first example, the checks in detail being in the chapter *Assumptions and Checks*; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only), instructor decision of 22 Nov 2026 (same data as Ch. 15). The measurement-error section (rfalling_object, base R co2 in exercises 1-5) is left as it is. -->
 
@@ -288,7 +288,7 @@ lm(scale(engagement) ~ scale(consistency), data = engagement) |>
 
 The standardized slope, `r round(cor(engagement$consistency, engagement$engagement), 2)`, is the correlation $r$: with one predictor, a standardized slope and a correlation are the same thing. It says how many standard deviations the outcome changes for one standard deviation of the predictor, a standardized effect size in the sense of @sec-effect-size.
 
-## Model diagnostics {#sec-diagnostic-plots}
+## Model diagnostics: a first look {#sec-first-checks}
 
 When we assume a linear model, rather than derive it from theory, all interpretations depend on how well the model represents the data. The `lm` function will fit the model and produce coefficient estimates, standard errors, and p-values even if the model is misspecified. Interpreting such results without verifying assumptions can lead to misleading conclusions.
 
@@ -328,7 +328,7 @@ This function can produce six different plots, and the argument `which` lets you
 
 In @sec-multiple-regression and @sec-treatment-effect-models, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.
 
-<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
+<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place. 6 Dec 2026 (Claude), at the instructor's request: everything after the pilot example moved to the new chapter assumptions-checks.qmd, with the id sec-diagnostic-plots; this section is now sec-first-checks, and ends with a pointer. Originally: the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
 
 ### `lm()` always gives an answer
 
@@ -372,144 +372,7 @@ ggplot(pilot, aes(app_use, stress)) +
 
 One user out of 31 (in red) drags the line. Without that user, the dashed line, there is no relationship (p `r fmt_p(p_without)`). The `lm` function always gives an answer, and a p-value does not show us the data: we have to look at the points and check the diagnostics. Anscombe's quartet (@sec-ascombe) makes the same point: four datasets with the same line and the same correlation, and four different stories.
 
-The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. Each protects something different:
-
-| Assumption | What goes wrong if it fails | How to check | What to do |
-|------------|-----------------------------|--------------|------------|
-| Linearity | the coefficients themselves: a line is the wrong summary | residuals vs fitted | a curve term or a transformation |
-| Independence | standard errors, p-values and confidence intervals | the design, not a plot | paired tests, repeated-measures ANOVA, mixed models |
-| Constant spread | standard errors, p-values and confidence intervals | scale-location plot | a transformation, robust standard errors |
-| Normal errors | p-values and intervals in small samples; prediction intervals | QQ plot of the residuals | more data; a transformation; a model for that type of outcome |
-
-On top of these, a single point can drive the whole result, as in the pilot study: we check *influence* separately.
-
-### Linearity
-
-A line can fit the data significantly and still be the wrong model. Reaction times drop fast with practice and then level off. Here is a simulated practice curve, 200 trials spread over 20 practice blocks:
-
-```{r}
-set.seed(2026)
-practice <- tibble(block = sample(1:20, 200, replace = TRUE)) |>
-  mutate(rt = 400 + 300 * exp(-block / 4) + rnorm(200, 0, 30))
-fit_rt <- lm(rt ~ block, data = practice)
-```
-
-```{r}
-#| echo: false
-sm_rt <- summary(fit_rt)
-```
-
-The slope is `r round(coef(fit_rt)[2], 1)` ms per block, p `r fmt_p(coef(sm_rt)[2, 4])`, and $R^2$ = `r round(sm_rt$r.squared, 2)`. Yet the residuals against the fitted values form a clear U: the line is too high at the start and at the end, and too low in the middle.
-
-```{r practice-curve-residuals}
-#| fig-height: 3.5
-#| fig-width: 4.5
-plot(fit_rt, which = 1)
-```
-
-A small p-value and a high $R^2$ do not mean the model is right. The remedy is to give the model a shape that fits the process: a curve term, `lm(rt ~ block + I(block^2))`, or a transformation of the predictor, `lm(rt ~ log(block))`, which here raises $R^2$ to `r round(summary(lm(rt ~ log(block), data = practice))$r.squared, 2)` and leaves much less pattern in the residuals (check it with `plot()`). Choose the shape for a reason (practice curves level off), not by trying forms until one fits. More flexible curves, such as *splines*, exist for when no simple form is known.
-
-### Normality of the residuals
-
-The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that `plot(fit)` draws above (QQ plots are explained in @sec-qqplots), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.
-
-```{r}
-#| echo: false
-r_full <- resid(lm(engagement_score ~ consistency_index + sex + ui_version + error_rate_pct,
-                   data = app_engagement_experiment))
-skew <- function(r) mean((r - mean(r))^3) / sd(r)^3
-```
-
-How much does it matter? Less than it seems. With `r nrow(engagement)` users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of *LSE are random variables*. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.
-
-Formal tests of normality, such as the Shapiro–Wilk test (`shapiro.test`), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is `r round(skew(r_full), 2)`, practically symmetric, but the Shapiro–Wilk test gives p = `r formatC(shapiro.test(r_full)$p.value, format = "e", digits = 0)`, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (@sec-generalized-linear-models).
-
-### Constant spread
-
-The linear model assumes the same spread of the errors at every value of the predictors. With reaction times this often fails: slower conditions are also more variable. In this simulation, the spread grows with the difficulty of the task:
-
-```{r}
-set.seed(2026)
-rts <- tibble(difficulty = runif(200, 1, 10)) |>
-  mutate(rt = 500 + 40 * difficulty + rnorm(200, 0, 15 * difficulty))
-fit_spread <- lm(rt ~ difficulty, data = rts)
-```
-
-The residuals open like a funnel, and the scale-location plot, the third of `plot(fit)`, which shows the square root of the absolute standardized residuals against the fitted values, rises:
-
-```{r unequal-spread}
-#| fig-height: 3.5
-#| fig-width: 9
-#| out-width: 100%
-par(mfrow = c(1, 2))
-plot(fit_spread, which = c(1, 3))
-```
-
-Unequal spread does not bias the coefficients: the slope, `r round(coef(fit_spread)[2], 1)` ms per level, is close to the true 40. It makes the standard errors wrong, and with them the p-values and confidence intervals. One remedy is a transformation of the outcome, such as the logarithm, which often makes the spread more equal. Another is to keep the model and compute *robust* standard errors, which do not assume constant spread, with the **sandwich** and **lmtest** packages:
-
-```{r}
-#| message: false
-library(sandwich)
-library(lmtest)
-coeftest(fit_spread, vcov = vcovHC(fit_spread, type = "HC3"))
-```
-
-```{r}
-#| echo: false
-se_ols <- coef(summary(fit_spread))["difficulty", "Std. Error"]
-se_hc <- sqrt(diag(vcovHC(fit_spread, type = "HC3")))["difficulty"]
-```
-
-The estimates are the same; the standard error of the slope goes from `r formatC(se_ols, format = "f", digits = 2)` to `r formatC(se_hc, format = "f", digits = 2)`. Here the difference is small, because the effect is strong; in other data it can change the conclusion. *Weighted least squares*, which gives less weight to the noisier observations, is a third option.
-
-### Outliers, leverage and influence
-
-Three words describe unusual points, and they are not the same thing:
-
-- an **outlier** has a large residual: it is far from the line;
-- a point with high **leverage** has unusual predictor values: it is far from the other points along $x$, so it *can* pull the line. The function `hatvalues` measures it;
-- an **influential** point does pull the line: removing it changes the coefficients.
-
-*Cook's distance* measures influence: how much all the fitted values change when one point is left out. It combines leverage and the size of the residual, so a point is influential only if it is both unusual in $x$ and off the line. In the pilot study, the extreme user has leverage `r round(hatvalues(fit_pilot)[31], 2)` (the others at most `r round(max(hatvalues(fit_pilot)[-31]), 2)`) and a Cook's distance of `r round(cooks.distance(fit_pilot)[31], 1)` (the others at most `r round(max(cooks.distance(fit_pilot)[-31]), 2)`). The plot of residuals against leverage, `which = 5`, shows it far in the corner, beyond the dashed contours of Cook's distance:
-
-```{r pilot-cooks-distance}
-#| fig-height: 3.5
-#| fig-width: 4.5
-plot(fit_pilot, which = 5)
-```
-
-```{r}
-#| echo: false
-cook_eng <- cooks.distance(fit)
-n_flag <- sum(cook_eng > 4 / nrow(engagement))
-```
-
-Rules of thumb, such as a Cook's distance above $4/N$ or above 1, are flags that tell us where to look, not rules to delete points. In the engagement data, `r n_flag` users are above $4/N$, but none of them moves the line: the largest distance is `r round(max(cook_eng), 3)`.
-
-### What to do with an influential point
-
-1. Check that it is not a data error: a typo, a test account, a participant who did not follow the instructions. Errors are corrected or removed, and the correction is reported.
-2. If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.
-3. Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in @sec-research-ethics and @sec-replication-crisis.
-
-### Independence comes from the design
-
-The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which this book only introduces briefly (*Repeated measures* in @sec-assumptions-fail; see also within-subjects designs in @sec-experimental-designs).
-
-### A checking routine
-
-Whatever the p-value, check a model in this order:
-
-1. Plot the data, with the points, not only the line.
-2. Residuals vs fitted: is a line the right shape?
-3. QQ plot of the residuals: are they roughly normal, and does it matter at this sample size?
-4. Scale-location: is the spread constant?
-5. Cook's distance: does one point drive the result? If so, fit with and without it.
-6. Independence: does the design give one observation per person?
-7. Report what you checked, and what you did about it.
-
-`plot(fit)` draws the plots of steps 2–5. The **performance** package draws them all at once, with explanations, with `performance::check_model(fit)`. A model with several predictors needs a few more checks, such as additivity and multicollinearity (@sec-mr-checking).
-
+(Which assumptions these plots check, which assumptions cannot be checked in the data and must be ensured before collecting it, how to read each plot, and what to do when a check fails, is the topic of @sec-assumptions-checks.)
 
 <!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: two new sections for Week 10 (dummy variables; adjusting for a confounder, moved to multiple-regression.qmd on 4 Dec 2026). Not in Irizarry's book. Draft, to review. -->
 
@@ -727,11 +590,4 @@ We noticed a difference. Is this difference statistically significant? To answer
 
 14\. Fit the model of @sec-dummy-variables with `ui_version` instead of `sex`. Which level is the reference? Interpret the intercept and the coefficient, and compare the result with `t.test(..., var.equal = TRUE)`.
 
-
-<!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): exercises 15-17 (numbered 17-19 until 4 Dec 2026) on the expanded Model diagnostics. To review. -->
-
-15\. Using `app_engagement_experiment`, fit a model for the error rate (`error_rate_pct`) with the consistency index as predictor. Draw the diagnostic plots with `plot(fit, which = 1:3)`. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?
-
-16\. For the model of exercise 15, compute Cook's distance with `cooks.distance()`. How many users are above $4/N$? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?
-
-17\. Simulate a pilot study with 20 users and no relationship: `x <- rnorm(20)` and `y <- rnorm(20)`. Add one user with `x = 5` and a value of `y` of your choice. For which values of `y` does the slope become significant? Look at `plot(fit, which = 5)` for one of them, and explain why leverage alone is not enough to make a point influential.
+<!-- 6 Dec 2026 (Claude): exercises 15-17 on the expanded Model diagnostics moved to assumptions-checks.qmd (now 1-3). -->

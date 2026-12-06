@@ -91,6 +91,7 @@ book:
         - linear-models/regression.qmd
         - linear-models/linear-model-framework.qmd
         - linear-models/multiple-regression.qmd
+        - linear-models/assumptions-checks.qmd
         - linear-models/treatment-effect-models.qmd
         - linear-models/model-building.qmd
         - linear-models/glm.qmd

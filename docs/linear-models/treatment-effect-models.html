@@ -8,7 +8,7 @@
 
 <meta name="author" content="Rafael A. Irizarry (original); adapted by Giorgio Arcara for Behavioural Data Science">
 
-<title>28&nbsp; Categorical Predictors and ANOVA – Introduction to Behavioural Data Science</title>
+<title>29&nbsp; Categorical Predictors and ANOVA – Introduction to Behavioural Data Science</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -67,7 +67,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../linear-models/model-building.html" rel="next">
-<link href="../linear-models/multiple-regression.html" rel="prev">
+<link href="../linear-models/assumptions-checks.html" rel="prev">
 <link href="../cover.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -148,7 +148,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/treatment-effect-models.html"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/treatment-effect-models.html"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -441,20 +441,26 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../linear-models/assumptions-checks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Assumptions and Checks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../linear-models/model-building.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -477,19 +483,19 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
   </div>
 </li>
       </ul>
@@ -510,22 +516,22 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#sec-factors-more-levels" id="toc-sec-factors-more-levels" class="nav-link active" data-scroll-target="#sec-factors-more-levels"><span class="header-section-number">28.1</span> Factors with more than two levels</a></li>
-  <li><a href="#sec-contrasts" id="toc-sec-contrasts" class="nav-link" data-scroll-target="#sec-contrasts"><span class="header-section-number">28.2</span> Contrasts and estimated means</a></li>
-  <li><a href="#sec-anova-lm" id="toc-sec-anova-lm" class="nav-link" data-scroll-target="#sec-anova-lm"><span class="header-section-number">28.3</span> Analysis of variance (ANOVA)</a>
+  <li><a href="#sec-factors-more-levels" id="toc-sec-factors-more-levels" class="nav-link active" data-scroll-target="#sec-factors-more-levels"><span class="header-section-number">29.1</span> Factors with more than two levels</a></li>
+  <li><a href="#sec-contrasts" id="toc-sec-contrasts" class="nav-link" data-scroll-target="#sec-contrasts"><span class="header-section-number">29.2</span> Contrasts and estimated means</a></li>
+  <li><a href="#sec-anova-lm" id="toc-sec-anova-lm" class="nav-link" data-scroll-target="#sec-anova-lm"><span class="header-section-number">29.3</span> Analysis of variance (ANOVA)</a>
   <ul class="collapse">
   <li><a href="#multiple-factors" id="toc-multiple-factors" class="nav-link" data-scroll-target="#multiple-factors">Multiple factors</a></li>
   </ul></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">28.4</span> Exercises</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">29.4</span> Exercises</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/treatment-effect-models.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/treatment-effect-models.html"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/treatment-effect-models.html"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-treatment-effect-models" class="quarto-section-identifier"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></h1>
+<h1 class="title"><span id="sec-treatment-effect-models" class="quarto-section-identifier"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></h1>
 </div>
 
 
@@ -578,8 +584,8 @@ Y_i = \beta_0 + \beta_1 \, x_{i1} + \beta_2 \, x_{i2} + \beta_3 \,x_{i1} x_{i2} 
 </div>
 </div>
 <!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: Irizarry's sections "Contrasts" and "Analysis of variance (ANOVA)" rewritten in practical terms (dummy variables for k levels, emmeans, pairwise comparisons, a planned contrast; ANOVA as a linear model, linked to the ANOVA chapter of Basic Statistics); the identifiability argument moved to a callout; "Array representation" removed. Anchor sec-anova renamed sec-anova-lm (sec-anova is the Basic Statistics chapter). Draft, to review. -->
-<section id="sec-factors-more-levels" class="level2" data-number="28.1">
-<h2 data-number="28.1" class="anchored" data-anchor-id="sec-factors-more-levels"><span class="header-section-number">28.1</span> Factors with more than two levels</h2>
+<section id="sec-factors-more-levels" class="level2" data-number="29.1">
+<h2 data-number="29.1" class="anchored" data-anchor-id="sec-factors-more-levels"><span class="header-section-number">29.1</span> Factors with more than two levels</h2>
 <p>In the examples we have examined, each factor had only two groups, or <em>levels</em>: interface version had standard/redesigned, and sex had female/male. However, variables of interest often have more levels. For example, the users in our dataset joined the app in five different cohorts:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(experiment<span class="sc">$</span>cohort)</span>
@@ -608,8 +614,8 @@ Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \beta_3 x_{i3} + \beta_4 x_{i4
 \]</span></p>
 <p>with <span class="math inline">\(x_{ij} = 1\)</span> if user <span class="math inline">\(i\)</span> belongs to the <span class="math inline">\(j\)</span>-th cohort after the reference one, and 0 otherwise. The intercept <span class="math inline">\(\beta_0\)</span> is the average engagement of the reference cohort (cohort 4), and each other coefficient is the difference between one cohort and the reference cohort. Why not five dummy variables, one per cohort? Because together with the intercept they would be redundant: for every user, the five dummies would add up to 1, the value of the intercept column, and the model would have more parameters than group averages to estimate them from (see the callout at the end of the next section).</p>
 </section>
-<section id="sec-contrasts" class="level2" data-number="28.2">
-<h2 data-number="28.2" class="anchored" data-anchor-id="sec-contrasts"><span class="header-section-number">28.2</span> Contrasts and estimated means</h2>
+<section id="sec-contrasts" class="level2" data-number="29.2">
+<h2 data-number="29.2" class="anchored" data-anchor-id="sec-contrasts"><span class="header-section-number">29.2</span> Contrasts and estimated means</h2>
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): recap of emmeans, now introduced earlier in multiple-regression.qmd. To review. -->
 <p>In <a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a> we used the <strong>emmeans</strong> package to ask a model for the means it predicts, and then to compare them: <code>emmeans()</code> gives the means, <code>pairs()</code> all the pairwise comparisons, <code>contrast()</code> the comparisons we choose. Here we apply the same steps to a factor with five levels.</p>
 <p>The differences between each level and the reference level, which <code>lm</code> reports by default, are one set of <em>contrasts</em>: comparisons between groups. They are not always the comparisons we want. The <strong>emmeans</strong> package makes it easy to obtain others from the same fitted model. Its first step is to compute the estimated average of each group, with standard errors and confidence intervals:</p>
@@ -660,7 +666,7 @@ Y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \beta_3 x_{i3} + \beta_4 x_{i4
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)     cohort1     cohort2     cohort3     cohort4 </span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;      68.157      -0.245      -1.623      -0.225       0.299</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The intercept is now the average of the five cohort averages, and each coefficient is the difference between one cohort and that overall mean; the coefficient of the last cohort is not shown, because it is minus the sum of the others. The fitted values, and the estimated means given by <strong>emmeans</strong>, are the same with both codings: the coding changes what the coefficients mean, not the model. Sum coding matters most in models with interactions, as we see in <a href="#sec-anova-lm" class="quarto-xref"><span>Section 28.3</span></a>.</p>
+<p>The intercept is now the average of the five cohort averages, and each coefficient is the difference between one cohort and that overall mean; the coefficient of the last cohort is not shown, because it is minus the sum of the others. The fitted values, and the estimated means given by <strong>emmeans</strong>, are the same with both codings: the coding changes what the coefficients mean, not the model. Sum coding matters most in models with interactions, as we see in <a href="#sec-anova-lm" class="quarto-xref"><span>Section 29.3</span></a>.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -675,8 +681,8 @@ Why one dummy variable per level is one too many
 </div>
 </div>
 </section>
-<section id="sec-anova-lm" class="level2" data-number="28.3">
-<h2 data-number="28.3" class="anchored" data-anchor-id="sec-anova-lm"><span class="header-section-number">28.3</span> Analysis of variance (ANOVA)</h2>
+<section id="sec-anova-lm" class="level2" data-number="29.3">
+<h2 data-number="29.3" class="anchored" data-anchor-id="sec-anova-lm"><span class="header-section-number">29.3</span> Analysis of variance (ANOVA)</h2>
 <p>When a factor has more than two levels, we often want to know first whether there is <em>any</em> difference among the levels, rather than a specific difference between two of them. This is the question of the analysis of variance (ANOVA), introduced in <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a> with the <strong>afex</strong> package. ANOVA is a linear model: the F test of a one-way ANOVA tests the null hypothesis that all the coefficients of the dummy variables are 0, that is, that all the group means are equal. The <code>anova</code> function applied to an <code>lm</code> fit gives the ANOVA table:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit)</span>
@@ -789,8 +795,8 @@ Why one dummy variable per level is one too many
 <p>The interaction test is the same, but the F of <code>ui_version</code> drops from 136.8 to 38.7. Type III tests of main effects make sense only with sum coding.</p>
 </section>
 </section>
-<section id="exercises" class="level2" data-number="28.4">
-<h2 data-number="28.4" class="anchored" data-anchor-id="exercises"><span class="header-section-number">28.4</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="29.4">
+<h2 data-number="29.4" class="anchored" data-anchor-id="exercises"><span class="header-section-number">29.4</span> Exercises</h2>
 <p>1. Once you fit a model, the estimate of the standard error <span class="math inline">\(\sigma\)</span> can be obtained as follows:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement_score <span class="sc">~</span> ui_version, <span class="at">data =</span> experiment)</span>
@@ -1277,13 +1283,13 @@ Y_{ij} = \mu + b_i + \varepsilon_{ij}
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../linear-models/multiple-regression.html" class="pagination-link" aria-label="Multiple Regression">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span>
+      <a href="../linear-models/assumptions-checks.html" class="pagination-link" aria-label="Assumptions and Checks">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Assumptions and Checks</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
       <a href="../linear-models/model-building.html" class="pagination-link" aria-label="Building and Comparing Models">
-        <span class="nav-page-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
