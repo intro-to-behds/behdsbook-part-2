@@ -90,7 +90,9 @@ book:
       chapters:
         - linear-models/regression.qmd
         - linear-models/linear-model-framework.qmd
+        - linear-models/multiple-regression.qmd
         - linear-models/treatment-effect-models.qmd
+        - linear-models/model-building.qmd
         - linear-models/glm.qmd
         # [out of course scope] - linear-models/multivariable-regression.qmd
         - linear-models/reading-lm.qmd

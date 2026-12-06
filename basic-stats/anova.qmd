@@ -111,7 +111,8 @@ fit2 <- aov_ez(id = "id", dv = "engagement_score", data = app,
 fit2
 ```
 
-There are three tests: the *main effect* of interface version (averaging over sex), the main effect of sex (averaging over version), and the interaction `ui_version:sex`. All three are significant: the redesign increases engagement, men engage more, and the size of the redesign effect differs between men and women. When the interaction is significant, the main effects must be read with care: "the redesign works" is true here for both groups, but by different amounts. `afex` reports *Type 3* tests by default, the convention in psychology for designs with more than one factor.
+There are three tests: the *main effect* of interface version (averaging over sex), the main effect of sex (averaging over version), and the interaction `ui_version:sex`. All three are significant: the redesign increases engagement, men engage more, and the size of the redesign effect differs between men and women. When the interaction is significant, the main effects must be read with care: "the redesign works" is true here for both groups, but by different amounts. `afex` reports *Type III* tests by default, the convention in psychology for designs with more than one factor. The same tests can be obtained with the function `Anova(mod, type = "III")` of the `car` package, where `mod` is a model fitted with `lm()`, but only if the model is the correct one: its factors must use sum coding, which `afex` sets for you (see @sec-anova-lm).
+<!-- 4 Dec 2026 (Claude), at the instructor's request: "Type 3" → "Type III" for consistency with @sec-anova-lm; the car::Anova sentence added. To review. -->
 
 :::{.callout-important}
 ## The ANOVA table is itself a set of tests

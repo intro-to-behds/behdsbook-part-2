@@ -1,6 +1,8 @@
 # Recommended Reading  {.unnumbered}
 
-_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/reading-lm.html). Unchanged in this edition._
+_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/reading-lm.html). Adapted by Giorgio Arcara: four references added at the end, for the chapters on multiple regression and on building and comparing models; the list is otherwise Irizarry's._
+
+<!-- 3 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 5): four references added at the end, from the Further reading of @sec-multiple-regression and @sec-model-building (Harrell 2015; Vanhove 2021; Whittingham et al. 2006; Lewer et al. 2025). To review. -->
 
 - **Montgomery, D. C. (2017). _Design and Analysis of Experiments_ (9th ed.). Wiley.**  
   The standard reference for experimental design, randomization, and treatment effect estimation, from randomized blocks to factorial designs.
@@ -32,3 +34,15 @@ _Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](h
 - **Rothman, K. J., Greenland, S., & Lash, T. L. (2021). *Modern Epidemiology* (4th ed.).**  
   A thorough reference on confounding, bias, and study design, often used in epidemiology and public health.
 
+
+- **Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). Springer.**  
+  A practical reference on building regression models: how many predictors the data can support, nonlinearity, missing data, validation, and why stepwise selection should be avoided.
+
+- **Vanhove, J. (2021). Collinearity isn't a disease that needs curing. *Meta-Psychology*, 5.**  
+  A short, open-access paper on what correlated predictors do to a regression, and why dropping one of them is usually not the solution.
+
+- **Whittingham, M. J., Stephens, P. A., Bradbury, R. B., & Freckleton, R. P. (2006). Why do we still use stepwise modelling in ecology and behaviour? *Journal of Animal Ecology*, 75(5), 1182–1189.**  
+  The problems of stepwise selection, explained for researchers who study behaviour.
+
+- **Lewer, D., Brothers, T. D., O'Nions, E., & Pickavance, J. (2025). "Factors associated with": problems of using exploratory multivariable regression to identify causal risk factors. *BMJ Medicine*, 4, e001375.**  
+  An open-access paper on the most common mistake with multiple regression: reading the coefficients of an exploratory model as causes.

@@ -406,14 +406,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Treatment Effect Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/model-building.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -436,19 +448,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
   </div>
 </li>
       </ul>
@@ -582,7 +594,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '+' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p><code>afex</code> first tells us that it set “sum contrasts” for the factor. This is a technical setting that makes the results of designs with more than one factor easier to interpret; you can ignore the message for now. What it means is explained in <em>Analysis of variance (ANOVA)</em> in <a href="../linear-models/treatment-effect-models.html" class="quarto-xref"><span>Chapter 27</span></a>, where ANOVA is presented as a linear model. <!-- 22 Nov 2026 (Claude): forward link to the linear-models chapter added --> The table has one row per effect:</p>
+<p><code>afex</code> first tells us that it set “sum contrasts” for the factor. This is a technical setting that makes the results of designs with more than one factor easier to interpret; you can ignore the message for now. What it means is explained in <em>Analysis of variance (ANOVA)</em> in <a href="../linear-models/treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a>, where ANOVA is presented as a linear model. <!-- 22 Nov 2026 (Claude): forward link to the linear-models chapter added --> The table has one row per effect:</p>
 <ul>
 <li><code>df</code>: the degrees of freedom, here 2 (three groups minus one) and 57 (participants minus groups). They are reported with the F value, as in <em>F</em>(2, 57) = 20.</li>
 <li><code>F</code>: the test statistic. Values near 1 are what we expect with no effect.</li>
@@ -619,7 +631,7 @@ Planned contrasts
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If, <em>before</em> collecting the data, you had a specific hypothesis, for example “any distractor increases errors compared with no distractor”, you do not need to test every pair. Testing only the comparisons you planned (<em>planned contrasts</em>), ideally written down in a preregistration, means fewer tests and more power. See the open sources listed in <a href="multiple-comparisons.html" class="quarto-xref"><span>Chapter 20</span></a>, and <a href="../linear-models/treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 27.5</span></a> for an example with the <code>emmeans</code> package.</p>
+<p>If, <em>before</em> collecting the data, you had a specific hypothesis, for example “any distractor increases errors compared with no distractor”, you do not need to test every pair. Testing only the comparisons you planned (<em>planned contrasts</em>), ideally written down in a preregistration, means fewer tests and more power. See the open sources listed in <a href="multiple-comparisons.html" class="quarto-xref"><span>Chapter 20</span></a>, and <a href="../linear-models/treatment-effect-models.html#sec-contrasts" class="quarto-xref"><span>Section 28.2</span></a> for an example with the <code>emmeans</code> package.</p>
 </div>
 </div>
 </section>
@@ -664,7 +676,7 @@ Planned contrasts
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '+' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>There are three tests: the <em>main effect</em> of interface version (averaging over sex), the main effect of sex (averaging over version), and the interaction <code>ui_version:sex</code>. All three are significant: the redesign increases engagement, men engage more, and the size of the redesign effect differs between men and women. When the interaction is significant, the main effects must be read with care: “the redesign works” is true here for both groups, but by different amounts. <code>afex</code> reports <em>Type 3</em> tests by default, the convention in psychology for designs with more than one factor.</p>
+<p>There are three tests: the <em>main effect</em> of interface version (averaging over sex), the main effect of sex (averaging over version), and the interaction <code>ui_version:sex</code>. All three are significant: the redesign increases engagement, men engage more, and the size of the redesign effect differs between men and women. When the interaction is significant, the main effects must be read with care: “the redesign works” is true here for both groups, but by different amounts. <code>afex</code> reports <em>Type III</em> tests by default, the convention in psychology for designs with more than one factor. The same tests can be obtained with the function <code>Anova(mod, type = "III")</code> of the <code>car</code> package, where <code>mod</code> is a model fitted with <code>lm()</code>, but only if the model is the correct one: its factors must use sum coding, which <code>afex</code> sets for you (see <a href="../linear-models/treatment-effect-models.html#sec-anova-lm" class="quarto-xref"><span>Section 28.3</span></a>). <!-- 4 Dec 2026 (Claude), at the instructor's request: "Type 3" → "Type III" for consistency with @sec-anova-lm; the car::Anova sentence added. To review. --></p>
 <div class="callout callout-style-simple callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

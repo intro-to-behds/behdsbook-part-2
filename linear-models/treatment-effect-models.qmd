@@ -1,6 +1,6 @@
-# Treatment Effect Models {#sec-treatment-effect-models}
+# Categorical Predictors and ANOVA {#sec-treatment-effect-models}
 
-_Original chapter by Rafael A. Irizarry, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/treatment-effect-models.html). Adapted by Giorgio Arcara: the datasets are replaced with behavioural ones; new sections *Factors with more than two levels*, *Contrasts and estimated means* and *Analysis of variance (ANOVA)*, in place of Irizarry's on contrasts and ANOVA; some passages are shortened; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
+_Original chapter by Rafael A. Irizarry, *Treatment Effect Models*, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/treatment-effect-models.html). Adapted by Giorgio Arcara: retitled and reframed around categorical predictors; the datasets are replaced with behavioural ones; the introduction, the case study and the one- and two-factor designs are replaced by a short introduction and a callout; new sections *Factors with more than two levels*, *Contrasts and estimated means* and *Analysis of variance (ANOVA)*, in place of Irizarry's on contrasts and ANOVA; the chapter comes after *Multiple Regression*; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only). Mapping from behdslabs/REFLAVORING_PLAN.md: body_weight -> engagement_score, bone_density -> consistency_index, percent_fat -> error_rate_pct, diet (chow/hf) -> ui_version (standard/redesigned), gen -> cohort, litter -> test_batch. ui_version is releveled so that "standard" is the reference level, as chow was. Pollsters -> panels: Rasmussen -> Panel 136, Times-Picayune/Lucid -> Panel 168 (checked row by row against dslabs). -->
 
@@ -13,176 +13,38 @@ library(tidyverse)
 library(broom)
 library(behdslabs)
 ```
-Up to now, we have worked with linear models to describe relationships between continuous variables. We motivated these models using the assumption of multivariate normality and showed how the conditional expectation takes a linear form. This covers many common applications of regression.
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): chapter retitled (was "Treatment Effect Models") and moved after Multiple Regression. Irizarry's introduction, the case study, "One-factor design" and "Two-factor designs" (the one-factor model repeated the dummy-variable section of linear-model-framework.qmd, and the two-factor model is now "Two factors" in multiple-regression.qmd) are replaced by a short introduction and a callout with Irizarry's four-cell algebra; the residual boxplots of the additive model are dropped (the additivity check of multiple-regression.qmd covers them); the section "Estimated marginal means" moved to multiple-regression.qmd. To review. -->
 
-However, linear models are not limited to describing natural variation among continuous measurements. One of the most important uses of linear models is to quantify the effect of an intervention or treatment. This framework originated in agriculture, where researchers compared crop yields across fields that received different fertilizers or planting strategies. The outcome variable was yield, and the treatment was the fertilizer. The same mathematical ideas now form the basis for analyzing randomized controlled trials in medicine, economics, public health, education, and the social sciences. Modern A/B tests used by internet companies to evaluate website changes or product features also follow this treatment effect framework.
+In @sec-dummy-variables we saw that a factor with two levels enters a linear model as one dummy variable, and that the model then gives the t-test of @sec-two-groups. In @sec-mr-interactions we added a second factor, and the interaction between the two. Our data come from an experiment in which users were randomly assigned to the standard or the redesigned interface of an app. In a randomised experiment, the coefficient of the treatment can be read as its causal effect, because randomisation balances, on average, every other variable, measured or not (@sec-rcts). Linear models were first developed for experiments of this kind, in agriculture, and the same ideas are used to analyse randomised trials in psychology, medicine and education; this is why they are often called *treatment effect models*.
 
-The key idea is that a treatment defines groups, and we use linear models to estimate the difference in outcomes across these groups. In randomized experiments, the comparison is straightforward because randomization helps ensure that the groups are comparable. In observational studies, the goal is the same, but analysts must account for differences between groups that are not due to the treatment itself. For example, if we want to estimate the effect of using a meditation app on sleep quality, we must adjust for factors such as age, sex, or work schedule.
-
-## Case study: a redesigned interface and user engagement
-
-In this chapter, we consider an experiment designed to test for the effects of a redesigned interface on how much people engage with an app. Users were randomly divided into two groups: one group received the _redesigned_ interface, considered the _treatment_, while the other group served as the control and kept the _standard_ interface. The data is included in the **behdslabs** package. We make the standard interface the first level of the factor, so that it is the reference group:
+This chapter covers what is left about categorical predictors: factors with more than two levels, how to obtain the comparisons we are interested in, the *contrasts*, and how the analysis of variance (ANOVA) of @sec-anova is a linear model. We make the standard interface the first level of the factor, so that it is the reference group:
 
 ```{r}
-library(behdslabs)
 experiment <- app_engagement_experiment |>
   mutate(ui_version = relevel(ui_version, ref = "standard"))
-table(experiment$ui_version)
 ```
-
-A boxplot shows that the users of the redesigned interface are, on average, more engaged.
-
-```{r engagement-by-ui-boxplots}
-with(experiment, boxplot(engagement_score ~ ui_version))
-```
-
-However, given that we divided the users randomly, is it possible that the observed difference is simply due to chance? We could answer with a t-test (@sec-two-groups). In this chapter, we answer with a linear model, which gives the same answer for two groups and extends to designs with more groups and more factors.
-
-<!-- 22 Nov 2026 (Claude), Pass B: Irizarry's section "Comparing group means" (the derivation of the t-test for the difference of two means) was removed, since @sec-two-groups covers it; the dummy-variable coding is in @sec-dummy-variables. -->
-
-## One-factor design
-
-In @sec-dummy-variables we saw that a linear model with a dummy variable compares the averages of two groups, exactly like Student's t-test. In an experiment, this model has a special interpretation: the coefficient of the dummy variable is the *treatment effect*. Linear models also permit hypothesis testing in more general situations, in which other variables affect our outcomes.
-
-If we assume that the engagement distributions for users with the standard and the redesigned interfaces are normally distributed, we can write the following linear model to represent the data:
-
-$$
-Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
-$$
-
-with $x_i = 1$ if the $i$-th user had the redesigned interface, and 0 otherwise, and the errors $\varepsilon_i$ are independent and again assume a normal distribution with expected value 0 and standard deviation $\sigma$. 
-
-Note that this mathematical formula looks exactly like the model we wrote out for consistency and engagement. However, the fact that $x_i$ is now 0 or 1 rather than a continuous variable allows us to use it in this different context. In particular, notice that now $\beta_0$ represents the population average engagement of the users with the standard interface and $\beta_0 + \beta_1$ represents the population average engagement of the users with the redesigned interface. 
-
-A nice feature of this model is that $\beta_1$ represents the _treatment effect_ of receiving the redesigned interface. The null hypothesis that the redesign has no effect can be quantified as $\beta_1 = 0$. We estimate $\beta_1$ and then ask whether it is plausible for the true value to be zero.
-
-So how do we estimate $\beta_1$ and compute this probability? A powerful characteristic of linear models is that we can estimate the  $\beta$s and their standard errors with the same LSE machinery:
-
-```{r}
-fit <- lm(engagement_score ~ ui_version, data = experiment)
-```
-
-Because `ui_version` is a factor with two entries, the `lm` function knows to fit the linear model above with an $x_i$, an indicator variable. The `summary` function shows us the resulting estimate, standard error, and p-value:
-
-```{r}
-coefficients(summary(fit))
-```
-
-If we look at the `ui_versionredesigned` row, the `t value` computed here is the estimate divided by its estimated standard error: $\hat{\beta}_1 / \widehat{\mathrm{SE}}[\hat{\beta}_1]$. The `Pr(>|t|)` is the p-value when testing the null hypothesis that $\beta_1=0$.
-
-In the case of the simple one-factor model, this is the t-test of @sec-two-groups. Intuitively, it makes sense, as both $\hat{\beta}_1$ and the numerator of the t-test are estimates of the treatment effect. The linear model does not assume a different standard deviation for each population. Instead, both populations share $\mathrm{SD}[\varepsilon]$ as a standard deviation, as in Student's t-test: `t.test(..., var.equal = TRUE)` gives exactly the same result, while Welch's version, the default of `t.test`, gives a slightly different one.
 
 :::{.callout-note}
-In the linear model description provided here, we assumed $\varepsilon$ follows a normal distribution. This assumption permits us to show that the statistics formed by dividing estimates by their estimated standard errors follow a t-distribution, which in turn allows us to estimate p-values or confidence intervals. However, note that we do not need this assumption to compute the expected value and standard error of the least squares estimates. Furthermore, if the number of observations is large enough, then the central limit theorem applies, and we can obtain p-values and confidence intervals even without the normal distribution assumption for the errors.
-:::
+## Where the coefficients of a two-factor model come from
 
-## Two-factor designs
-
-We are now ready to describe a major advantage of the linear model approach over directly comparing averages.
-
-Note that this experiment included women and men, and in these data men are, on average, more engaged. This explains why the residuals depend on the sex variable:
-
-```{r lm-residual-boxplots, echo=-1}
-rafalib::mypar(1,1)
-boxplot(fit$residuals ~ experiment$sex)
-```
-
-This misspecification can have real implications; for instance, if for some reason more men received the redesigned interface (this should not happen with random assignment), then this could explain the increase. Conversely, if fewer received it, we might underestimate the effect of the redesign. Sex could be a confounder, indicating that our model can certainly be improved. 
-
-From examining the data:
-
-```{r engagement-by-sex-ui-boxplots}
-experiment |> ggplot(aes(ui_version, log2(engagement_score), fill = sex)) + 
-  geom_boxplot()
-```
-
-we see that the effect of the redesign is observed for both sexes and that men are more engaged than women. Although not nearly as obvious, it also appears that the effect of the redesign is stronger in men. 
-
-A linear model that permits a different expected value for the following four groups, 1) women with the standard interface, 2) women with the redesigned interface, 3) men with the standard interface, and 4) men with the redesigned interface, can be written like this: 
-
-$$
-Y_i = \beta_1 x_{i1} + \beta_2 x_{i2}  + \beta_3 x_{i3}  + \beta_4 x_{i4}  + \varepsilon_i
-$$
-
-with $x_{i1},\dots,x_{i4}$ indicator variables for each of the four groups. With this representation, we allow the effect of the redesign to be different for women and men. 
-
-
-However, in this representation, none of the $\beta$ parameters directly correspond to the treatment effect of interest (the effect of the redesigned interface). A useful feature of linear models is that we can reparameterize the model so that the fitted means remain the same, but the coefficients have interpretations aligned with the scientific question.
-
-For example, consider the model
+In *Two factors* (@sec-mr-interactions), the model `engagement_score ~ ui_version * sex` gave four coefficients. In mathematical notation, it is
 
 $$
 Y_i = \beta_0 + \beta_1 \, x_{i1} + \beta_2 \, x_{i2} + \beta_3 \,x_{i1} x_{i2} + \varepsilon_i\,,
 $$
 
-where
-
-* $x_{i1} = 1$ if user $i$ had the redesigned interface and $0$ otherwise
-* $x_{i2} = 1$ if user $i$ is a man and $0$ if a woman
-
-Then we interpret the parameters as follows:
-
-* $\beta_0$ is the baseline average engagement of women with the standard interface
-* $\beta_1$ is the effect of the redesign for women
-* $\beta_2$ is the average difference between men and women with the standard interface
-* $\beta_3$ is the difference in the effect of the redesign between men and women, often called an _interaction_ effect
-
-To see why this works, let's examine plugging in the four options for $x_{1i}$ and $x_{2i}$ to the linear combination above and see what we get:
-
+where $x_{i1} = 1$ if user $i$ had the redesigned interface and $0$ otherwise, and $x_{i2} = 1$ if user $i$ is a man and $0$ if a woman. Plugging in the four combinations of $x_{i1}$ and $x_{i2}$ gives the expected value of each group:
 
 $$
 \begin{aligned}
-\mbox{woman, standard interface} \implies x_{1i} = 0, \,x_{2i} = 0 \implies \mathrm{E}[Y_i] &= \beta_0 \\
-\mbox{woman, redesigned interface} \implies x_{1i} = 1, \,x_{2i} = 0 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_1\\
-\mbox{man, standard interface} \implies x_{1i} = 0, \,x_{2i} = 1 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_2\\
-\mbox{man, redesigned interface} \implies x_{1i} = 1, \,x_{2i} = 1 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_1 + \beta_2 + \beta_3\\
+\mbox{woman, standard interface} \implies x_{i1} = 0, \,x_{i2} = 0 \implies \mathrm{E}[Y_i] &= \beta_0 \\
+\mbox{woman, redesigned interface} \implies x_{i1} = 1, \,x_{i2} = 0 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_1\\
+\mbox{man, standard interface} \implies x_{i1} = 0, \,x_{i2} = 1 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_2\\
+\mbox{man, redesigned interface} \implies x_{i1} = 1, \,x_{i2} = 1 \implies \mathrm{E}[Y_i] &= \beta_0 + \beta_1 + \beta_2 + \beta_3\\
 \end{aligned}
 $$
 
-
-This parameterization does not change the predicted values. It simply changes how we interpret the coefficients so that each corresponds to a meaningful comparison.
-
-
-Statistical textbooks describe several other ways in which the model can be rewritten to obtain other types of interpretations. For example, we might want $\beta_1$ to represent the overall effect of the redesign (the average of the effects for women and men) rather than the effect for women. This is achieved by defining what _contrasts_ we are interested in.
-
-In R, we can specify the linear model above using the following:
-
-```{r}
-fit <- lm(engagement_score ~ ui_version*sex, data = experiment)
-```
-
-Here, the `*` denotes _factor crossing_, not multiplication: `ui_version*sex` is shorthand for `ui_version+sex+ui_version:sex`, to include interface version, sex, and the interface/sex interaction, respectively, in the model.
-
-```{r}
-summary(fit)$coef
-```
-
-Note that the sex effect is larger than the effect of the redesign, and the effect of the redesign is statistically significant for both sexes, with the redesign affecting men more (significant `ui_versionredesigned:sexM` interaction) with an increased effect between `r round(summary(fit)$coef['ui_versionredesigned:sexM','Estimate'] - 1.96*summary(fit)$coef['ui_versionredesigned:sexM','Std. Error'], 2)` and `r round(summary(fit)$coef['ui_versionredesigned:sexM','Estimate'] + 1.96*summary(fit)$coef['ui_versionredesigned:sexM','Std. Error'], 2)` points (95% confidence interval for this coefficient).
-
-A common approach applied when more than one factor is thought to affect the measurement is to simply include an additive effect for each factor, like this:
-
-$$
-Y_i = \beta_0 + \beta_1 x_{i1}  + \beta_2 x_{i2}   + \varepsilon_i
-$$
-
-In this model, the $\beta_1$ is a general effect of the redesign that applies regardless of sex. In R, we use the following code, employing a `+` instead of `*`:
-
-```{r}
-fit <- lm(engagement_score ~ ui_version + sex, data = experiment)
-```
-
-Note that this model does not account for the difference in the effect of the redesign between men and women. Diagnostic plots would reveal this deficiency by showing that the residuals are biased: they are, on average, negative for women with the redesigned interface and positive for men with the redesigned interface, rather than being centered around 0.
-
-```{r lm-diagnostic-plot, echo=-1}
-rafalib::mypar()
-boxplot(fit$residuals ~ ui_version + sex, data = experiment) 
-abline(h = 0, lty = 2)
-```
-
-Scientific studies, particularly within epidemiology and social sciences, frequently omit interaction terms from models due to the high number of variables. Adding interactions necessitates numerous parameters, which in extreme cases may prevent the model from fitting. However, leaving interactions out implicitly assumes that they are 0, which can lead to models that do not describe the data well and hence are not suitable for use. Conversely, when we can defend the assumption that there are no interaction effects, models excluding interactions are simpler to interpret, as parameters are typically viewed as the extent to which the outcome increases with the assigned treatment.
-
-::: {.callout-tip}
-Linear models are flexible and widely applicable. The next sections show how `lm` codes factors with more than two levels, and how to obtain the comparisons we are interested in, the *contrasts*.
+So $\beta_0$ is the average engagement of women with the standard interface, $\beta_1$ the effect of the redesign for women, $\beta_2$ the difference between men and women with the standard interface, and $\beta_3$ the difference in the effect of the redesign between men and women, the *interaction*. The same four group means could be written with other parameters, for example with $\beta_1$ as the average effect of the redesign over women and men; choosing the parameters changes how we read the coefficients, not the predicted values (see *Treatment and sum coding* below).
 :::
 
 <!-- 22 Nov 2026 (Claude), Pass B, at the instructor's request: Irizarry's sections "Contrasts" and "Analysis of variance (ANOVA)" rewritten in practical terms (dummy variables for k levels, emmeans, pairwise comparisons, a planned contrast; ANOVA as a linear model, linked to the ANOVA chapter of Basic Statistics); the identifiability argument moved to a callout; "Array representation" removed. Anchor sec-anova renamed sec-anova-lm (sec-anova is the Basic Statistics chapter). Draft, to review. -->
@@ -213,6 +75,9 @@ with $x_{ij} = 1$ if user $i$ belongs to the $j$-th cohort after the reference o
 
 ## Contrasts and estimated means {#sec-contrasts}
 
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): recap of emmeans, now introduced earlier in multiple-regression.qmd. To review. -->
+In @sec-emmeans we used the **emmeans** package to ask a model for the means it predicts, and then to compare them: `emmeans()` gives the means, `pairs()` all the pairwise comparisons, `contrast()` the comparisons we choose. Here we apply the same steps to a factor with five levels.
+
 The differences between each level and the reference level, which `lm` reports by default, are one set of *contrasts*: comparisons between groups. They are not always the comparisons we want. The **emmeans** package makes it easy to obtain others from the same fitted model. Its first step is to compute the estimated average of each group, with standard errors and confidence intervals:
 
 ```{r}
@@ -223,7 +88,7 @@ emm <- emmeans(fit, ~ cohort)
 emm
 ```
 
-In this one-factor model, these are simply the five cohort averages; in models with several factors, they are averages adjusted for the other factors (*estimated marginal means*).
+In this one-factor model, these are simply the five cohort averages; in models with several factors, they are averages over the other factors, the *estimated marginal means* of @sec-emmeans.
 
 **All pairwise comparisons.** If we have no specific hypothesis, we can compare every pair of cohorts. With five levels, that is ten comparisons, so the p-values must be corrected for multiple comparisons (@sec-multiple-comparisons); here we use Holm's correction:
 
@@ -249,7 +114,7 @@ fit_sum <- lm(engagement_score ~ cohort, data = experiment,
 coefficients(fit_sum)
 ```
 
-The intercept is now the average of the five cohort averages, and each coefficient is the difference between one cohort and that overall mean; the coefficient of the last cohort is not shown, because it is minus the sum of the others. The fitted values, and the estimated means given by **emmeans**, are the same with both codings: the coding changes what the coefficients mean, not the model. Sum coding matters most in models with interactions, as we see in the next section.
+The intercept is now the average of the five cohort averages, and each coefficient is the difference between one cohort and that overall mean; the coefficient of the last cohort is not shown, because it is minus the sum of the others. The fitted values, and the estimated means given by **emmeans**, are the same with both codings: the coding changes what the coefficients mean, not the model. Sum coding matters most in models with interactions, as we see in @sec-anova-lm.
 
 :::{.callout-note}
 ## Why one dummy variable per level is one too many
@@ -288,7 +153,7 @@ aov_ez(id = "id", dv = "engagement_score", data = experiment,
 
 The F statistics of the interaction are the same, but those of the two main effects differ slightly. There are two reasons, and they explain the message "Contrasts set to contr.sum" that **afex** prints:
 
-- **Coding.** With treatment coding and an interaction in the model, the coefficient of `ui_version` is the effect of the redesign *for women*, the reference level of sex (see *Two-factor designs* above). An ANOVA main effect should be the effect averaged over women and men. Sum coding gives this average, which is why **afex** sets it for every factor.
+- **Coding.** With treatment coding and an interaction in the model, the coefficient of `ui_version` is the effect of the redesign *for women*, the reference level of sex (see *Two factors* in @sec-mr-interactions). An ANOVA main effect should be the effect averaged over women and men. Sum coding gives this average, which is why **afex** sets it for every factor.
 - **Unbalanced designs.** `anova` tests the factors in the order in which they appear in the formula (*Type I* or *sequential* sums of squares): `ui_version` first, then `sex` after `ui_version`, then the interaction. **afex** tests each effect after all the others (*Type III* sums of squares). When every combination of levels has the same number of participants, a *balanced* design, the two give the same results. Our design is slightly unbalanced:
 
 ```{r}
@@ -298,6 +163,27 @@ table(experiment$ui_version, experiment$sex)
 :::{.callout-warning}
 One of the key aspects of ANOVA (Analysis of Variance) is its ability to decompose the total variance in the data into individual contributions attributable to each factor in the study. This decomposition is unique only when the design is balanced. In unbalanced designs, such as our study of app users, the results depend on the order of the factors or on the type of sums of squares, and they require a more cautious interpretation. In psychology, the convention is to report Type III tests with sum coding, as **afex** does by default.
 :::
+
+<!-- 4 Dec 2026 (Claude), at the instructor's request: car::Anova(type = "III") with sum coding, and what happens with treatment coding. Numbers checked: sum coding gives the afex F values exactly. To review. -->
+
+The same Type III tests can be obtained from an `lm` fit with the function `Anova` of the **car** package (with a capital A, not the `anova` of base R), with `type = "III"`. The model must be the correct one: the factors need sum coding, which `lm` does not use by default, so we set it with the `contrasts` argument:
+
+```{r}
+#| message: false
+library(car)
+fit_sum <- lm(engagement_score ~ ui_version * sex, data = experiment,
+              contrasts = list(ui_version = contr.sum, sex = contr.sum))
+Anova(fit_sum, type = "III")
+```
+
+The F statistics are the same as those of `aov_ez` above. With the default treatment coding, `Anova(type = "III")` runs without any warning, but its main effects test the effect of each factor at the reference level of the other (the redesign for women, sex with the standard interface), not the averages:
+
+```{r}
+fit_treat <- lm(engagement_score ~ ui_version * sex, data = experiment)
+Anova(fit_treat, type = "III")
+```
+
+The interaction test is the same, but the F of `ui_version` drops from `r round(car::Anova(fit_sum, type = "III")["ui_version", "F value"], 1)` to `r round(car::Anova(fit_treat, type = "III")["ui_version", "F value"], 1)`. Type III tests of main effects make sense only with sum coding.
 
 ## Exercises
 

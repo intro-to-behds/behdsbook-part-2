@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Rafael A. Irizarry (original); adapted by Giorgio Arcara for Behavioural Data Science">
+
+<title>29&nbsp; Building and Comparing Models – Introduction to Behavioural Data Science</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../linear-models/glm.html" rel="next">
+<link href="../linear-models/treatment-effect-models.html" rel="prev">
+<link href="../cover.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8f18353b6674da201bf96e4b700cba6a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/model-building.html"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Introduction to Behavioural Data Science</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2/releases/download/book-pdf/Introduction-to-Behavioural-Data-Science.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2/releases/download/book-pdf/Introduction-to-Behavioural-Data-Science.epub" title="Download EPUB" class="quarto-navigation-tool px-1" aria-label="Download EPUB"><i class="bi bi-book"></i></a>
+    <a href="https://github.com/intro-to-behds/behdsbook-part-2" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../behav/intro-behav.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Behavioural Research</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/measurement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Measurement in Psychology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/simulating-measurement.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Behind the Simulations</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/research-ethics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Research Ethics and Data Privacy</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/experimental-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Experimental Designs in Psychology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/randomised-trials.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Randomised Controlled Trials</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behav/association-causation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Association Is Not Causation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../summaries/intro-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Summary Statistics</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Distributions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/numerical-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Numerical Summaries</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/comparing-groups.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Comparing Groups</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../summaries/reading-summaries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../prob/intro-to-prob.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probability</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/connecting-data-and-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Connecting Data and Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/discrete-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Discrete Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/continuous-probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Continuous Probability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/random-variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Random Variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/sampling-models-and-clt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sampling Models and the Central Limit Theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../prob/reading-prob.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../inference/intro-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Statistical Inference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/estimates-confidence-intervals.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Estimates and Confidence Intervals</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/hypothesis-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Hypothesis Testing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../inference/reading-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../basic-stats/intro-basic-stats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic Statistics</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/correlation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Correlation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/comparing-two-groups.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Comparing Two Groups: the t-test and the Wilcoxon Test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Comparing More Than Two Groups: ANOVA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/multiple-comparisons.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Multiple Comparisons</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/chi-square.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Two Categorical Variables: the Chi-square Test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/effect-size.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Effect Size</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Statistical Power</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basic-stats/missing-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Missing Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../linear-models/intro-to-linear-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Introduction to Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/linear-model-framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">The Linear Model Framework</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Multiple Regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/treatment-effect-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/model-building.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/glm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../linear-models/reading-lm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Recommended Reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../interpretation/intro-interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interpreting Evidence</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/results-to-conclusions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">From Results to Conclusions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/credible-evidence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Can We Trust the Evidence? Replication and Open Science</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../interpretation/sharing-code-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Sharing Code and Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../work-in-progress.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Work in Progress</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-model-definition" id="toc-sec-model-definition" class="nav-link active" data-scroll-target="#sec-model-definition"><span class="header-section-number">29.1</span> The model comes from the question</a>
+  <ul class="collapse">
+  <li><a href="#what-can-a-further-variable-be" id="toc-what-can-a-further-variable-be" class="nav-link" data-scroll-target="#what-can-a-further-variable-be">What can a further variable be?</a></li>
+  <li><a href="#for-explanation-decide-in-advance" id="toc-for-explanation-decide-in-advance" class="nav-link" data-scroll-target="#for-explanation-decide-in-advance">For explanation, decide in advance</a></li>
+  </ul></li>
+  <li><a href="#sec-model-performance" id="toc-sec-model-performance" class="nav-link" data-scroll-target="#sec-model-performance"><span class="header-section-number">29.2</span> How good is a model?</a>
+  <ul class="collapse">
+  <li><a href="#more-predictors-higher-r2" id="toc-more-predictors-higher-r2" class="nav-link" data-scroll-target="#more-predictors-higher-r2">More predictors, higher <span class="math inline">\(R^2\)</span></a></li>
+  <li><a href="#change-in-r2" id="toc-change-in-r2" class="nav-link" data-scroll-target="#change-in-r2">Change in <span class="math inline">\(R^2\)</span></a></li>
+  <li><a href="#residual-standard-error" id="toc-residual-standard-error" class="nav-link" data-scroll-target="#residual-standard-error">Residual standard error</a></li>
+  <li><a href="#overfitting" id="toc-overfitting" class="nav-link" data-scroll-target="#overfitting">Overfitting</a></li>
+  <li><a href="#aic-and-bic" id="toc-aic-and-bic" class="nav-link" data-scroll-target="#aic-and-bic">AIC and BIC</a></li>
+  <li><a href="#the-main-measures" id="toc-the-main-measures" class="nav-link" data-scroll-target="#the-main-measures">The main measures</a></li>
+  </ul></li>
+  <li><a href="#sec-model-comparison" id="toc-sec-model-comparison" class="nav-link" data-scroll-target="#sec-model-comparison"><span class="header-section-number">29.3</span> Comparing models</a>
+  <ul class="collapse">
+  <li><a href="#testing-a-whole-term" id="toc-testing-a-whole-term" class="nav-link" data-scroll-target="#testing-a-whole-term">Testing a whole term</a></li>
+  <li><a href="#aic-to-compare-models" id="toc-aic-to-compare-models" class="nav-link" data-scroll-target="#aic-to-compare-models">AIC, to compare models</a></li>
+  <li><a href="#for-prediction-new-data" id="toc-for-prediction-new-data" class="nav-link" data-scroll-target="#for-prediction-new-data">For prediction, new data</a></li>
+  <li><a href="#a-checklist" id="toc-a-checklist" class="nav-link" data-scroll-target="#a-checklist">A checklist</a></li>
+  <li><a href="#sec-stepwise" id="toc-sec-stepwise" class="nav-link" data-scroll-target="#sec-stepwise">Why not stepwise selection</a></li>
+  </ul></li>
+  <li><a href="#sec-assumptions-fail" id="toc-sec-assumptions-fail" class="nav-link" data-scroll-target="#sec-assumptions-fail"><span class="header-section-number">29.4</span> When the assumptions fail</a>
+  <ul class="collapse">
+  <li><a href="#curvature" id="toc-curvature" class="nav-link" data-scroll-target="#curvature">Curvature</a></li>
+  <li><a href="#unequal-spread" id="toc-unequal-spread" class="nav-link" data-scroll-target="#unequal-spread">Unequal spread</a></li>
+  <li><a href="#non-normal-residuals" id="toc-non-normal-residuals" class="nav-link" data-scroll-target="#non-normal-residuals">Non-normal residuals</a></li>
+  <li><a href="#repeated-measures" id="toc-repeated-measures" class="nav-link" data-scroll-target="#repeated-measures">Repeated measures</a></li>
+  <li><a href="#the-outcome-is-not-a-continuous-number" id="toc-the-outcome-is-not-a-continuous-number" class="nav-link" data-scroll-target="#the-outcome-is-not-a-continuous-number">The outcome is not a continuous number</a></li>
+  <li><a href="#harmful-collinearity" id="toc-harmful-collinearity" class="nav-link" data-scroll-target="#harmful-collinearity">Harmful collinearity</a></li>
+  </ul></li>
+  <li><a href="#sec-model-mistakes" id="toc-sec-model-mistakes" class="nav-link" data-scroll-target="#sec-model-mistakes"><span class="header-section-number">29.5</span> Common mistakes</a></li>
+  <li><a href="#sec-regression-workflow" id="toc-sec-regression-workflow" class="nav-link" data-scroll-target="#sec-regression-workflow"><span class="header-section-number">29.6</span> A regression workflow</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">29.7</span> Further reading</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">29.8</span> Exercises</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/model-building.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../linear-models/intro-to-linear-models.html">Linear Models</a></li><li class="breadcrumb-item"><a href="../linear-models/model-building.html"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-model-building" class="quarto-section-identifier"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Building and Comparing Models</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>Written for this book by Giorgio Arcara. This chapter is not in Irizarry’s <em>Introduction to Data Science</em>.</em></p>
+<!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
+<!-- 5 Dec 2026 (Claude), at the instructor's request: the optional section "From linear models to machine learning" (sec-lm-to-ml, from deck 12-Supp-1, never reviewed) removed as confusing and outside the course; train/test and cross-validation are now defined in one sentence in "Comparing models". -->
+<p><a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> showed how to read, check and report a model with several predictors, and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a> how to code and compare categorical predictors. This chapter asks how to arrive at that model: which predictors to include, how to judge how good a model is, how to compare models, what to do when a check fails, and which mistakes to avoid. It ends with a step-by-step workflow for a regression.</p>
+<p>We use the same data as in the previous chapters:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(consistency_index)) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ui_version =</span> <span class="fu">relevel</span>(ui_version, <span class="at">ref =</span> <span class="st">"standard"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">engagement =</span> engagement_score, <span class="at">consistency =</span> consistency_index,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">error_rate =</span> error_rate_pct, sex, ui_version)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="sec-model-definition" class="level2" data-number="29.1">
+<h2 data-number="29.1" class="anchored" data-anchor-id="sec-model-definition"><span class="header-section-number">29.1</span> The model comes from the question</h2>
+<p>The same data can be analysed with many models, and each answers a different question. <code>engagement ~ ui_version</code> asks whether the redesign changed engagement; <code>engagement ~ ui_version * sex</code> asks whether it changed it differently for women and men; <code>engagement ~ consistency + sex</code> asks how consistency relates to engagement among people of the same sex. The model comes from the question and from the design, not from the data: a formula is a hypothesis, not a default. Write down which question each model answers before fitting it, and never use <code>y ~ .</code> (all the columns), which is not a question.</p>
+<p>Two goals set two different sets of rules (see also <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a>):</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Explanation</th>
+<th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Goal</td>
+<td>estimate one effect and its uncertainty</td>
+<td>predict new cases well</td>
+</tr>
+<tr class="even">
+<td>Which variables</td>
+<td>chosen in advance, from what we know about the causes</td>
+<td>whatever predicts, judged on new data</td>
+</tr>
+<tr class="odd">
+<td>How to judge the model</td>
+<td>is the effect estimated without bias, and how precisely?</td>
+<td>how large is the error on data the model has not seen?</td>
+</tr>
+</tbody>
+</table>
+<p>Most questions in behavioural research are about explanation, and this chapter is mostly about them. Machine learning is mostly about prediction (see the optional section at the end).</p>
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): "third variable" became "further variable" (a third, a fourth, and so on). -->
+<section id="what-can-a-further-variable-be" class="level3">
+<h3 class="anchored" data-anchor-id="what-can-a-further-variable-be">What can a further variable be?</h3>
+<p>In <a href="multiple-regression.html#sec-adjusting-confounder" class="quarto-xref"><span>Section 27.2</span></a>, the slope of consistency was 26.1 alone and 9.9 taking sex into account. Is the second number “better”? The statistics cannot say: it depends on what the added variable <em>is</em>, which is a causal question. Any further variable Z that we consider adding to a model, a third one, but also a fourth, a fifth and so on, can play one of four roles in the relation between a predictor X and an outcome Y:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 39%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Z is a…</th>
+<th>Causal structure</th>
+<th>Should we add it?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>confounder</td>
+<td>Z causes both X and Y</td>
+<td>yes: it removes bias</td>
+</tr>
+<tr class="even">
+<td>mediator</td>
+<td>X causes Z, which causes Y</td>
+<td>not for the total effect of X: it removes part of it</td>
+</tr>
+<tr class="odd">
+<td>collider</td>
+<td>X and Y both cause Z</td>
+<td>never: it creates an association that is not there</td>
+</tr>
+<tr class="even">
+<td>moderator</td>
+<td>Z changes the effect of X on Y</td>
+<td>as an interaction (<a href="multiple-regression.html#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Sex is a confounder for consistency and engagement: it can affect both, and consistency cannot change it. A <strong>mediator</strong> is the path of an effect: if a mindfulness app improves well-being <em>through</em> better sleep, adding sleep to the model removes the effect we want to measure, and what is left is only the <em>direct</em> effect, a different question (<em>Common mistakes</em> below shows an example). A <strong>collider</strong> is a common effect: if an app store recommends apps with either good design or heavy marketing, then among recommended apps design and marketing are associated, even if they are not associated in general; adding the collider to the model, or selecting on it, creates that association. <a href="../behav/association-causation.html" class="quarto-xref"><span>Chapter 6</span></a> discusses all three with examples (<em>Adjusting is not free</em>). A <strong>moderator</strong> answers a different question, for whom the effect is larger, and enters the model as an interaction.</p>
+</section>
+<section id="for-explanation-decide-in-advance" class="level3">
+<h3 class="anchored" data-anchor-id="for-explanation-decide-in-advance">For explanation, decide in advance</h3>
+<p>Which variables go into a model built to explain is a causal decision, not a statistical one: confounders in; mediators out, if we want the total effect; colliders never. It should be made before seeing the data and written down, ideally in a preregistration (see <em>What helps</em> in <a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>). Choosing the covariates after seeing which choice gives the best result is one of the forms of analytic flexibility that make published results unreliable.</p>
+</section>
+</section>
+<section id="sec-model-performance" class="level2" data-number="29.2">
+<h2 data-number="29.2" class="anchored" data-anchor-id="sec-model-performance"><span class="header-section-number">29.2</span> How good is a model?</h2>
+<p>“How good is a model?” hides two questions with different answers: how well does it <em>fit</em> these data, and how well would it <em>predict</em> new data? A model can fit very well and predict badly.</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex <span class="sc">+</span> ui_version, <span class="at">data =</span> engagement)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>r.squared</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.427</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><span class="math inline">\(R^2\)</span> is the share of the variance of the outcome that the model accounts for, on these data: here 43%. It is not the importance of a predictor (<a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>), and it has a problem: adding a predictor never lowers it.</p>
+<section id="more-predictors-higher-r2" class="level3">
+<h3 class="anchored" data-anchor-id="more-predictors-higher-r2">More predictors, higher <span class="math inline">\(R^2\)</span></h3>
+<p>In this simulation, we add to the model from 1 to 30 predictors made of pure noise, random numbers with no relation to anything:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>noise <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="fu">nrow</span>(engagement) <span class="sc">*</span> <span class="dv">30</span>), <span class="fu">nrow</span>(engagement))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>add_noise <span class="ot">&lt;-</span> <span class="cf">function</span>(d, z, j) {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (j <span class="sc">==</span> <span class="dv">0</span>) d <span class="cf">else</span> <span class="fu">bind_cols</span>(d, <span class="fu">as.data.frame</span>(z[, <span class="dv">1</span><span class="sc">:</span>j, <span class="at">drop =</span> <span class="cn">FALSE</span>]))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>noise_formula <span class="ot">&lt;-</span> <span class="cf">function</span>(j) {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reformulate</span>(<span class="fu">c</span>(<span class="st">"consistency"</span>, <span class="st">"sex"</span>, <span class="st">"ui_version"</span>, <span class="cf">if</span> (j <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">paste0</span>(<span class="st">"V"</span>, <span class="dv">1</span><span class="sc">:</span>j)),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>              <span class="st">"engagement"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>r2_noise <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">30</span>, <span class="cf">function</span>(j) {</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(<span class="fu">noise_formula</span>(j), <span class="at">data =</span> <span class="fu">add_noise</span>(engagement, noise, j)))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(j, <span class="st">`</span><span class="at">R²</span><span class="st">`</span> <span class="ot">=</span> s<span class="sc">$</span>r.squared, <span class="st">`</span><span class="at">adjusted R²</span><span class="st">`</span> <span class="ot">=</span> s<span class="sc">$</span>adj.r.squared)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>r2_noise <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>j, <span class="at">names_to =</span> <span class="st">"measure"</span>, <span class="at">values_to =</span> <span class="st">"value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(j, value, <span class="at">colour =</span> measure)) <span class="sc">+</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"pure-noise predictors added to the model"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="model-building_files/figure-html/model-noise-r2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Each added predictor is random numbers, yet <span class="math inline">\(R^2\)</span> rises, from 0.427 to 0.448. The <strong>adjusted <span class="math inline">\(R^2\)</span></strong> corrects <span class="math inline">\(R^2\)</span> with a penalty for each coefficient,</p>
+<p><span class="math display">\[
+R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
+\]</span></p>
+<p>with <span class="math inline">\(n\)</span> observations and <span class="math inline">\(k\)</span> predictors. Noise predictors no longer help it: it goes from 0.424 to 0.423. <code>summary</code> prints both, as <code>Multiple R-squared</code> and <code>Adjusted R-squared</code>.</p>
+</section>
+<section id="change-in-r2" class="level3">
+<h3 class="anchored" data-anchor-id="change-in-r2">Change in <span class="math inline">\(R^2\)</span></h3>
+<p>The change in <span class="math inline">\(R^2\)</span>, <span class="math inline">\(\Delta R^2\)</span>, says how much a predictor, or a group of predictors, adds to a model:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fit_small <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency <span class="sc">+</span> sex, <span class="at">data =</span> engagement)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(fit_small)<span class="sc">$</span>r.squared</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 0.113</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Adding the interface version raises <span class="math inline">\(R^2\)</span> from 0.31 to 0.43: it accounts for 11% more of the variance. The interface × sex interaction of <a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a> adds only 0.007: significant (p = 0.002), but small. <span class="math inline">\(\Delta R^2\)</span> compares <em>nested</em> models, where the larger contains the smaller, with the same outcome and data; its test is the comparison of models with <code>anova</code> (<em>Comparing models</em> below).</p>
+</section>
+<section id="residual-standard-error" class="level3">
+<h3 class="anchored" data-anchor-id="residual-standard-error">Residual standard error</h3>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sigma</span>(fit)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 12.3</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(engagement<span class="sc">$</span>engagement)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 16.2</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>A typical prediction of the model misses by about 12 points; without any predictor, predicting the mean for everyone, it would miss by about 16. The residual standard error, <code>Residual standard error</code> in <code>summary</code> and <code>sigma</code> in R, is in the units of the outcome, so it is often easier to judge than <span class="math inline">\(R^2\)</span>.</p>
+</section>
+<section id="overfitting" class="level3">
+<h3 class="anchored" data-anchor-id="overfitting">Overfitting</h3>
+<p>A model with many predictors learns not only the structure of the data but also the noise of <em>this</em> sample. In this simulation, we fit the model of engagement on only 40 randomly chosen users, add 0 to 20 noise predictors, and compute <span class="math inline">\(R^2\)</span> both on the 40 users and on the 736 users left out, over 200 random splits:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>overfit <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>, <span class="cf">function</span>(i) {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(engagement), <span class="dv">40</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="fu">nrow</span>(engagement) <span class="sc">*</span> <span class="dv">20</span>), <span class="fu">nrow</span>(engagement))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>), <span class="cf">function</span>(j) {</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    d <span class="ot">&lt;-</span> <span class="fu">add_noise</span>(engagement, z, j)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    f <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">noise_formula</span>(j), <span class="at">data =</span> d[idx, ])</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    new <span class="ot">&lt;-</span> d[<span class="sc">-</span>idx, ]</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(f, new)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(j, <span class="st">`</span><span class="at">these 40 users</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">summary</span>(f)<span class="sc">$</span>r.squared,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>           <span class="st">`</span><span class="at">the other users</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((new<span class="sc">$</span>engagement <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>             <span class="fu">sum</span>((new<span class="sc">$</span>engagement <span class="sc">-</span> <span class="fu">mean</span>(new<span class="sc">$</span>engagement))<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(j) <span class="sc">|&gt;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), mean))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>overfit <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>j, <span class="at">names_to =</span> <span class="st">"R² on"</span>, <span class="at">values_to =</span> <span class="st">"r2"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(j, r2, <span class="at">colour =</span> <span class="st">`</span><span class="at">R² on</span><span class="st">`</span>)) <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"pure-noise predictors added (model fitted on 40 users)"</span>, <span class="at">y =</span> <span class="st">"R²"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="model-building_files/figure-html/model-overfitting-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>With more predictors, <span class="math inline">\(R^2\)</span> on the 40 users goes from 0.45 to 0.75, while on the other users it falls from 0.36 to -0.54: below 0, worse than predicting the mean for everyone. This is <strong>overfitting</strong>. It is a central problem in machine learning, where the goal is prediction rather than explanation, and a model is judged by its error on new data. It matters for explanation too: a model that fits its sample too well looks better than it is, its effects are exaggerated and do not replicate (<a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>), and the problem grows with many predictors and few observations (see <em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). <span class="math inline">\(R^2\)</span> on the data used to fit the model is always optimistic.</p>
+</section>
+<section id="aic-and-bic" class="level3">
+<h3 class="anchored" data-anchor-id="aic-and-bic">AIC and BIC</h3>
+<p>The <em>Akaike information criterion</em> (AIC) and the <em>Bayesian information criterion</em> (BIC) measure the fit of a model, through its likelihood, with a penalty for each parameter. Lower is better:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AIC</span>(additive, interaction)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             df  AIC</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; additive     4 6130</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; interaction  5 6123</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">BIC</span>(additive, interaction)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             df  BIC</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; additive     4 6149</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; interaction  5 6146</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Both prefer the model with the interface × sex interaction, AIC by 7.3 and BIC by 2.6. BIC penalizes each parameter more (its penalty grows with <span class="math inline">\(\log n\)</span>), so it prefers simpler models. Their values mean nothing on their own: only the differences between models of the same outcome, fitted on the same data, can be read.</p>
+</section>
+<section id="the-main-measures" class="level3">
+<h3 class="anchored" data-anchor-id="the-main-measures">The main measures</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 36%">
+<col style="width: 22%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>What it says</th>
+<th>Better</th>
+<th>In R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(R^2\)</span></td>
+<td>variance explained, on these data</td>
+<td>higher, but optimistic</td>
+<td><code>summary(fit)</code></td>
+</tr>
+<tr class="even">
+<td>adjusted <span class="math inline">\(R^2\)</span></td>
+<td><span class="math inline">\(R^2\)</span> penalized for each coefficient</td>
+<td>higher</td>
+<td><code>summary(fit)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\Delta R^2\)</span></td>
+<td>what a predictor, or a group, adds</td>
+<td>higher</td>
+<td>difference of two <span class="math inline">\(R^2\)</span></td>
+</tr>
+<tr class="even">
+<td>residual SE (<span class="math inline">\(\sigma\)</span>)</td>
+<td>typical error, in the outcome’s units</td>
+<td>lower</td>
+<td><code>sigma(fit)</code></td>
+</tr>
+<tr class="odd">
+<td>AIC</td>
+<td>fit against complexity</td>
+<td>lower</td>
+<td><code>AIC(m1, m2)</code></td>
+</tr>
+<tr class="even">
+<td>BIC</td>
+<td>the same, with a stronger penalty</td>
+<td>lower</td>
+<td><code>BIC(m1, m2)</code></td>
+</tr>
+<tr class="odd">
+<td>error on new data</td>
+<td>how well the model predicts</td>
+<td>lower</td>
+<td>cross-validation</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>performance</strong> package computes most of them at once, with <code>performance::model_performance(fit)</code>.</p>
+</section>
+</section>
+<section id="sec-model-comparison" class="level2" data-number="29.3">
+<h2 data-number="29.3" class="anchored" data-anchor-id="sec-model-comparison"><span class="header-section-number">29.3</span> Comparing models</h2>
+<p>Model definition says which variables belong in a model. Model comparison then asks, among a few candidate models defined in advance, whether a term improves the model: an interaction, a factor, a group of control variables.</p>
+<section id="testing-a-whole-term" class="level3">
+<h3 class="anchored" data-anchor-id="testing-a-whole-term">Testing a whole term</h3>
+<p>The <code>anova</code> function, applied to two nested models, tests whether the larger one fits significantly better:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(additive, interaction)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: engagement ~ ui_version + sex</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: engagement ~ ui_version * sex</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df    RSS Df Sum of Sq    F Pr(&gt;F)   </span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1    773 121260                            </span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2    772 119819  1      1441 9.28 0.0024 **</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Here the larger model adds one term, the interaction, and the F test, F = 9.28, is the square of the t statistic of the interaction coefficient (3.05). The comparison is more useful when a term has several coefficients, such as a factor with many levels or a group of predictors: it tests them together, which the t tests of <code>summary</code> cannot do. A model therefore has tests at three levels:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 31%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Test</th>
+<th>In R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one coefficient</td>
+<td>t</td>
+<td><code>summary(fit)</code></td>
+</tr>
+<tr class="even">
+<td>one term, or a group of terms</td>
+<td>F, comparing two models</td>
+<td><code>anova(m1, m2)</code></td>
+</tr>
+<tr class="odd">
+<td>the whole model</td>
+<td>F, against the mean alone</td>
+<td>last line of <code>summary(fit)</code></td>
+</tr>
+</tbody>
+</table>
+<p>For generalized linear models the comparison is a likelihood-ratio test, <code>anova(m1, m2, test = "Chisq")</code> (<a href="glm.html#sec-logistic-several-predictors" class="quarto-xref"><span>Section 30.3.2</span></a>).</p>
+</section>
+<section id="aic-to-compare-models" class="level3">
+<h3 class="anchored" data-anchor-id="aic-to-compare-models">AIC, to compare models</h3>
+<p>AIC, unlike <code>anova</code>, can also compare models that are not nested, for example two models with different predictors. Lower is better, but AIC is not a significance test, and small differences (a few units) mean little.</p>
+</section>
+<section id="for-prediction-new-data" class="level3">
+<h3 class="anchored" data-anchor-id="for-prediction-new-data">For prediction, new data</h3>
+<p>If the goal is to predict, none of these measures is enough: judge a model on data it has not seen, with a train/test split (fit the model on part of the data, measure its error on the rest) or cross-validation (repeat the split several times, leaving out a different part each time, and average the errors). This is the territory of machine learning, which this book does not cover.</p>
+</section>
+<section id="a-checklist" class="level3">
+<h3 class="anchored" data-anchor-id="a-checklist">A checklist</h3>
+<ol type="1">
+<li>The question.</li>
+<li>The design.</li>
+<li>One main model, decided in advance, and a few alternatives if they answer real questions.</li>
+<li>Check the assumptions (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>).</li>
+<li>A sensitivity check: for example, the results with and without an influential point, or with an alternative set of control variables.</li>
+<li>Report the estimate, its confidence interval and its size, what you decided, and why.</li>
+</ol>
+</section>
+<section id="sec-stepwise" class="level3">
+<h3 class="anchored" data-anchor-id="sec-stepwise">Why not stepwise selection</h3>
+<p><em>Stepwise selection</em> lets the data choose the predictors. It starts from a model, tries adding or removing each candidate term, keeps the change that most improves a criterion (a p-value or AIC), and repeats until nothing improves. <em>Forward</em> selection starts from an empty model and adds terms, <em>backward</em> selection starts from the full model and drops them, and <em>both</em> does both. It is tempting when there are many candidate predictors and no clear hypothesis, because it looks objective. But each step looks at the data and keeps what looks best, and the p-values of the final model forget all the tests that came before: stepwise selection is an automatic version of the analytic flexibility of <a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 32</span></a>.</p>
+<p>In this simulation, 20 candidate predictors and the outcome are all pure noise, with 100 observations. Forward selection by AIC, with the <code>step</code> function, still builds a model:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>forward <span class="ot">&lt;-</span> <span class="cf">function</span>(X) {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">step</span>(<span class="fu">lm</span>(y <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> X), <span class="at">scope =</span> <span class="fu">formula</span>(<span class="fu">lm</span>(y <span class="sc">~</span> ., <span class="at">data =</span> X)),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">direction =</span> <span class="st">"forward"</span>, <span class="at">trace =</span> <span class="dv">0</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>noise_data <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> k), n, k))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  X<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  X</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">forward</span>(<span class="fu">noise_data</span>(<span class="dv">20</span>))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(st)), <span class="dv">3</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value Pr(&gt;|t|)</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)   -0.085      0.086  -0.997    0.321</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V18            0.226      0.083   2.711    0.008</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V6            -0.251      0.095  -2.641    0.010</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V11            0.162      0.094   1.731    0.087</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V12            0.151      0.080   1.888    0.062</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V20           -0.158      0.097  -1.627    0.107</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; V15            0.115      0.082   1.400    0.165</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>It kept 6 of the 20 noise predictors, 2 of them with p &lt; 0.05, and the model as a whole has p = 0.002. Repeating the simulation 200 times for different numbers of candidates shows how often stepwise selection “finds” at least one significant predictor where there is none:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>ks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>type1 <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">k =</span> ks, <span class="at">share =</span> <span class="fu">map_dbl</span>(ks, \(k) <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">200</span>, {</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">forward</span>(<span class="fu">noise_data</span>(k))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">any</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(s))[<span class="sc">-</span><span class="dv">1</span>, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>}))))</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>type1</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 2</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;       k share</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     5 0.235</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2    10 0.48 </span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    20 0.765</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4    40 0.97</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Instead of the 5% we think we accept, the false-positive rate grows with the number of candidates, to 97% with 40. Stepwise selection has other problems too: the coefficients it keeps are too large (the winners were lucky), their standard errors too small, the selected model changes with small changes in the data, and it is blind to theory, so it can keep a collider or drop a confounder (Whittingham et al., 2006).</p>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>The rest of this subsection is optional.</p>
+</div>
+</div>
+</div>
+<p><strong>A different sample, a different model.</strong> With 3 real predictors among 20, forward selection on 20 bootstrap samples of the same data (samples drawn with replacement) gives a different model almost every time:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">20</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> k), n, k))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(X) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span>k)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>X<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">*</span> X<span class="sc">$</span>x1 <span class="sc">+</span> <span class="fl">0.35</span> <span class="sc">*</span> X<span class="sc">$</span>x2 <span class="sc">+</span> <span class="fl">0.25</span> <span class="sc">*</span> X<span class="sc">$</span>x3 <span class="sc">+</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>sel <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">20</span>, {</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> X[<span class="fu">sample</span>(n, <span class="at">replace =</span> <span class="cn">TRUE</span>), ]</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span>k) <span class="sc">%in%</span> <span class="fu">names</span>(<span class="fu">coef</span>(<span class="fu">forward</span>(b)))</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>}))</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(sel) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span>k)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as_tibble</span>(sel) <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sample =</span> <span class="fu">row_number</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>sample, <span class="at">names_to =</span> <span class="st">"predictor"</span>, <span class="at">values_to =</span> <span class="st">"kept"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">predictor =</span> <span class="fu">factor</span>(predictor, <span class="at">levels =</span> <span class="fu">paste0</span>(<span class="st">"x"</span>, <span class="dv">1</span><span class="sc">:</span>k))) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(predictor, sample, <span class="at">fill =</span> kept)) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"grey90"</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"steelblue"</span>)) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"predictor (x1, x2, x3 are real)"</span>, <span class="at">y =</span> <span class="st">"bootstrap sample"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="model-building_files/figure-html/model-stepwise-instability-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The real predictors are kept almost every time, while the noise ones come and go: the models have from 5 to 17 terms. Stepwise selection is most dangerous with many candidates, a small sample, no hypothesis, the goal of finding effects, and p-values reported as if the model had been planned. It is less dangerous with few candidates chosen by theory, a large sample, the goal of predicting, and a check on new data.</p>
+<p><strong>A narrow exception: normative data.</strong> In clinical neuropsychology, a patient’s test score is compared with the scores of healthy people of the same age, education and sex: a regression on these variables gives the expected score, and the patient’s score is judged against it. The question is narrow. The candidates are few and fixed in advance (age, education, sex); the open question is their form (linear, logarithmic, quadratic, …); and the goal is to predict the expected score, not to interpret the coefficients. Arcara (2024) proposed a procedure for this problem: fit models with all the transformations of the three predictors, run a backward stepwise selection from each, keep the model with the lowest AIC, and drop the terms that are not significant after a Bonferroni correction. Simulations with a known truth, testing the classification of 1,000 new participants for samples of 100 to 700, showed that it works better than the older method of Capitani (1987). It works because the candidates are few and fixed by theory, the goal is prediction, and the procedure was tested by simulation on new data: shown to work <em>for that problem</em>.</p>
+<p>In general, avoid stepwise selection. Decide the model from the question, compare a few candidate models, and, to predict, check the model on new data.</p>
+</section>
+</section>
+<section id="sec-assumptions-fail" class="level2" data-number="29.4">
+<h2 data-number="29.4" class="anchored" data-anchor-id="sec-assumptions-fail"><span class="header-section-number">29.4</span> When the assumptions fail</h2>
+<p>The checks of <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a> and <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a> tell us that something is wrong. Each problem has a remedy:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 40%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>curvature</td>
+<td>a curve in the residuals</td>
+<td>a curved term, a transformation</td>
+</tr>
+<tr class="even">
+<td>unequal spread</td>
+<td>a funnel</td>
+<td>a transformation, robust standard errors</td>
+</tr>
+<tr class="odd">
+<td>non-normal residuals</td>
+<td>a bent QQ plot</td>
+<td>often nothing; or a transformation, or another model</td>
+</tr>
+<tr class="even">
+<td>repeated measures</td>
+<td>(the design)</td>
+<td>averages per participant, mixed-effects models</td>
+</tr>
+<tr class="odd">
+<td>an outcome that is not a continuous number</td>
+<td>0/1, ordered answers, counts</td>
+<td>generalized linear models</td>
+</tr>
+<tr class="even">
+<td>harmful collinearity</td>
+<td>wide confidence intervals, odd signs</td>
+<td>more data, one score, a joint question</td>
+</tr>
+</tbody>
+</table>
+<p>Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.</p>
+<section id="curvature" class="level3">
+<h3 class="anchored" data-anchor-id="curvature">Curvature</h3>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>practice <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">block =</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">200</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> <span class="dv">400</span> <span class="sc">+</span> <span class="dv">300</span> <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span>block <span class="sc">/</span> <span class="dv">4</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="dv">0</span>, <span class="dv">30</span>))</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>fit_line <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>fit_curve <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block <span class="sc">+</span> <span class="fu">I</span>(block<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> practice)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>For the practice curve of <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, a quadratic term, <code>I(block^2)</code>, bends the line; the residuals of the curved model show much less pattern:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice, <span class="at">col =</span> <span class="st">"grey50"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>grid_b <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">block =</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">20</span>, <span class="at">by =</span> <span class="fl">0.2</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_line, grid_b), <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_curve, grid_b), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_curve, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="model-building_files/figure-html/model-curvature-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A transformation of the predictor, such as <code>log(block)</code>, is another option. When no simple form fits, more flexible curves exist, such as splines and generalized additive models (GAMs).</p>
+</section>
+<section id="unequal-spread" class="level3">
+<h3 class="anchored" data-anchor-id="unequal-spread">Unequal spread</h3>
+<p>Reaction times are often right-skewed, with a spread that grows with the mean. In this simulation, the spread is proportional to the mean of each of five conditions:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>spread <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">condition =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">each =</span> <span class="dv">40</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> (<span class="dv">450</span> <span class="sc">+</span> <span class="dv">75</span> <span class="sc">*</span> condition) <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.15</span>)))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>fit_raw <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>fit_log <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(rt) <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_raw), <span class="fu">resid</span>(fit_raw), <span class="at">main =</span> <span class="st">"RT: a funnel"</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_log), <span class="fu">resid</span>(fit_log), <span class="at">main =</span> <span class="st">"log(RT): even"</span>,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="model-building_files/figure-html/model-log-spread-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (<em>Constant spread</em> in <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>).</p>
+</section>
+<section id="non-normal-residuals" class="level3">
+<h3 class="anchored" data-anchor-id="non-normal-residuals">Non-normal residuals</h3>
+<p>With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (<em>Normality of the residuals</em> in <a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.</p>
+</section>
+<section id="repeated-measures" class="level3">
+<h3 class="anchored" data-anchor-id="repeated-measures">Repeated measures</h3>
+<p>Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (<em>Independence</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a> and <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. <em>Mixed-effects models</em> handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the <strong>lme4</strong> package, <code>(1 | user)</code> gives each user their own intercept. For the 30 users of <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a> who each tried both apps:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>within_app <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">sprintf</span>(<span class="st">"u%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), <span class="at">base =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">60</span>, <span class="dv">12</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">crossing</span>(<span class="at">app =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"new"</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"standard"</span>, <span class="st">"new"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">engagement =</span> <span class="fu">round</span>(base <span class="sc">+</span> <span class="fu">ifelse</span>(app <span class="sc">==</span> <span class="st">"new"</span>, <span class="dv">4</span>, <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">4</span>), <span class="dv">1</span>))</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>fit_mixed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(engagement <span class="sc">~</span> app <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> user), <span class="at">data =</span> within_app)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_mixed))</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    58.20      2.600    22.4</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; appnew          5.39      0.979     5.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The estimate is the same as with <code>lm</code>, but the standard error, 0.98, is now close to that of the paired t-test, not to the much larger one of <code>lm</code>. Mixed-effects models are beyond this book; the generalized versions are mentioned in <em>Beyond logistic and Poisson regression</em> (<a href="glm.html" class="quarto-xref"><span>Chapter 30</span></a>).</p>
+</section>
+<section id="the-outcome-is-not-a-continuous-number" class="level3">
+<h3 class="anchored" data-anchor-id="the-outcome-is-not-a-continuous-number">The outcome is not a continuous number</h3>
+<p>Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of <a href="glm.html" class="quarto-xref"><span>Chapter 30</span></a>, with the same formulas, and ordinal regression for Likert items (<a href="glm.html#sec-ordinal-regression" class="quarto-xref"><span>Section 30.3.4</span></a>).</p>
+</section>
+<section id="harmful-collinearity" class="level3">
+<h3 class="anchored" data-anchor-id="harmful-collinearity">Harmful collinearity</h3>
+<p>Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see <em>Multicollinearity</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). Then there are four options:</p>
+<ul>
+<li><strong>more information</strong>: more data, or a design in which the predictors vary separately;</li>
+<li><strong>one score</strong>: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;</li>
+<li><strong>a joint question</strong>: test the predictors together;</li>
+<li><strong>prediction only</strong>: penalized models such as ridge and lasso (see the last section).</li>
+</ul>
+<p>Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2028</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>usage <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">minutes =</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">30</span>, <span class="dv">8</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sessions =</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.25</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.6</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">wellbeing =</span> <span class="dv">40</span> <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> sessions <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">3</span>))</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>fit_none <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> usage)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>fit_both <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> usage)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_none, fit_both)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: wellbeing ~ 1</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: wellbeing ~ minutes + sessions</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df RSS Df Sum of Sq    F  Pr(&gt;F)    </span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     59 716                              </span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     57 474  2       242 14.6 7.8e-06 ***</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Separately, the two coefficients have p = 0.61 and p = 0.26; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.</p>
+<p>A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins &amp; Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.</p>
+</section>
+</section>
+<section id="sec-model-mistakes" class="level2" data-number="29.5">
+<h2 data-number="29.5" class="anchored" data-anchor-id="sec-model-mistakes"><span class="header-section-number">29.5</span> Common mistakes</h2>
+<p>Lewer et al.&nbsp;(2025) reviewed a common kind of study, the search for “factors associated with” an outcome with a multivariable regression, and the mistakes it invites. Here are seven, most of them discussed in this chapter and the previous ones.</p>
+<p><strong>Mistake 1: adding variables “to remove confounds”.</strong> More predictors is not more control: each variable added changes the question the model answers. Consider a simulated study in which a mindfulness app, assigned at random to 300 users, improves sleep, and sleep improves well-being; the app has no direct effect on well-being:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>study <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">app =</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each =</span> <span class="dv">150</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sleep =</span> <span class="dv">6</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> app <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">300</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">wellbeing =</span> <span class="dv">50</span> <span class="sc">+</span> <span class="dv">0</span> <span class="sc">*</span> app <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> sleep <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">300</span>, <span class="dv">0</span>, <span class="dv">6</span>))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fit_total <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> app, <span class="at">data =</span> study)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>fit_sleep <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> app <span class="sc">+</span> sleep, <span class="at">data =</span> study)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Effect of the app</th>
+<th>95% CI</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>wellbeing ~ app</code></td>
+<td style="text-align: right;">5.0</td>
+<td>3.2 to 6.8</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td><code>wellbeing ~ app + sleep</code></td>
+<td style="text-align: right;">0.4</td>
+<td>-1.1 to 2.0</td>
+<td>0.580</td>
+</tr>
+</tbody>
+</table>
+<p>“Controlling for sleep”, the app seems to do nothing. But sleep is <em>how</em> the app works, a mediator: adjusting for it removes the effect we wanted to measure, a false negative. The adjusted model answers another question, the effect of the app not through sleep. This happens in published research: a study found that smoking <em>reduced</em> the risk of dying of covid-19, in a model adjusted for chronic respiratory disease, which smoking causes (Lewer et al., 2025). What an added variable does depends on what it is:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 68%">
+<col style="width: 31%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The added variable is a…</th>
+<th>Adding it…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>confounder</td>
+<td>removes bias: add it</td>
+</tr>
+<tr class="even">
+<td>mediator</td>
+<td>removes part of the effect: a false negative</td>
+</tr>
+<tr class="odd">
+<td>collider</td>
+<td>creates an association: a false positive</td>
+</tr>
+<tr class="even">
+<td>predictor of the outcome only</td>
+<td>is fine, and can make the estimate more precise</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mistake 2: reading every coefficient as an effect.</strong> In <code>lm(wellbeing ~ app + age + sex + education)</code>, only the coefficient of <code>app</code> answers the question. The others are adjustments, not findings: the model was not built to estimate them, and the variables that would be confounders for <em>their</em> effects are not in it. Reading them as effects is called the “table 2 fallacy” (Lewer et al., 2025).</p>
+<p><strong>Mistake 3: fishing among many predictors.</strong> With <span class="math inline">\(k\)</span> candidate predictors, none of them real, the chance that at least one is significant at the 5% level is <span class="math inline">\(1 - 0.95^k\)</span>: 40% with 10 candidates, 64% with 20. Stepwise selection automates the fishing (see <em>Why not stepwise selection</em>).</p>
+<p><strong>Mistake 4: two predictors that say the same thing.</strong> Two questionnaires measuring the same construct, entered together:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>anxiety <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">60</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>quest <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">q1 =</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> <span class="fl">0.25</span>),</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">q2 =</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> <span class="fl">0.25</span>),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> <span class="fl">0.5</span> <span class="sc">*</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The two correlate 0.94. Alone, questionnaire 1 has a coefficient of 0.56 (p &lt; 0.001); together, the coefficients are 0.53 (p = 0.184) and 0.04 (p = 0.923), while the model as a whole has p &lt; 0.001. This is the multicollinearity of <a href="multiple-regression.html#sec-multicollinearity" class="quarto-xref"><span>Section 27.6.8</span></a>: choose one measure, or combine them into one score, decided before seeing the results.</p>
+<p><strong>Mistake 5: reading main effects with an interaction.</strong> In <code>lm(engagement ~ ui_version * sex)</code>, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (<a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>).</p>
+<p><strong>Mistake 6: predicting outside the data.</strong> A line is estimated where there are data; outside that range, it is a guess. The intercept of a model, the prediction at 0 for every predictor, is often such a guess (see <em>Going beyond the range of the data</em> in <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 31.4</span></a>).</p>
+<p><strong>Mistake 7: forgetting the diagnostics.</strong> A small p-value is not a model that fits: one user out of 31 can make a “result” (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>).</p>
+<p><strong>What to do instead</strong> (adapted from Lewer et al., 2025, Box 2):</p>
+<ol type="1">
+<li>one clear question, with one variable of interest;</li>
+<li>the set of control variables decided in advance;</li>
+<li>confounders in; mediators and colliders out;</li>
+<li>a preregistration, with any deviation explained;</li>
+<li>the effect reported with its confidence interval, not as “significant” or “not significant”.</li>
+</ol>
+</section>
+<section id="sec-regression-workflow" class="level2" data-number="29.6">
+<h2 data-number="29.6" class="anchored" data-anchor-id="sec-regression-workflow"><span class="header-section-number">29.6</span> A regression workflow</h2>
+<!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): the list is now in a callout, to make it more visible. -->
+<p>The steps before, during and after a regression, as covered in this part of the book, are summarised in the box below.</p>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A regression workflow in eight steps
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>The question.</strong> What do you want to know? Explanation or prediction sets the rules for every step that follows (<em>The model comes from the question</em>).</li>
+<li><strong>Choose the variables, in advance.</strong> Confounders in, mediators out for the total effect, colliders never; count the coefficients against the sample size (<em>How many observations per coefficient?</em> in <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>).</li>
+<li><strong>Look at the data.</strong> The distribution of each variable, and the relation of each predictor with the outcome.</li>
+<li><strong>Look at the predictors together.</strong> Their correlations: are two of them measuring the same thing?</li>
+<li><strong>Fit</strong> the model decided in advance.</li>
+<li><strong>Plot</strong> the predicted means or the coefficients with their confidence intervals (<em>Showing and reporting a model</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>).</li>
+<li><strong>Check</strong> the residuals, influential points, the VIF, independence (<a href="linear-model-framework.html#sec-diagnostic-plots" class="quarto-xref"><span>Section 26.4</span></a>, <a href="multiple-regression.html#sec-mr-checking" class="quarto-xref"><span>Section 27.6</span></a>). If a check fails, go back and change the model (<em>When the assumptions fail</em>), and report the change.</li>
+<li><strong>Report and interpret</strong> the estimate with its 95% confidence interval, the test, <span class="math inline">\(n\)</span>, <span class="math inline">\(R^2\)</span>, what you checked, and every change to the planned model (<em>A good report</em> in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>; <a href="../interpretation/results-to-conclusions.html" class="quarto-xref"><span>Chapter 31</span></a>).</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="further-reading" class="level2" data-number="29.7">
+<h2 data-number="29.7" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">29.7</span> Further reading</h2>
+<ul>
+<li>G. Arcara (2024), <em>Improving equivalent scores for clinical neuropsychology: a new method for regression model selection</em>, Neurological Sciences, 45(12), 5685–5695, <a href="https://doi.org/10.1007/s10072-024-07806-z" class="uri">https://doi.org/10.1007/s10072-024-07806-z</a>.</li>
+<li>A. Kalnins &amp; K. Praitis Hill (2025), <em>The VIF score. What is it good for? Absolutely nothing</em>, Organizational Research Methods, 28(1), 58–75, <a href="https://doi.org/10.1177/10944281231216381" class="uri">https://doi.org/10.1177/10944281231216381</a>.</li>
+<li>D. Lewer, T. D. Brothers, E. O’Nions &amp; J. Pickavance (2025), <em>“Factors associated with”: problems of using exploratory multivariable regression to identify causal risk factors</em>, BMJ Medicine, 4, e001375, <a href="https://doi.org/10.1136/bmjmed-2025-001375" class="uri">https://doi.org/10.1136/bmjmed-2025-001375</a>. Open access.</li>
+<li>M. J. Whittingham, P. A. Stephens, R. B. Bradbury &amp; R. P. Freckleton (2006), <em>Why do we still use stepwise modelling in ecology and behaviour?</em>, Journal of Animal Ecology, 75(5), 1182–1189, <a href="https://doi.org/10.1111/j.1365-2656.2006.01141.x" class="uri">https://doi.org/10.1111/j.1365-2656.2006.01141.x</a>.</li>
+<li>The references on multicollinearity and sample size in <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a>, in particular Vanhove (2021) and Gregorich et al.&nbsp;(2021).</li>
+</ul>
+</section>
+<section id="exercises" class="level2" data-number="29.8">
+<h2 data-number="29.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">29.8</span> Exercises</h2>
+<p>1. For each pair of variables, say whether the third is a confounder, a mediator, a collider or a moderator, and whether you would add it to a model of the effect of the first on the second: (a) an online training programme and memory scores, with the hours of practice done; (b) screen time and sleep quality, with age; (c) a new interface and the error rate, with the user’s experience, which changes how much the interface helps; (d) talent and attractiveness among actors, with being cast in a film.</p>
+<p>2. Using <code>engagement</code>, fit <code>lm(engagement ~ consistency + sex)</code> and <code>lm(engagement ~ consistency + sex + ui_version + error_rate)</code>. Compare their <span class="math inline">\(R^2\)</span>, adjusted <span class="math inline">\(R^2\)</span>, residual standard error, AIC and BIC, and test the two added predictors together with <code>anova</code>. Which measures agree?</p>
+<p>3. Repeat the overfitting simulation of <em>How good is a model?</em> with 100 users instead of 40. How do the two curves change? What does this say about the number of observations per coefficient?</p>
+<p>4. Run the stepwise simulation with <code>noise_data(20)</code> and 300 observations instead of 100 (change <code>n</code>). Does the false-positive rate go down? Why is stepwise selection still not a good idea for explanation?</p>
+<p>5. In the mindfulness study of <em>Common mistakes</em>, fit <code>lm(sleep ~ app)</code>. Combine its coefficient with the coefficient of <code>sleep</code> in <code>lm(wellbeing ~ app + sleep)</code>: what do you get, and how does it compare with the total effect of the app?</p>
+<p>6. Using the simulated <code>spread</code> data of <em>When the assumptions fail</em>, compare the coefficient of <code>condition</code> in <code>fit_raw</code> and in <code>fit_log</code>. Use <code>exp()</code> to express the second as a percentage change in reaction time per condition. Which is easier to communicate?</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/intro-to-behds\.github\.io\/behdsbook-part-2\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../linear-models/treatment-effect-models.html" class="pagination-link" aria-label="Categorical Predictors and ANOVA">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Categorical Predictors and ANOVA</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../linear-models/glm.html" class="pagination-link" aria-label="Generalized Linear Models">
+        <span class="nav-page-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Generalized Linear Models</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Introduction to Behavioural Data Science, adapted from Rafael A. Irizarry’s Introduction to Data Science</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/model-building.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>This book was built with <a href="https://quarto.org/">Quarto</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

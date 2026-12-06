@@ -489,7 +489,7 @@ exp(cbind(estimate = coef(fit_both), confint(fit_both)))
 
 At the same level of familiarity, time pressure multiplies the odds of a correct answer by about `r round(exp(coef(fit_both))[2], 2)`; at the same level of time pressure, each extra point of familiarity multiplies them by about `r round(exp(coef(fit_both))[3], 2)`. The effect of time pressure is nearly the same as in the model without familiarity, because time pressure was assigned at random and is therefore unrelated to familiarity.
 
-Odds ratios are the standard way to report a logistic regression, but they are hard to communicate. Probabilities are easier. The **emmeans** package, which we used for estimated means in @sec-contrasts, also works with `glm` models; with `type = "response"` it reports the estimated probability of a correct answer in each condition, at the average familiarity:
+Odds ratios are the standard way to report a logistic regression, but they are hard to communicate. Probabilities are easier. The **emmeans** package, which we used for estimated marginal means in @sec-emmeans, also works with `glm` models; with `type = "response"` it reports the estimated probability of a correct answer in each condition, at the average familiarity:
 
 ```{r}
 #| message: false
