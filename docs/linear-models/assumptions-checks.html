@@ -521,21 +521,19 @@ window.Quarto = {
   <li><a href="#independence-comes-from-the-design" id="toc-independence-comes-from-the-design" class="nav-link" data-scroll-target="#independence-comes-from-the-design">Independence comes from the design</a></li>
   <li><a href="#how-many-observations-per-coefficient" id="toc-how-many-observations-per-coefficient" class="nav-link" data-scroll-target="#how-many-observations-per-coefficient">How many observations per coefficient?</a></li>
   <li><a href="#the-predictors-decided-and-measured-in-advance" id="toc-the-predictors-decided-and-measured-in-advance" class="nav-link" data-scroll-target="#the-predictors-decided-and-measured-in-advance">The predictors, decided and measured in advance</a></li>
-  <li><a href="#predictors-measured-with-error" id="toc-predictors-measured-with-error" class="nav-link" data-scroll-target="#predictors-measured-with-error">Predictors measured with error</a></li>
   <li><a href="#the-type-of-outcome" id="toc-the-type-of-outcome" class="nav-link" data-scroll-target="#the-type-of-outcome">The type of outcome</a></li>
   <li><a href="#when-the-data-are-already-there" id="toc-when-the-data-are-already-there" class="nav-link" data-scroll-target="#when-the-data-are-already-there">When the data are already there</a></li>
   </ul></li>
-  <li><a href="#sec-assumption-types" id="toc-sec-assumption-types" class="nav-link" data-scroll-target="#sec-assumption-types"><span class="header-section-number">28.2</span> Not all assumptions are checked the same way</a></li>
-  <li><a href="#sec-diagnostic-plots" id="toc-sec-diagnostic-plots" class="nav-link" data-scroll-target="#sec-diagnostic-plots"><span class="header-section-number">28.3</span> Diagnostic plots with <code>plot(fit)</code></a>
+  <li><a href="#sec-diagnostic-plots" id="toc-sec-diagnostic-plots" class="nav-link" data-scroll-target="#sec-diagnostic-plots"><span class="header-section-number">28.2</span> Diagnostic plots</a>
   <ul class="collapse">
   <li><a href="#linearity" id="toc-linearity" class="nav-link" data-scroll-target="#linearity">Linearity</a></li>
   <li><a href="#normality-of-the-residuals" id="toc-normality-of-the-residuals" class="nav-link" data-scroll-target="#normality-of-the-residuals">Normality of the residuals</a></li>
   <li><a href="#constant-spread" id="toc-constant-spread" class="nav-link" data-scroll-target="#constant-spread">Constant spread</a></li>
   <li><a href="#outliers-leverage-and-influence" id="toc-outliers-leverage-and-influence" class="nav-link" data-scroll-target="#outliers-leverage-and-influence">Outliers, leverage and influence</a></li>
   <li><a href="#what-to-do-with-an-influential-point" id="toc-what-to-do-with-an-influential-point" class="nav-link" data-scroll-target="#what-to-do-with-an-influential-point">What to do with an influential point</a></li>
+  <li><a href="#sec-check-model" id="toc-sec-check-model" class="nav-link" data-scroll-target="#sec-check-model">The performance package</a></li>
   </ul></li>
-  <li><a href="#sec-check-model" id="toc-sec-check-model" class="nav-link" data-scroll-target="#sec-check-model"><span class="header-section-number">28.4</span> The performance package</a></li>
-  <li><a href="#sec-mr-checking" id="toc-sec-mr-checking" class="nav-link" data-scroll-target="#sec-mr-checking"><span class="header-section-number">28.5</span> With several predictors</a>
+  <li><a href="#sec-mr-checking" id="toc-sec-mr-checking" class="nav-link" data-scroll-target="#sec-mr-checking"><span class="header-section-number">28.3</span> Checking multiple regressions</a>
   <ul class="collapse">
   <li><a href="#the-same-plots" id="toc-the-same-plots" class="nav-link" data-scroll-target="#the-same-plots">The same plots</a></li>
   <li><a href="#linearity-one-predictor-at-a-time" id="toc-linearity-one-predictor-at-a-time" class="nav-link" data-scroll-target="#linearity-one-predictor-at-a-time">Linearity, one predictor at a time</a></li>
@@ -543,18 +541,17 @@ window.Quarto = {
   <li><a href="#influence-in-several-dimensions" id="toc-influence-in-several-dimensions" class="nav-link" data-scroll-target="#influence-in-several-dimensions">Influence in several dimensions</a></li>
   <li><a href="#sec-multicollinearity" id="toc-sec-multicollinearity" class="nav-link" data-scroll-target="#sec-multicollinearity">Multicollinearity</a></li>
   </ul></li>
-  <li><a href="#sec-assumptions-fail" id="toc-sec-assumptions-fail" class="nav-link" data-scroll-target="#sec-assumptions-fail"><span class="header-section-number">28.6</span> When the assumptions fail</a>
+  <li><a href="#sec-assumptions-fail" id="toc-sec-assumptions-fail" class="nav-link" data-scroll-target="#sec-assumptions-fail"><span class="header-section-number">28.4</span> When the assumptions fail</a>
   <ul class="collapse">
   <li><a href="#curvature" id="toc-curvature" class="nav-link" data-scroll-target="#curvature">Curvature</a></li>
   <li><a href="#unequal-spread" id="toc-unequal-spread" class="nav-link" data-scroll-target="#unequal-spread">Unequal spread</a></li>
   <li><a href="#non-normal-residuals" id="toc-non-normal-residuals" class="nav-link" data-scroll-target="#non-normal-residuals">Non-normal residuals</a></li>
   <li><a href="#repeated-measures" id="toc-repeated-measures" class="nav-link" data-scroll-target="#repeated-measures">Repeated measures</a></li>
-  <li><a href="#the-outcome-is-not-a-continuous-number" id="toc-the-outcome-is-not-a-continuous-number" class="nav-link" data-scroll-target="#the-outcome-is-not-a-continuous-number">The outcome is not a continuous number</a></li>
   <li><a href="#harmful-collinearity" id="toc-harmful-collinearity" class="nav-link" data-scroll-target="#harmful-collinearity">Harmful collinearity</a></li>
   </ul></li>
-  <li><a href="#sec-checking-routine" id="toc-sec-checking-routine" class="nav-link" data-scroll-target="#sec-checking-routine"><span class="header-section-number">28.7</span> A checking routine</a></li>
-  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">28.8</span> Further reading</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">28.9</span> Exercises</a></li>
+  <li><a href="#sec-checking-routine" id="toc-sec-checking-routine" class="nav-link" data-scroll-target="#sec-checking-routine"><span class="header-section-number">28.5</span> A checking routine</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading"><span class="header-section-number">28.6</span> Further reading</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">28.7</span> Exercises</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/linear-models/assumptions-checks.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/intro-to-behds/behdsbook-part-2/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -581,21 +578,98 @@ window.Quarto = {
 
 
 <p><em>Written for this book by Giorgio Arcara. This chapter is not in Irizarry’s <em>Introduction to Data Science</em>. It brings together, and expands, sections first written for <em>The Linear Model Framework</em>, <em>Multiple Regression</em> and <em>Building and Comparing Models</em>.</em></p>
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter was assembled on 6 December 2026 from sections already reviewed by the instructor in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>, <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> and <a href="model-building.html" class="quarto-xref"><span>Chapter 30</span></a>. The opening section <em>Some checks come before the data</em>, the section <em>Not all assumptions are checked the same way</em>, the section <em>The performance package</em> and the merged <em>A checking routine</em> are new, and not yet reviewed.</p>
-</div>
-</div>
 <!-- 6 Dec 2026 (Claude), at the instructor's request: new chapter. Moved here, with their ids: from linear-model-framework.qmd the subsections of Model diagnostics after "lm() always gives an answer" (Linearity, Normality of the residuals, Constant spread, Outliers, leverage and influence, What to do with an influential point, Independence comes from the design; id sec-diagnostic-plots now on "Diagnostic plots with plot(fit)"), with exercises 15-17; from multiple-regression.qmd the whole of "Checking a multiple regression" (sec-mr-checking, sec-multicollinearity), its Further reading and exercises 4-5; from model-building.qmd "When the assumptions fail" (sec-assumptions-fail) and exercise 6. New: the opening section (checks before the data, at the instructor's request), the four groups of assumptions, the performance package, the merged checking routine. Data and seeds unchanged. To review. -->
-<p>The <code>lm</code> function always gives an answer: coefficients, standard errors and p-values, whether or not the model describes the data (see the pilot study in <a href="linear-model-framework.html#sec-first-checks" class="quarto-xref"><span>Section 26.4</span></a>). How far we can trust that answer depends on the assumptions of the model. This chapter asks which assumptions a linear model makes, which of them can be checked in the data and which must be secured before the data exist, how to check them with the plots of <code>plot()</code> and with the <strong>performance</strong> package, and what to do when a check fails.</p>
+<!-- 6 Dec 2026 (Claude), at the instructor's request: the overview of the kinds of assumptions, with its table, moved to the chapter opening (the section "Not all assumptions are checked the same way", sec-assumption-types, removed); redundancies removed: repeated-measures remedies only in "When the assumptions fail", the two predictor subsections merged, the subsection "The outcome is not a continuous number" removed. -->
+<!-- 6 Dec 2026 (Claude), at the instructor's request: opening figure fig-check-timeline (when each kind of check is made); one section Diagnostic plots, with The performance package as its last subsection; With several predictors renamed Checking multiple regressions, with performance as an alternative; the unequal-spread simulation of When the assumptions fail made stronger; the After fitting part of A checking routine rebuilt as a table with plot(fit) and performance. -->
+<p>Fitting a regression model (e.g., with the <code>lm</code> function) always gives an answer: coefficients, standard errors and p-values, whether or not the model describes the data (see the pilot study in <a href="linear-model-framework.html#sec-first-checks" class="quarto-xref"><span>Section 26.4</span></a>). How far we can trust that answer depends on the assumptions of the model, which are about the errors, estimated by the residuals, not about the raw variables. They are not all of the same kind, and they are not all checked at the same moment. Some are <strong>ensured by the design</strong>, before any data exist: independence, and enough observations for the coefficients we plan to estimate. Some are <strong>part of the model we choose</strong>: the right predictors, measured well, with no missing interaction. They come from the question and from the measures, and the data can test them only against another model, or not at all. Some are <strong>checked in the residuals</strong> after fitting: linearity, constant spread, normal errors. Finally, a few things we check are not assumptions but <strong>properties of the data</strong>: points that drive the whole result, and predictors that carry the same information. A model with a missing confounder, or with repeated measures treated as independent, can have perfect residual plots. This is why the chapter starts with what must be settled before collecting data. The table sums up the four kinds, with the section where each is checked:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 30%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>What</th>
+<th>If it fails</th>
+<th>How we find out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ensured by the design</td>
+<td>independence</td>
+<td>standard errors, p-values, confidence intervals</td>
+<td>the design, not a plot (<a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>enough observations per coefficient</td>
+<td>precision; an overfitted model</td>
+<td>counting coefficients before collecting (<a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>part of the model</td>
+<td>the right predictors, measured well</td>
+<td>the coefficients: bias, residual confounding</td>
+<td>the question and the reliability of the measures (<a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>additivity (no missing interaction)</td>
+<td>the coefficients</td>
+<td>only against a model with the interaction (<a href="#sec-mr-checking" class="quarto-xref"><span>Section 28.3</span></a>)</td>
+</tr>
+<tr class="odd">
+<td>checked in the residuals</td>
+<td>linearity</td>
+<td>the coefficients: a line is the wrong summary</td>
+<td>residuals vs fitted (<a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 28.2</span></a>); component + residual plots (<a href="#sec-mr-checking" class="quarto-xref"><span>Section 28.3</span></a>)</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>constant spread</td>
+<td>standard errors, p-values, confidence intervals</td>
+<td>scale-location plot (<a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 28.2</span></a>)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>normal errors</td>
+<td>p-values and intervals in small samples; prediction intervals</td>
+<td>QQ plot of the residuals (<a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 28.2</span></a>)</td>
+</tr>
+<tr class="even">
+<td>properties of the data</td>
+<td>influential points</td>
+<td>the result can depend on one person</td>
+<td>Cook’s distance (<a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 28.2</span></a>)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>multicollinearity</td>
+<td>precision of single coefficients</td>
+<td>VIF, read with care (<a href="#sec-multicollinearity" class="quarto-xref"><span>Section 28.3.5</span></a>)</td>
+</tr>
+</tbody>
+</table>
+<p>The table says what each assumption protects and how we find out. <a href="#fig-check-timeline" class="quarto-xref">Figure&nbsp;<span>28.1</span></a> adds when each check is made, and with which tool: half of them come before any data exist.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-check-timeline" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-check-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="assumptions-checks_files/figure-html/fig-check-timeline-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-check-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxes on the left are settled when the study is planned, before data collection; those on the right are checked after the model is fitted.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>plot(fit)</code> and the <strong>performance</strong> package (<a href="#sec-check-model" class="quarto-xref"><span>Section 28.2.6</span></a>) draw the plots for the residuals and the data; <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.4</span></a> says what to do when a check fails, and <a href="#sec-checking-routine" class="quarto-xref"><span>Section 28.5</span></a> puts all the checks in order.</p>
 <p>We use the engagement data of the previous chapters, and the model with one predictor of <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>engagement <span class="ot">&lt;-</span> app_engagement_experiment <span class="sc">|&gt;</span></span>
@@ -607,11 +681,11 @@ Draft
 </div>
 <section id="sec-checks-before-data" class="level2" data-number="28.1">
 <h2 data-number="28.1" class="anchored" data-anchor-id="sec-checks-before-data"><span class="header-section-number">28.1</span> Some checks come before the data</h2>
-<p>Checking a model is often seen as something we do after fitting it. But several of the conditions that matter most are settled when the study is planned, and no plot of the residuals can repair them afterwards. They can, and should, be dealt with <strong>before the data are collected</strong>. A study designed with the model in mind avoids problems that later have no good solution. For example, data collected to compare two groups may simply not be enough to fit, satisfactorily, a model with many predictors.</p>
+<p>Four things are settled when the study is planned: independence, the number of observations, the predictors and how they are measured, and the type of outcome. They can, and should, be dealt with <strong>before the data are collected</strong>, because afterwards no analysis can fully repair them. For example, data collected to compare two groups may not be enough to fit a model with many predictors satisfactorily.</p>
 <section id="independence-comes-from-the-design" class="level3">
 <h3 class="anchored" data-anchor-id="independence-comes-from-the-design">Independence comes from the design</h3>
-<p>The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and <code>lm</code> treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the <em>Basic Statistics</em> part, and, more generally, <em>mixed-effects models</em>, which this book only introduces briefly (<em>Repeated measures</em> in <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.6</span></a>; see also within-subjects designs in <a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>).</p>
-<p>More predictors do not fix repeated measures. In this simulation, 30 users each tried <em>both</em> apps, so the data have 60 rows but only 30 users:</p>
+<p>The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and <code>lm</code> treats them as more information than they are: the standard errors are too small. What to do with repeated measures is in <em>Repeated measures</em> (<a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.4</span></a>); see also within-subjects designs in <a href="../behav/experimental-designs.html" class="quarto-xref"><span>Chapter 4</span></a>.</p>
+<p>In this simulation, 30 users each tried <em>both</em> apps, so the data have 60 rows but only 30 users:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>within_app <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">user =</span> <span class="fu">sprintf</span>(<span class="st">"u%02d"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>), <span class="at">base =</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="dv">60</span>, <span class="dv">12</span>)) <span class="sc">|&gt;</span></span>
@@ -646,39 +720,69 @@ Draft
 </tr>
 </tbody>
 </table>
-<p>The two rows of a user are not independent: people who are engaged with one app are engaged with the other. <code>lm</code> gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users. Use a paired test or a repeated-measures ANOVA (<a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a>, <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>); mixed-effects models extend regression to repeated measures, and are beyond this book.</p>
+<p>The two rows of a user are not independent: people who are engaged with one app are engaged with the other. <code>lm</code> gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users.</p>
 </section>
 <section id="how-many-observations-per-coefficient" class="level3">
 <h3 class="anchored" data-anchor-id="how-many-observations-per-coefficient">How many observations per coefficient?</h3>
-<p>A model with many predictors needs many observations, and how many is decided when the study is planned (see also <a href="../basic-stats/power.html" class="quarto-xref"><span>Chapter 23</span></a>). Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits <em>this</em> sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population <span class="math inline">\(R^2\)</span> of 0.29), and we vary the number of observations per predictor, with 500 samples for each:</p>
+<p>A model with many predictors needs many observations, and how many is decided when the study is planned (see also <a href="../basic-stats/power.html" class="quarto-xref"><span>Chapter 23</span></a>). Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits <em>this</em> sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population <span class="math inline">\(R^2\)</span> of 0.29). One simulated study:</p>
+<ol type="1">
+<li>draws <span class="math inline">\(n\)</span> people, with 10 predictor values each, and computes their outcome from the true slopes plus random error;</li>
+<li>fits <code>lm</code> with all 10 predictors;</li>
+<li>draws 2000 new people from the same population and predicts their outcome with the fitted coefficients, to see how well the model works beyond its own sample;</li>
+<li>keeps four numbers: <span class="math inline">\(R^2\)</span> on its own data, the adjusted <span class="math inline">\(R^2\)</span>, <span class="math inline">\(R^2\)</span> on the new people, and the width of the 95% confidence interval of the first slope.</li>
+</ol>
+<p>We repeat the study 500 times for each number of observations per predictor (2, 5, 10, 20 and 50), and average:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>k_sim <span class="ot">&lt;-</span> <span class="dv">10</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>spv_sim <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>), <span class="cf">function</span>(spv) <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) {</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> k_sim <span class="sc">*</span> spv</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> k_sim), n)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.2</span>, k_sim)) <span class="sc">+</span> <span class="fu">rnorm</span>(n)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> X)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  X_new <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2000</span> <span class="sc">*</span> k_sim), <span class="dv">2000</span>)</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  y_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(X_new <span class="sc">%*%</span> <span class="fu">rep</span>(<span class="fl">0.2</span>, k_sim)) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2000</span>)</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  p_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X_new) <span class="sc">%*%</span> <span class="fu">coef</span>(f))</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(spv, <span class="at">r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>r.squared, <span class="at">adj_r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>adj.r.squared,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">r2_new =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> p_new)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> <span class="fu">mean</span>(y_new))<span class="sc">^</span><span class="dv">2</span>),</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">ci_width =</span> <span class="fu">diff</span>(<span class="fu">confint</span>(f)[<span class="dv">2</span>, ]))</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>})) <span class="sc">|&gt;</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(spv) <span class="sc">|&gt;</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), mean))</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>spv_sim</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 5</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     spv    r2 adj_r2  r2_new ci_width</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     2 0.656  0.275 -0.713     1.52 </span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     5 0.428  0.281  0.0792    0.644</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    10 0.353  0.280  0.197     0.421</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4    20 0.322  0.286  0.242     0.288</span></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5    50 0.301  0.287  0.269     0.177</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>k_sim <span class="ot">&lt;-</span> <span class="dv">10</span>                <span class="co"># number of predictors</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>true_b <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fl">0.2</span>, k_sim)  <span class="co"># the true slope of each predictor</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># One simulated study, with `spv` observations per predictor</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>one_study <span class="ot">&lt;-</span> <span class="cf">function</span>(spv) {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. the data: n people (rows) x 10 predictors (columns)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> k_sim <span class="sc">*</span> spv</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(n <span class="sc">*</span> k_sim), n)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># outcome: each predictor times its slope, summed (%*%), plus random error;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># %*% gives a one-column matrix, and drop() turns it into a vector</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">drop</span>(X <span class="sc">%*%</span> true_b) <span class="sc">+</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. the model, with the 10 columns of X as predictors</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  f <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> X)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. 2000 new people from the same population, and the model's predictions</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    for them: intercept + each slope times its predictor</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  X_new <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(<span class="dv">2000</span> <span class="sc">*</span> k_sim), <span class="dv">2000</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  y_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(X_new <span class="sc">%*%</span> true_b) <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2000</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  p_new <span class="ot">&lt;-</span> <span class="fu">drop</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, X_new) <span class="sc">%*%</span> <span class="fu">coef</span>(f)) <span class="co"># the predictions</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. the four numbers we keep</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(spv,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>r.squared,          <span class="co"># R^2 on the study's own data</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">adj_r2 =</span> <span class="fu">summary</span>(f)<span class="sc">$</span>adj.r.squared,  <span class="co"># adjusted R^2</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>         <span class="co"># R^2 on the new people: 1 - (model's errors / errors of the mean)</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>         <span class="at">r2_new =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> p_new)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">sum</span>((y_new <span class="sc">-</span> <span class="fu">mean</span>(y_new))<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>         <span class="co"># width of the 95% confidence interval of the first slope</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">ci_width =</span> <span class="fu">diff</span>(<span class="fu">confint</span>(f)[<span class="dv">2</span>, ]))</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co"># simulate 500 studies for each number of observations per predictor, then the averages</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="co"># map_dfr is used to generate all the results for several values of spv</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>spv_sim <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>), <span class="cf">function</span>(spv)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) <span class="fu">one_study</span>(spv))) <span class="sc">|&gt;</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(spv) <span class="sc">|&gt;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), mean))</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>spv_sim</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 5</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     spv    r2 adj_r2  r2_new ci_width</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     2 0.656  0.275 -0.713     1.52 </span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     5 0.428  0.281  0.0792    0.644</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 3    10 0.353  0.280  0.197     0.421</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 4    20 0.322  0.286  0.242     0.288</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 5    50 0.301  0.287  0.269     0.177</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>With 2 observations per predictor, the <span class="math inline">\(R^2\)</span> on these data is 0.66, far above the true 0.29, and on new data it is -0.71: worse than predicting the mean for everyone. The confidence interval of one slope is 1.52 wide, against 0.18 with 50 per predictor. The adjusted <span class="math inline">\(R^2\)</span> stays close to the truth throughout (about 0.28), and <a href="model-building.html#sec-model-performance" class="quarto-xref"><span>Section 30.2</span></a> explains why.</p>
+<p>Each row averages 500 studies, and the columns are the four numbers of step 4. With 2 observations per predictor, the <span class="math inline">\(R^2\)</span> on these data is 0.66, far above the true 0.29, and on new data it is -0.71: worse than predicting the mean for everyone. The confidence interval of one slope is 1.52 wide, against 0.18 with 50 per predictor. The adjusted <span class="math inline">\(R^2\)</span> stays close to the truth throughout (about 0.28), and <a href="model-building.html#sec-model-performance" class="quarto-xref"><span>Section 30.2</span></a> explains why.</p>
 <p>There is no single rule, but several guides:</p>
 <ul>
 <li>with about <strong>2</strong> observations per coefficient, the slopes and their confidence intervals are still honest, but very wide, and <span class="math inline">\(R^2\)</span> is inflated (Austin &amp; Steyerberg, 2015);</li>
@@ -686,15 +790,12 @@ Draft
 <li>to test each predictor, <span class="math inline">\(n \geq 104 + k\)</span>; to test the model as a whole, <span class="math inline">\(n \geq 50 + 8k\)</span>, with <span class="math inline">\(k\)</span> the number of predictors (Green, 1991);</li>
 <li>for a model built to predict, compute the sample size from the expected <span class="math inline">\(R^2\)</span> and the number of coefficients (Riley et al., 2019).</li>
 </ul>
-<p>Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1. Decide the model, and so the number of coefficients, before collecting the data.</p>
+<p>Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1.</p>
 </section>
 <section id="the-predictors-decided-and-measured-in-advance" class="level3">
 <h3 class="anchored" data-anchor-id="the-predictors-decided-and-measured-in-advance">The predictors, decided and measured in advance</h3>
-<p>Which predictors enter the model, and which role each plays, is a decision about the question, not about the data: confounders in, mediators out for the total effect, colliders never (see <em>What can a further variable be?</em> in <a href="model-building.html#sec-model-definition" class="quarto-xref"><span>Section 30.1</span></a>). The same goes for the interactions we want to test. Written down before the data are seen, for example in a preregistration (<em>What helps</em> in <a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 33</span></a>), these choices also protect the results from the flexibility of trying models until one works. The predictors must also be measured well, as the next subsection shows.</p>
-</section>
-<section id="predictors-measured-with-error" class="level3">
-<h3 class="anchored" data-anchor-id="predictors-measured-with-error">Predictors measured with error</h3>
-<p>Adjusting for a confounder works only as well as the confounder is measured. In this simulation, <code>x</code> has <strong>no</strong> effect on <code>y</code>; a confounder drives both, and we observe it with error:</p>
+<p>Which predictors enter the model, and which role each plays, is a decision about the question, not about the data: confounders in, mediators out for the total effect, colliders never (see <em>What can a further variable be?</em> in <a href="model-building.html#sec-model-definition" class="quarto-xref"><span>Section 30.1</span></a>). The same goes for the interactions we want to test. Written down before the data are seen, for example in a preregistration (<em>What helps</em> in <a href="../interpretation/credible-evidence.html" class="quarto-xref"><span>Chapter 33</span></a>), these choices also protect the results from the flexibility of trying models until one works.</p>
+<p>The predictors must also be measured well: adjusting for a confounder works only as well as the confounder is measured. In this simulation, <code>x</code> has <strong>no</strong> effect on <code>y</code>; a confounder drives both, and we observe it with error:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>me <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">conf =</span> <span class="fu">rnorm</span>(<span class="dv">500</span>)) <span class="sc">|&gt;</span></span>
@@ -732,98 +833,15 @@ Draft
 </section>
 <section id="the-type-of-outcome" class="level3">
 <h3 class="anchored" data-anchor-id="the-type-of-outcome">The type of outcome</h3>
-<p>What kind of number the outcome is, is also known in advance. A continuous score suits a linear model; a right-or-wrong answer, an ordered Likert answer or a count of errors needs a model made for it (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>). Choosing the outcome measure, and the model that goes with it, is part of the plan.</p>
+<p>The type of outcome is also known in advance. A continuous score suits a linear model; a right-or-wrong answer, an ordered Likert answer or a count of errors needs a model made for it (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>). Choosing the outcome measure, and the model that goes with it, is part of the plan.</p>
 </section>
 <section id="when-the-data-are-already-there" class="level3">
 <h3 class="anchored" data-anchor-id="when-the-data-are-already-there">When the data are already there</h3>
-<p>If the data were collected without this planning, some problems can still be handled: repeated measures with averages per participant or a mixed-effects model (<em>Repeated measures</em> in <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.6</span></a>), too many predictors for the sample with a smaller model decided by the question and reported as such. Others, such as an unmeasured confounder or an unreliable measure, cannot be fixed by any analysis, and must be reported as limits. The rest of this chapter checks what is left: how the data turned out.</p>
+<p>If the data were collected without this planning, some problems can still be handled with the remedies of <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.4</span></a>; others, such as an unmeasured confounder or an unreliable measure, cannot be fixed by any analysis, and must be reported as limits. The rest of this chapter checks what is left: how the data turned out.</p>
 </section>
 </section>
-<section id="sec-assumption-types" class="level2" data-number="28.2">
-<h2 data-number="28.2" class="anchored" data-anchor-id="sec-assumption-types"><span class="header-section-number">28.2</span> Not all assumptions are checked the same way</h2>
-<p>The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. They are not all of the same kind. Some can be checked empirically, in the residuals; some are part of the model we chose, and can be tested only against another model, or not at all; some must be ensured by the design; and a few things we check are not assumptions at all, but properties of the data:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 14%">
-<col style="width: 12%">
-<col style="width: 36%">
-<col style="width: 36%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Group</th>
-<th>What</th>
-<th>What goes wrong</th>
-<th>How we find out</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>checked in the residuals</td>
-<td>linearity</td>
-<td>the coefficients: a line is the wrong summary</td>
-<td>residuals vs fitted; component + residual plots</td>
-</tr>
-<tr class="even">
-<td></td>
-<td>constant spread</td>
-<td>standard errors, p-values, confidence intervals</td>
-<td>scale-location plot</td>
-</tr>
-<tr class="odd">
-<td></td>
-<td>normal errors</td>
-<td>p-values and intervals in small samples; prediction intervals</td>
-<td>QQ plot of the residuals</td>
-</tr>
-<tr class="even">
-<td>part of the model</td>
-<td>additivity (no missing interaction)</td>
-<td>the coefficients</td>
-<td>only against a model with the interaction</td>
-</tr>
-<tr class="odd">
-<td></td>
-<td>the right predictors</td>
-<td>the coefficients: bias</td>
-<td>the question and the design, not the data</td>
-</tr>
-<tr class="even">
-<td></td>
-<td>predictors measured without error</td>
-<td>the coefficients: residual confounding</td>
-<td>the reliability of the measures</td>
-</tr>
-<tr class="odd">
-<td>ensured by the design</td>
-<td>independence</td>
-<td>standard errors, p-values, confidence intervals</td>
-<td>the design, not a plot</td>
-</tr>
-<tr class="even">
-<td></td>
-<td>enough observations per coefficient</td>
-<td>precision; an overfitted model</td>
-<td>counting coefficients before collecting</td>
-</tr>
-<tr class="odd">
-<td>properties of the data</td>
-<td>influential points</td>
-<td>the whole result can depend on one person</td>
-<td>Cook’s distance</td>
-</tr>
-<tr class="even">
-<td></td>
-<td>multicollinearity</td>
-<td>precision of single coefficients</td>
-<td>VIF, read with care</td>
-</tr>
-</tbody>
-</table>
-<p>The first group is what the diagnostic plots are for. The second and third are settled by the question and the design (<a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>): a model with a missing confounder, or with repeated measures treated as independent, can have perfect residual plots. Additivity sits between the two: we can test it, but only by fitting the alternative, the interaction, that we chose to consider.</p>
-</section>
-<section id="sec-diagnostic-plots" class="level2" data-number="28.3">
-<h2 data-number="28.3" class="anchored" data-anchor-id="sec-diagnostic-plots"><span class="header-section-number">28.3</span> Diagnostic plots with <code>plot(fit)</code></h2>
+<section id="sec-diagnostic-plots" class="level2" data-number="28.2">
+<h2 data-number="28.2" class="anchored" data-anchor-id="sec-diagnostic-plots"><span class="header-section-number">28.2</span> Diagnostic plots</h2>
 <p>Applied to an <code>lm</code> fit, <code>plot()</code> draws the diagnostic plots, each made for one assumption: residuals against fitted values for linearity (<code>which = 1</code>), the QQ plot of the residuals for normality (<code>which = 2</code>), the scale-location plot for constant spread (<code>which = 3</code>), and residuals against leverage for influence (<code>which = 5</code>). For the engagement model:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
@@ -836,7 +854,7 @@ Draft
 </div>
 </div>
 </div>
-<p>We now look at each plot in turn, with examples in which the assumption fails.</p>
+<p>We now look at each plot in turn, with examples in which the assumption fails. The last subsection shows the <strong>performance</strong> package, which draws all these checks in one call.</p>
 <section id="linearity" class="level3">
 <h3 class="anchored" data-anchor-id="linearity">Linearity</h3>
 <p>A line can fit the data significantly and still be the wrong model. Reaction times drop fast with practice and then level off. Here is a simulated practice curve, 200 trials spread over 20 practice blocks:</p>
@@ -862,7 +880,7 @@ Draft
 <section id="normality-of-the-residuals" class="level3">
 <h3 class="anchored" data-anchor-id="normality-of-the-residuals">Normality of the residuals</h3>
 <p>The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that <code>plot(fit)</code> draws above (QQ plots are explained in <a href="../summaries/comparing-groups.html#sec-qqplots" class="quarto-xref"><span>Section 9.2</span></a>), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.</p>
-<p>How much does it matter? Less than it seems. With 776 users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of <em>LSE are random variables</em> in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.</p>
+<p>This matters less than it seems. With 776 users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of <em>LSE are random variables</em> in <a href="linear-model-framework.html" class="quarto-xref"><span>Chapter 26</span></a>. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.</p>
 <p>Formal tests of normality, such as the Shapiro–Wilk test (<code>shapiro.test</code>), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is -0.03, practically symmetric, but the Shapiro–Wilk test gives p = 2e-08, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>).</p>
 </section>
 <section id="constant-spread" class="level3">
@@ -939,9 +957,8 @@ Draft
 <li>Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in <a href="../behav/research-ethics.html" class="quarto-xref"><span>Chapter 3</span></a> and <a href="../interpretation/credible-evidence.html#sec-replication-crisis" class="quarto-xref"><span>Section 33.2</span></a>.</li>
 </ol>
 </section>
-</section>
-<section id="sec-check-model" class="level2" data-number="28.4">
-<h2 data-number="28.4" class="anchored" data-anchor-id="sec-check-model"><span class="header-section-number">28.4</span> The performance package</h2>
+<section id="sec-check-model" class="level3">
+<h3 class="anchored" data-anchor-id="sec-check-model">The performance package</h3>
 <p>The <strong>performance</strong> package draws the same checks in one call, each panel with a subtitle that says what to look for (the plots need the <strong>see</strong> package too):</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(performance)</span>
@@ -957,16 +974,18 @@ Draft
 <p>Four of the panels are the plots of <code>plot(fit)</code> in another style: <em>Linearity</em> is residuals vs fitted, <em>Homogeneity of Variance</em> the scale-location plot, <em>Influential Observations</em> residuals vs leverage, with the most influential points labelled by their row number. <em>Normality of Residuals</em> is a QQ plot turned flat: it shows how far each residual is from the line of the usual QQ plot, so the dots should lie along the horizontal line. The new panel, <em>Posterior Predictive Check</em>, compares the distribution of the outcome (green) with outcomes simulated from the model (blue): here the model predicts a symmetric distribution, while engagement is skewed to the right. With several predictors, <code>check_model</code> adds a panel of VIFs (<em>Multicollinearity</em> below).</p>
 <p>The package also has formal tests, such as <code>check_normality(fit)</code> and <code>check_heteroscedasticity(fit)</code>. For the engagement model, both print a warning, with p-values of 8e-09 and 7e-05. With 776 users, they flag departures that the plots show to be small, for the reason seen with the Shapiro–Wilk test: they answer the wrong question. Use the plots, and the formal tests at most as a pointer to look again.</p>
 </section>
-<section id="sec-mr-checking" class="level2" data-number="28.5">
-<h2 data-number="28.5" class="anchored" data-anchor-id="sec-mr-checking"><span class="header-section-number">28.5</span> With several predictors</h2>
+</section>
+<section id="sec-mr-checking" class="level2" data-number="28.3">
+<h2 data-number="28.3" class="anchored" data-anchor-id="sec-mr-checking"><span class="header-section-number">28.3</span> Checking multiple regressions</h2>
 <p>With more predictors, the assumptions of the residuals still apply: linearity, constant spread, roughly normal errors. Several predictors add new things to check:</p>
 <ul>
-<li><strong>linearity for each predictor</strong>, not only overall;</li>
-<li><strong>additivity</strong>: that the effects add up, with no missing interaction;</li>
-<li><strong>influence in several dimensions</strong>: a point can be unusual in the combination of its predictors;</li>
-<li><strong>predictors that are not (almost) the same</strong>, the problem called <em>multicollinearity</em>.</li>
+<li>linearity for each predictor, not only overall;</li>
+<li>additivity: that the effects add up, with no missing interaction;</li>
+<li>influence in several dimensions: a point can be unusual in the combination of its predictors;</li>
+<li>predictors that are not (almost) the same, the problem called <em>multicollinearity</em>.</li>
 </ul>
 <p>Two more, predictors measured well and enough data for the number of coefficients, are decided before the data (<a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>).</p>
+<p>The tools are those of <a href="#sec-diagnostic-plots" class="quarto-xref"><span>Section 28.2</span></a>: <code>plot(fit)</code> and the extra plots below or, as an alternative, <code>check_model()</code> of the <strong>performance</strong> package (<a href="#sec-check-model" class="quarto-xref"><span>Section 28.2.6</span></a>), which with several predictors adds a <em>Collinearity</em> panel.</p>
 <section id="the-same-plots" class="level3">
 <h3 class="anchored" data-anchor-id="the-same-plots">The same plots</h3>
 <p>We check a model with four predictors:</p>
@@ -985,7 +1004,7 @@ Draft
 </div>
 </div>
 </div>
-<p>The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness -0.03). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; <em>Constant spread</em> above shows robust standard errors, and <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.6</span></a> what else to do when an assumption fails.</p>
+<p>The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness -0.03). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; <em>Constant spread</em> above shows robust standard errors, and <a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.4</span></a> what else to do when an assumption fails. <code>check_model(fit_real)</code> draws the same checks in one call.</p>
 </section>
 <section id="linearity-one-predictor-at-a-time" class="level3">
 <h3 class="anchored" data-anchor-id="linearity-one-predictor-at-a-time">Linearity, one predictor at a time</h3>
@@ -1075,7 +1094,7 @@ Draft
 </div>
 </div>
 </div>
-<p>The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is 0.34 (the other 60 users at most 0.15), and, since their outcome is also off the plane, their Cook’s distance is 2.19 (the others at most 0.11). Leverage and Cook’s distance (<em>Outliers, leverage and influence</em> above) are computed from all the predictors together, so <code>plot(fit, which = 5)</code> finds such users even when no plot of one predictor at a time shows them.</p>
+<p>The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is 0.34 (the other 60 users at most 0.15), and, since their outcome is also off the plane, their Cook’s distance is 2.19 (the others at most 0.11). Leverage and Cook’s distance (<em>Outliers, leverage and influence</em> above) are computed from all the predictors together, so <code>plot(fit, which = 5)</code> finds such users even when no plot of one predictor at a time shows them, and so does the <em>Influential Observations</em> panel of <code>check_model()</code>. <code>performance::check_outliers(fit)</code> lists the points with a large Cook’s distance.</p>
 </section>
 <section id="sec-multicollinearity" class="level3">
 <h3 class="anchored" data-anchor-id="sec-multicollinearity">Multicollinearity</h3>
@@ -1206,12 +1225,12 @@ Draft
 <li><strong>Dropping a predictor because of its VIF changes the question</strong>, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.</li>
 <li><strong>Factors and interactions</strong>: for a factor, read the generalised VIF that <code>car::vif</code> reports; interaction terms raise the VIF by construction (Fox &amp; Monette, 1992).</li>
 </ol>
-<p><strong>What to do instead.</strong> The question decides, not the VIF. For <em>explanation</em>, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure <em>the same construct twice</em> (two questionnaires of the same thing, <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), combine them into one score, decided before seeing the results. For <em>prediction</em>, there is nothing to fix.</p>
+<p><strong>What to do instead.</strong> What to do depends on the question. For <em>explanation</em>, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure <em>the same construct twice</em> (two questionnaires of the same thing, <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), combine them into one score, decided before seeing the results. For <em>prediction</em>, there is nothing to fix.</p>
 </section>
 </section>
-<section id="sec-assumptions-fail" class="level2" data-number="28.6">
-<h2 data-number="28.6" class="anchored" data-anchor-id="sec-assumptions-fail"><span class="header-section-number">28.6</span> When the assumptions fail</h2>
-<p>The checks of this chapter tell us that something is wrong. Each problem has a remedy:</p>
+<section id="sec-assumptions-fail" class="level2" data-number="28.4">
+<h2 data-number="28.4" class="anchored" data-anchor-id="sec-assumptions-fail"><span class="header-section-number">28.4</span> When the assumptions fail</h2>
+<p>The checks of this chapter tell us when something is wrong. Each problem has its usual remedies:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1289,7 +1308,7 @@ Draft
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>spread <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">condition =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">each =</span> <span class="dv">40</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> (<span class="dv">450</span> <span class="sc">+</span> <span class="dv">75</span> <span class="sc">*</span> condition) <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.15</span>)))</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> (<span class="dv">300</span> <span class="sc">+</span> <span class="dv">250</span> <span class="sc">*</span> condition) <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.35</span>)))</span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>fit_raw <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span>
 <span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>fit_log <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(rt) <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
@@ -1325,13 +1344,9 @@ Draft
 </div>
 <p>The estimate is the same as with <code>lm</code>, but the standard error, 0.98, is now close to that of the paired t-test, not to the much larger one of <code>lm</code>. Mixed-effects models are beyond this book; the generalized versions are mentioned in <em>Beyond logistic and Poisson regression</em> (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>).</p>
 </section>
-<section id="the-outcome-is-not-a-continuous-number" class="level3">
-<h3 class="anchored" data-anchor-id="the-outcome-is-not-a-continuous-number">The outcome is not a continuous number</h3>
-<p>Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of <a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>, with the same formulas, and ordinal regression for Likert items (<a href="glm.html#sec-ordinal-regression" class="quarto-xref"><span>Section 31.3.4</span></a>).</p>
-</section>
 <section id="harmful-collinearity" class="level3">
 <h3 class="anchored" data-anchor-id="harmful-collinearity">Harmful collinearity</h3>
-<p>Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see <a href="#sec-multicollinearity" class="quarto-xref"><span>Section 28.5.5</span></a>). Then there are four options:</p>
+<p>Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see <a href="#sec-multicollinearity" class="quarto-xref"><span>Section 28.3.5</span></a>). Then there are four options:</p>
 <ul>
 <li><strong>more information</strong>: more data, or a design in which the predictors vary separately;</li>
 <li><strong>one score</strong>: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;</li>
@@ -1353,33 +1368,80 @@ Draft
 <span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Separately, the two coefficients have p = 0.61 and p = 0.26; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.</p>
-<p>A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins &amp; Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.</p>
+<p>A low VIF does not mean the model is fine, either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins &amp; Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.</p>
 </section>
 </section>
-<section id="sec-checking-routine" class="level2" data-number="28.7">
-<h2 data-number="28.7" class="anchored" data-anchor-id="sec-checking-routine"><span class="header-section-number">28.7</span> A checking routine</h2>
+<section id="sec-checking-routine" class="level2" data-number="28.5">
+<h2 data-number="28.5" class="anchored" data-anchor-id="sec-checking-routine"><span class="header-section-number">28.5</span> A checking routine</h2>
 <p>Whatever the p-value, check a model in this order.</p>
-<p>Before the data:</p>
+<p>Before data collection:</p>
 <ol type="1">
-<li><strong>Independence:</strong> does the design give one observation per person, or a model planned for repeated measures?</li>
-<li><strong>Enough data:</strong> count the coefficients of the planned model, and size the sample for them.</li>
-<li><strong>Predictors:</strong> decided in advance, with their roles, and measured reliably.</li>
-<li><strong>Outcome:</strong> what kind of number it is, and which model suits it.</li>
+<li>Independence: does the design give one observation per person, or a model planned for repeated measures?</li>
+<li>Enough data: count the coefficients of the planned model, and size the sample for them.</li>
+<li>Predictors: decided in advance, with their roles, and measured reliably.</li>
+<li>Outcome: what kind of number it is, and which model suits it.</li>
 </ol>
-<p>After fitting:</p>
-<ol start="5" type="1">
-<li>Plot the data, with the points, not only the line.</li>
-<li>Residuals vs fitted (<code>plot(fit, which = 1)</code>): is a line the right shape? With several predictors, also the component + residual plots (<code>car::crPlots(fit)</code>).</li>
-<li>QQ plot of the residuals (<code>which = 2</code>): are they roughly normal, and does it matter at this sample size? Scale-location (<code>which = 3</code>): is the spread constant?</li>
-<li>Additivity: residuals by group, or the observed means against the model’s.</li>
-<li>Cook’s distance (<code>which = 5</code>): does one point drive the result? If so, fit with and without it.</li>
-<li>VIF, read with care (<code>car::vif(fit)</code>).</li>
-<li>Report what you checked, and what you changed (<a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.6</span></a>).</li>
-</ol>
-<p><code>check_model(fit)</code> of the <strong>performance</strong> package draws the plots of steps 6–10 in one call.</p>
+<p>After fitting, every check has a plot, drawn either with <code>plot(fit)</code> and a few other functions, or with the <strong>performance</strong> package:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 41%">
+<col style="width: 48%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>With <code>plot(fit)</code> and base R</th>
+<th>With the <strong>performance</strong> package</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the data</td>
+<td>plot the points, not only the line</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>linearity</td>
+<td><code>plot(fit, which = 1)</code>; with several predictors, also <code>car::crPlots(fit)</code></td>
+<td><em>Linearity</em> panel (nothing like <code>crPlots</code>)</td>
+</tr>
+<tr class="odd">
+<td>normal errors</td>
+<td><code>plot(fit, which = 2)</code> (QQ plot)</td>
+<td><em>Normality of Residuals</em> panel</td>
+</tr>
+<tr class="even">
+<td>constant spread</td>
+<td><code>plot(fit, which = 3)</code> (scale-location)</td>
+<td><em>Homogeneity of Variance</em> panel</td>
+</tr>
+<tr class="odd">
+<td>the whole distribution of the outcome</td>
+<td>—</td>
+<td><em>Posterior Predictive Check</em> panel</td>
+</tr>
+<tr class="even">
+<td>influential points</td>
+<td><code>plot(fit, which = 5)</code>, <code>cooks.distance(fit)</code></td>
+<td><em>Influential Observations</em> panel, <code>check_outliers(fit)</code></td>
+</tr>
+<tr class="odd">
+<td>additivity</td>
+<td>residuals by group; observed means against the model’s; a model with the interaction (<code>anova(m1, m2)</code>)</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>multicollinearity</td>
+<td><code>car::vif(fit)</code>, read with care</td>
+<td><em>Collinearity</em> panel, <code>check_collinearity(fit)</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>plot(fit)</code> with no <code>which</code> draws plots 1, 2, 3 and 5; <code>check_model(fit)</code> draws all its panels. Use the plots, not the formal tests. If one point drives the result, fit the model with and without it. Finally, report what you checked, and what you changed (<a href="#sec-assumptions-fail" class="quarto-xref"><span>Section 28.4</span></a>).</p>
 </section>
-<section id="further-reading" class="level2" data-number="28.8">
-<h2 data-number="28.8" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">28.8</span> Further reading</h2>
+<section id="further-reading" class="level2" data-number="28.6">
+<h2 data-number="28.6" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">28.6</span> Further reading</h2>
 <ul>
 <li>P. C. Austin &amp; E. W. Steyerberg (2015), <em>The number of subjects per variable required in linear regression analyses</em>, Journal of Clinical Epidemiology, 68(6), 627–636, <a href="https://doi.org/10.1016/j.jclinepi.2014.12.014" class="uri">https://doi.org/10.1016/j.jclinepi.2014.12.014</a>.</li>
 <li>J. Fox &amp; G. Monette (1992), <em>Generalized collinearity diagnostics</em>, Journal of the American Statistical Association, 87(417), 178–183.</li>
@@ -1393,8 +1455,8 @@ Draft
 <li>J. Vanhove (2021), <em>Collinearity isn’t a disease that needs curing</em>, Meta-Psychology, 5, <a href="https://doi.org/10.15626/MP.2020.2548" class="uri">https://doi.org/10.15626/MP.2020.2548</a>.</li>
 </ul>
 </section>
-<section id="exercises" class="level2" data-number="28.9">
-<h2 data-number="28.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">28.9</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="28.7">
+<h2 data-number="28.7" class="anchored" data-anchor-id="exercises"><span class="header-section-number">28.7</span> Exercises</h2>
 <p>1. Using <code>app_engagement_experiment</code>, fit a model for the error rate (<code>error_rate_pct</code>) with the consistency index as predictor. Draw the diagnostic plots with <code>plot(fit, which = 1:3)</code>. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?</p>
 <p>2. For the model of exercise 1, compute Cook’s distance with <code>cooks.distance()</code>. How many users are above <span class="math inline">\(4/N\)</span>? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?</p>
 <p>3. Simulate a pilot study with 20 users and no relationship: <code>x &lt;- rnorm(20)</code> and <code>y &lt;- rnorm(20)</code>. Add one user with <code>x = 5</code> and a value of <code>y</code> of your choice. For which values of <code>y</code> does the slope become significant? Look at <code>plot(fit, which = 5)</code> for one of them, and explain why leverage alone is not enough to make a point influential.</p>

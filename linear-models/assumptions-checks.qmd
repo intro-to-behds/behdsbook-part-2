@@ -2,12 +2,9 @@
 
 _Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*. It brings together, and expands, sections first written for *The Linear Model Framework*, *Multiple Regression* and *Building and Comparing Models*._
 
-:::{.callout-warning}
-## Draft
-This chapter was assembled on 6 December 2026 from sections already reviewed by the instructor in @sec-linear-model-framework, @sec-multiple-regression and @sec-model-building. The opening section *Some checks come before the data*, the section *Not all assumptions are checked the same way*, the section *The performance package* and the merged *A checking routine* are new, and not yet reviewed.
-:::
-
 <!-- 6 Dec 2026 (Claude), at the instructor's request: new chapter. Moved here, with their ids: from linear-model-framework.qmd the subsections of Model diagnostics after "lm() always gives an answer" (Linearity, Normality of the residuals, Constant spread, Outliers, leverage and influence, What to do with an influential point, Independence comes from the design; id sec-diagnostic-plots now on "Diagnostic plots with plot(fit)"), with exercises 15-17; from multiple-regression.qmd the whole of "Checking a multiple regression" (sec-mr-checking, sec-multicollinearity), its Further reading and exercises 4-5; from model-building.qmd "When the assumptions fail" (sec-assumptions-fail) and exercise 6. New: the opening section (checks before the data, at the instructor's request), the four groups of assumptions, the performance package, the merged checking routine. Data and seeds unchanged. To review. -->
+<!-- 6 Dec 2026 (Claude), at the instructor's request: the overview of the kinds of assumptions, with its table, moved to the chapter opening (the section "Not all assumptions are checked the same way", sec-assumption-types, removed); redundancies removed: repeated-measures remedies only in "When the assumptions fail", the two predictor subsections merged, the subsection "The outcome is not a continuous number" removed. -->
+<!-- 6 Dec 2026 (Claude), at the instructor's request: opening figure fig-check-timeline (when each kind of check is made); one section Diagnostic plots, with The performance package as its last subsection; With several predictors renamed Checking multiple regressions, with performance as an alternative; the unequal-spread simulation of When the assumptions fail made stronger; the After fitting part of A checking routine rebuilt as a table with plot(fit) and performance. -->
 
 ```{r}
 #| message: false
@@ -20,7 +17,69 @@ fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format 
 p_txt <- function(p) sub("= ", "", fmt_p(p))
 ```
 
-The `lm` function always gives an answer: coefficients, standard errors and p-values, whether or not the model describes the data (see the pilot study in @sec-first-checks). How far we can trust that answer depends on the assumptions of the model. This chapter asks which assumptions a linear model makes, which of them can be checked in the data and which must be secured before the data exist, how to check them with the plots of `plot()` and with the **performance** package, and what to do when a check fails.
+Fitting a regression model (e.g., with the `lm` function) always gives an answer: coefficients, standard errors and p-values, whether or not the model describes the data (see the pilot study in @sec-first-checks). How far we can trust that answer depends on the assumptions of the model, which are about the errors, estimated by the residuals, not about the raw variables. They are not all of the same kind, and they are not all checked at the same moment. Some are **ensured by the design**, before any data exist: independence, and enough observations for the coefficients we plan to estimate. Some are **part of the model we choose**: the right predictors, measured well, with no missing interaction. They come from the question and from the measures, and the data can test them only against another model, or not at all. Some are **checked in the residuals** after fitting: linearity, constant spread, normal errors. Finally, a few things we check are not assumptions but **properties of the data**: points that drive the whole result, and predictors that carry the same information. A model with a missing confounder, or with repeated measures treated as independent, can have perfect residual plots. This is why the chapter starts with what must be settled before collecting data. The table sums up the four kinds, with the section where each is checked:
+
+| Kind | What | If it fails | How we find out |
+|------|------|-------------|-----------------|
+| ensured by the design | independence | standard errors, p-values, confidence intervals | the design, not a plot (@sec-checks-before-data) |
+| | enough observations per coefficient | precision; an overfitted model | counting coefficients before collecting (@sec-checks-before-data) |
+| part of the model | the right predictors, measured well | the coefficients: bias, residual confounding | the question and the reliability of the measures (@sec-checks-before-data) |
+| | additivity (no missing interaction) | the coefficients | only against a model with the interaction (@sec-mr-checking) |
+| checked in the residuals | linearity | the coefficients: a line is the wrong summary | residuals vs fitted (@sec-diagnostic-plots); component + residual plots (@sec-mr-checking) |
+| | constant spread | standard errors, p-values, confidence intervals | scale-location plot (@sec-diagnostic-plots) |
+| | normal errors | p-values and intervals in small samples; prediction intervals | QQ plot of the residuals (@sec-diagnostic-plots) |
+| properties of the data | influential points | the result can depend on one person | Cook's distance (@sec-diagnostic-plots) |
+| | multicollinearity | precision of single coefficients | VIF, read with care (@sec-multicollinearity) |
+
+The table says what each assumption protects and how we find out. @fig-check-timeline adds when each check is made, and with which tool: half of them come before any data exist.
+
+```{r}
+#| label: fig-check-timeline
+#| echo: false
+#| fig-cap: "When each kind of check is made, and with which tool. The boxes on the left are settled when the study is planned, before data collection; those on the right are checked after the model is fitted."
+#| fig-width: 9
+#| fig-height: 5
+#| out-width: 100%
+navy <- "#001238"
+kinds <- c("ensured by\nthe design", "part of\nthe model", "checked in\nthe residuals", "properties\nof the data")
+boxes <- tribble(
+  ~x, ~y, ~label, ~key,
+  1, 4, "independence\nobservations per coefficient", "before",
+  2, 4, "no plot can check it", "none",
+  1, 3, "predictors and their roles,\nmeasured reliably\ninteractions to test\ntype of outcome", "before",
+  2, 3, "additivity: compare with\na model with the interaction\n(if meaningful)", "after",
+  2, 2, "linearity, constant spread, normal errors\nplot(fit, which = 1:3); check_model(fit)", "after",
+  2, 1, "influential points, multicollinearity\nplot(fit, which = 5); car::vif(fit)\ncheck_model(fit)", "after"
+)
+ggplot() +
+  annotate("segment", x = 0.45, xend = 2.6, y = 4.95, yend = 4.95,
+           arrow = arrow(length = unit(0.2, "cm"), type = "closed"), colour = "grey40") +
+  annotate("point", x = c(1, 1.5, 2), y = 4.95, colour = "grey40", size = 2) +
+  annotate("text", x = c(1, 1.5, 2), y = 5.2,
+           label = c("plan the study", "collect the data,\nfit the model", "check and report"),
+           size = 3.4, colour = "grey30", lineheight = 0.9) +
+  annotate("text", x = c(1, 2), y = 4.6,
+           label = c("Before data collection", "After fitting the model"),
+           fontface = "bold", size = 4.2) +
+  annotate("text", x = -0.05, y = 4:1, label = kinds, size = 3.6,
+           fontface = "bold", lineheight = 0.9) +
+  annotate("segment", x = -0.4, xend = 2.6, y = c(3.5, 2.5, 1.5), yend = c(3.5, 2.5, 1.5),
+           colour = "grey85", linewidth = 0.3) +
+  annotate("segment", x = 1.5, xend = 1.5, y = 0.55, yend = 4.85,
+           colour = "grey60", linetype = "dashed") +
+  geom_label(data = filter(boxes, key != "none"),
+             aes(x, y, label = label, fill = key, colour = key),
+             size = 3.3, lineheight = 0.9, label.padding = unit(0.45, "lines"),
+             label.r = unit(0.2, "lines")) +
+  geom_text(data = filter(boxes, key == "none"), aes(x, y, label = label),
+            size = 3.3, fontface = "italic", colour = "grey45") +
+  scale_fill_manual(values = c(before = navy, after = "grey92"), guide = "none") +
+  scale_colour_manual(values = c(before = "white", after = "black"), guide = "none") +
+  coord_cartesian(xlim = c(-0.45, 2.65), ylim = c(0.5, 5.4)) +
+  theme_void()
+```
+
+`plot(fit)` and the **performance** package (@sec-check-model) draw the plots for the residuals and the data; @sec-assumptions-fail says what to do when a check fails, and @sec-checking-routine puts all the checks in order.
 
 We use the engagement data of the previous chapters, and the model with one predictor of @sec-linear-model-framework:
 
@@ -35,13 +94,13 @@ fit <- lm(engagement ~ consistency, data = engagement)
 
 ## Some checks come before the data {#sec-checks-before-data}
 
-Checking a model is often seen as something we do after fitting it. But several of the conditions that matter most are settled when the study is planned, and no plot of the residuals can repair them afterwards. They can, and should, be dealt with **before the data are collected**. A study designed with the model in mind avoids problems that later have no good solution. For example, data collected to compare two groups may simply not be enough to fit, satisfactorily, a model with many predictors.
+Four things are settled when the study is planned: independence, the number of observations, the predictors and how they are measured, and the type of outcome. They can, and should, be dealt with **before the data are collected**, because afterwards no analysis can fully repair them. For example, data collected to compare two groups may not be enough to fit a model with many predictors satisfactorily.
 
 ### Independence comes from the design
 
-The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which this book only introduces briefly (*Repeated measures* in @sec-assumptions-fail; see also within-subjects designs in @sec-experimental-designs).
+The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. What to do with repeated measures is in *Repeated measures* (@sec-assumptions-fail); see also within-subjects designs in @sec-experimental-designs.
 
-More predictors do not fix repeated measures. In this simulation, 30 users each tried *both* apps, so the data have 60 rows but only 30 users:
+In this simulation, 30 users each tried *both* apps, so the data have 60 rows but only 30 users:
 
 ```{r}
 set.seed(2026)
@@ -59,34 +118,64 @@ t_paired <- t.test(w_wide$new, w_wide$standard, paired = TRUE)
 | `lm()`, 60 rows | `r fmt(c_within[2, 1])` | `r fmt(c_within[2, 2], 2)` | `r sub("= ", "", fmt_p(c_within[2, 4]))` |
 | paired t-test | `r fmt(unname(t_paired$estimate))` | `r fmt(unname(t_paired$stderr), 2)` | `r sub("= ", "", fmt_p(t_paired$p.value))` |
 
-The two rows of a user are not independent: people who are engaged with one app are engaged with the other. `lm` gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users. Use a paired test or a repeated-measures ANOVA (@sec-two-groups, @sec-anova); mixed-effects models extend regression to repeated measures, and are beyond this book.
+The two rows of a user are not independent: people who are engaged with one app are engaged with the other. `lm` gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users.
 
 ### How many observations per coefficient?
 
-A model with many predictors needs many observations, and how many is decided when the study is planned (see also @sec-power). Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits *this* sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population $R^2$ of 0.29), and we vary the number of observations per predictor, with 500 samples for each:
+A model with many predictors needs many observations, and how many is decided when the study is planned (see also @sec-power). Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits *this* sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population $R^2$ of 0.29). One simulated study:
+
+1. draws $n$ people, with 10 predictor values each, and computes their outcome from the true slopes plus random error;
+2. fits `lm` with all 10 predictors;
+3. draws 2000 new people from the same population and predicts their outcome with the fitted coefficients, to see how well the model works beyond its own sample;
+4. keeps four numbers: $R^2$ on its own data, the adjusted $R^2$, $R^2$ on the new people, and the width of the 95% confidence interval of the first slope.
+
+We repeat the study 500 times for each number of observations per predictor (2, 5, 10, 20 and 50), and average:
 
 ```{r}
 #| cache: true
 set.seed(2026)
-k_sim <- 10
-spv_sim <- map_dfr(c(2, 5, 10, 20, 50), function(spv) map_dfr(1:500, function(i) {
+k_sim <- 10                # number of predictors
+true_b <- rep(0.2, k_sim)  # the true slope of each predictor
+
+# One simulated study, with `spv` observations per predictor
+one_study <- function(spv) {
+  # 1. the data: n people (rows) x 10 predictors (columns)
   n <- k_sim * spv
   X <- matrix(rnorm(n * k_sim), n)
-  y <- drop(X %*% rep(0.2, k_sim)) + rnorm(n)
+  # outcome: each predictor times its slope, summed (%*%), plus random error;
+  # %*% gives a one-column matrix, and drop() turns it into a vector
+  y <- drop(X %*% true_b) + rnorm(n)
+
+  # 2. the model, with the 10 columns of X as predictors
   f <- lm(y ~ X)
+
+  # 3. 2000 new people from the same population, and the model's predictions
+  #    for them: intercept + each slope times its predictor
   X_new <- matrix(rnorm(2000 * k_sim), 2000)
-  y_new <- drop(X_new %*% rep(0.2, k_sim)) + rnorm(2000)
-  p_new <- drop(cbind(1, X_new) %*% coef(f))
-  tibble(spv, r2 = summary(f)$r.squared, adj_r2 = summary(f)$adj.r.squared,
+  y_new <- drop(X_new %*% true_b) + rnorm(2000)
+  p_new <- drop(cbind(1, X_new) %*% coef(f)) # the predictions
+
+  # 4. the four numbers we keep
+  tibble(spv,
+         r2 = summary(f)$r.squared,          # R^2 on the study's own data
+         adj_r2 = summary(f)$adj.r.squared,  # adjusted R^2
+         # R^2 on the new people: 1 - (model's errors / errors of the mean)
          r2_new = 1 - sum((y_new - p_new)^2) / sum((y_new - mean(y_new))^2),
+         # width of the 95% confidence interval of the first slope
          ci_width = diff(confint(f)[2, ]))
-})) |>
+}
+
+# simulate 500 studies for each number of observations per predictor, then the averages
+# map_dfr is used to generate all the results for several values of spv
+
+spv_sim <- map_dfr(c(2, 5, 10, 20, 50), function(spv)
+  map_dfr(1:500, function(i) one_study(spv))) |>
   group_by(spv) |>
   summarise(across(everything(), mean))
 spv_sim
 ```
 
-With 2 observations per predictor, the $R^2$ on these data is `r fmt(spv_sim$r2[1], 2)`, far above the true 0.29, and on new data it is `r fmt(spv_sim$r2_new[1], 2)`: worse than predicting the mean for everyone. The confidence interval of one slope is `r fmt(spv_sim$ci_width[1], 2)` wide, against `r fmt(spv_sim$ci_width[5], 2)` with 50 per predictor. The adjusted $R^2$ stays close to the truth throughout (about `r fmt(mean(spv_sim$adj_r2), 2)`), and @sec-model-performance explains why.
+Each row averages 500 studies, and the columns are the four numbers of step 4. With 2 observations per predictor, the $R^2$ on these data is `r fmt(spv_sim$r2[1], 2)`, far above the true 0.29, and on new data it is `r fmt(spv_sim$r2_new[1], 2)`: worse than predicting the mean for everyone. The confidence interval of one slope is `r fmt(spv_sim$ci_width[1], 2)` wide, against `r fmt(spv_sim$ci_width[5], 2)` with 50 per predictor. The adjusted $R^2$ stays close to the truth throughout (about `r fmt(mean(spv_sim$adj_r2), 2)`), and @sec-model-performance explains why.
 
 There is no single rule, but several guides:
 
@@ -95,15 +184,13 @@ There is no single rule, but several guides:
 - to test each predictor, $n \geq 104 + k$; to test the model as a whole, $n \geq 50 + 8k$, with $k$ the number of predictors (Green, 1991);
 - for a model built to predict, compute the sample size from the expected $R^2$ and the number of coefficients (Riley et al., 2019).
 
-Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1. Decide the model, and so the number of coefficients, before collecting the data.
+Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1.
 
 ### The predictors, decided and measured in advance
 
-Which predictors enter the model, and which role each plays, is a decision about the question, not about the data: confounders in, mediators out for the total effect, colliders never (see *What can a further variable be?* in @sec-model-definition). The same goes for the interactions we want to test. Written down before the data are seen, for example in a preregistration (*What helps* in @sec-credible-evidence), these choices also protect the results from the flexibility of trying models until one works. The predictors must also be measured well, as the next subsection shows.
+Which predictors enter the model, and which role each plays, is a decision about the question, not about the data: confounders in, mediators out for the total effect, colliders never (see *What can a further variable be?* in @sec-model-definition). The same goes for the interactions we want to test. Written down before the data are seen, for example in a preregistration (*What helps* in @sec-credible-evidence), these choices also protect the results from the flexibility of trying models until one works.
 
-### Predictors measured with error
-
-Adjusting for a confounder works only as well as the confounder is measured. In this simulation, `x` has **no** effect on `y`; a confounder drives both, and we observe it with error:
+The predictors must also be measured well: adjusting for a confounder works only as well as the confounder is measured. In this simulation, `x` has **no** effect on `y`; a confounder drives both, and we observe it with error:
 
 ```{r}
 set.seed(2026)
@@ -132,32 +219,13 @@ Adjusting for a badly measured confounder removes only part of it, and leaves a 
 
 ### The type of outcome
 
-What kind of number the outcome is, is also known in advance. A continuous score suits a linear model; a right-or-wrong answer, an ordered Likert answer or a count of errors needs a model made for it (@sec-generalized-linear-models). Choosing the outcome measure, and the model that goes with it, is part of the plan.
+The type of outcome is also known in advance. A continuous score suits a linear model; a right-or-wrong answer, an ordered Likert answer or a count of errors needs a model made for it (@sec-generalized-linear-models). Choosing the outcome measure, and the model that goes with it, is part of the plan.
 
 ### When the data are already there
 
-If the data were collected without this planning, some problems can still be handled: repeated measures with averages per participant or a mixed-effects model (*Repeated measures* in @sec-assumptions-fail), too many predictors for the sample with a smaller model decided by the question and reported as such. Others, such as an unmeasured confounder or an unreliable measure, cannot be fixed by any analysis, and must be reported as limits. The rest of this chapter checks what is left: how the data turned out.
+If the data were collected without this planning, some problems can still be handled with the remedies of @sec-assumptions-fail; others, such as an unmeasured confounder or an unreliable measure, cannot be fixed by any analysis, and must be reported as limits. The rest of this chapter checks what is left: how the data turned out.
 
-## Not all assumptions are checked the same way {#sec-assumption-types}
-
-The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. They are not all of the same kind. Some can be checked empirically, in the residuals; some are part of the model we chose, and can be tested only against another model, or not at all; some must be ensured by the design; and a few things we check are not assumptions at all, but properties of the data:
-
-| Group | What | What goes wrong | How we find out |
-|-------|------|-----------------|-----------------|
-| checked in the residuals | linearity | the coefficients: a line is the wrong summary | residuals vs fitted; component + residual plots |
-| | constant spread | standard errors, p-values, confidence intervals | scale-location plot |
-| | normal errors | p-values and intervals in small samples; prediction intervals | QQ plot of the residuals |
-| part of the model | additivity (no missing interaction) | the coefficients | only against a model with the interaction |
-| | the right predictors | the coefficients: bias | the question and the design, not the data |
-| | predictors measured without error | the coefficients: residual confounding | the reliability of the measures |
-| ensured by the design | independence | standard errors, p-values, confidence intervals | the design, not a plot |
-| | enough observations per coefficient | precision; an overfitted model | counting coefficients before collecting |
-| properties of the data | influential points | the whole result can depend on one person | Cook's distance |
-| | multicollinearity | precision of single coefficients | VIF, read with care |
-
-The first group is what the diagnostic plots are for. The second and third are settled by the question and the design (@sec-checks-before-data): a model with a missing confounder, or with repeated measures treated as independent, can have perfect residual plots. Additivity sits between the two: we can test it, but only by fitting the alternative, the interaction, that we chose to consider.
-
-## Diagnostic plots with `plot(fit)` {#sec-diagnostic-plots}
+## Diagnostic plots {#sec-diagnostic-plots}
 
 Applied to an `lm` fit, `plot()` draws the diagnostic plots, each made for one assumption: residuals against fitted values for linearity (`which = 1`), the QQ plot of the residuals for normality (`which = 2`), the scale-location plot for constant spread (`which = 3`), and residuals against leverage for influence (`which = 5`). For the engagement model:
 
@@ -169,7 +237,7 @@ par(mfrow = c(2, 2))
 plot(fit, which = c(1, 2, 3, 5))
 ```
 
-We now look at each plot in turn, with examples in which the assumption fails.
+We now look at each plot in turn, with examples in which the assumption fails. The last subsection shows the **performance** package, which draws all these checks in one call.
 
 ### Linearity
 
@@ -208,7 +276,7 @@ r_full <- resid(lm(engagement_score ~ consistency_index + sex + ui_version + err
 skew <- function(r) mean((r - mean(r))^3) / sd(r)^3
 ```
 
-How much does it matter? Less than it seems. With `r nrow(engagement)` users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of *LSE are random variables* in @sec-linear-model-framework. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.
+This matters less than it seems. With `r nrow(engagement)` users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of *LSE are random variables* in @sec-linear-model-framework. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.
 
 Formal tests of normality, such as the Shapiro–Wilk test (`shapiro.test`), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is `r round(skew(r_full), 2)`, practically symmetric, but the Shapiro–Wilk test gives p = `r formatC(shapiro.test(r_full)$p.value, format = "e", digits = 0)`, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (@sec-generalized-linear-models).
 
@@ -290,7 +358,7 @@ Rules of thumb, such as a Cook's distance above $4/N$ or above 1, are flags that
 2. If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.
 3. Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in @sec-research-ethics and @sec-replication-crisis.
 
-## The performance package {#sec-check-model}
+### The performance package {#sec-check-model}
 
 The **performance** package draws the same checks in one call, each panel with a subtitle that says what to look for (the plots need the **see** package too):
 
@@ -305,18 +373,20 @@ check_model(fit)
 
 Four of the panels are the plots of `plot(fit)` in another style: *Linearity* is residuals vs fitted, *Homogeneity of Variance* the scale-location plot, *Influential Observations* residuals vs leverage, with the most influential points labelled by their row number. *Normality of Residuals* is a QQ plot turned flat: it shows how far each residual is from the line of the usual QQ plot, so the dots should lie along the horizontal line. The new panel, *Posterior Predictive Check*, compares the distribution of the outcome (green) with outcomes simulated from the model (blue): here the model predicts a symmetric distribution, while engagement is skewed to the right. With several predictors, `check_model` adds a panel of VIFs (*Multicollinearity* below).
 
-The package also has formal tests, such as `check_normality(fit)` and `check_heteroscedasticity(fit)`. For the engagement model, both print a warning, with p-values of `r formatC(as.numeric(check_normality(fit)), format = "e", digits = 0)` and `r formatC(as.numeric(check_heteroscedasticity(fit)), format = "e", digits = 0)`. With `r nrow(engagement)` users, they flag departures that the plots show to be small, for the reason seen with the Shapiro–Wilk test: they answer the wrong question. Use the plots, and the formal tests at most as a pointer to look again.
+The package also has formal tests, such as `check_normality(fit)` and `check_heteroscedasticity(fit)`. For the engagement model, both print a warning, with p-values of `r formatC(as.numeric(performance::check_normality(fit)), format = "e", digits = 0)` and `r formatC(as.numeric(performance::check_heteroscedasticity(fit)), format = "e", digits = 0)`. With `r nrow(engagement)` users, they flag departures that the plots show to be small, for the reason seen with the Shapiro–Wilk test: they answer the wrong question. Use the plots, and the formal tests at most as a pointer to look again.
 
-## With several predictors {#sec-mr-checking}
+## Checking multiple regressions {#sec-mr-checking}
 
 With more predictors, the assumptions of the residuals still apply: linearity, constant spread, roughly normal errors. Several predictors add new things to check:
 
-- **linearity for each predictor**, not only overall;
-- **additivity**: that the effects add up, with no missing interaction;
-- **influence in several dimensions**: a point can be unusual in the combination of its predictors;
-- **predictors that are not (almost) the same**, the problem called *multicollinearity*.
+- linearity for each predictor, not only overall;
+- additivity: that the effects add up, with no missing interaction;
+- influence in several dimensions: a point can be unusual in the combination of its predictors;
+- predictors that are not (almost) the same, the problem called *multicollinearity*.
 
 Two more, predictors measured well and enough data for the number of coefficients, are decided before the data (@sec-checks-before-data).
+
+The tools are those of @sec-diagnostic-plots: `plot(fit)` and the extra plots below or, as an alternative, `check_model()` of the **performance** package (@sec-check-model), which with several predictors adds a *Collinearity* panel.
 
 ### The same plots
 
@@ -341,7 +411,7 @@ r_real <- resid(fit_real)
 skew_real <- mean((r_real - mean(r_real))^3) / sd(r_real)^3
 ```
 
-The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness `r fmt(skew_real, 2)`). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; *Constant spread* above shows robust standard errors, and @sec-assumptions-fail what else to do when an assumption fails.
+The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness `r fmt(skew_real, 2)`). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; *Constant spread* above shows robust standard errors, and @sec-assumptions-fail what else to do when an assumption fails. `check_model(fit_real)` draws the same checks in one call.
 
 ### Linearity, one predictor at a time
 
@@ -425,7 +495,7 @@ hat_lev <- hatvalues(fit_lev)
 cook_lev <- cooks.distance(fit_lev)
 ```
 
-The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is `r fmt(hat_lev[61], 2)` (the other 60 users at most `r fmt(max(hat_lev[-61]), 2)`), and, since their outcome is also off the plane, their Cook's distance is `r fmt(cook_lev[61], 2)` (the others at most `r fmt(max(cook_lev[-61]), 2)`). Leverage and Cook's distance (*Outliers, leverage and influence* above) are computed from all the predictors together, so `plot(fit, which = 5)` finds such users even when no plot of one predictor at a time shows them.
+The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is `r fmt(hat_lev[61], 2)` (the other 60 users at most `r fmt(max(hat_lev[-61]), 2)`), and, since their outcome is also off the plane, their Cook's distance is `r fmt(cook_lev[61], 2)` (the others at most `r fmt(max(cook_lev[-61]), 2)`). Leverage and Cook's distance (*Outliers, leverage and influence* above) are computed from all the predictors together, so `plot(fit, which = 5)` finds such users even when no plot of one predictor at a time shows them, and so does the *Influential Observations* panel of `check_model()`. `performance::check_outliers(fit)` lists the points with a large Cook's distance.
 
 ### Multicollinearity {#sec-multicollinearity}
 
@@ -527,11 +597,11 @@ A coefficient with a VIF of 10 and 500 people is estimated as precisely as one w
 3. **Dropping a predictor because of its VIF changes the question**, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.
 4. **Factors and interactions**: for a factor, read the generalised VIF that `car::vif` reports; interaction terms raise the VIF by construction (Fox & Monette, 1992).
 
-**What to do instead.** The question decides, not the VIF. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
+**What to do instead.** What to do depends on the question. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
 
 ## When the assumptions fail {#sec-assumptions-fail}
 
-The checks of this chapter tell us that something is wrong. Each problem has a remedy:
+The checks of this chapter tell us when something is wrong. Each problem has its usual remedies:
 
 | Problem | What you see | What to do |
 |---------|--------------|------------|
@@ -574,7 +644,7 @@ Reaction times are often right-skewed, with a spread that grows with the mean. I
 ```{r}
 set.seed(2026)
 spread <- tibble(condition = rep(1:5, each = 40)) |>
-  mutate(rt = (450 + 75 * condition) * exp(rnorm(200, sd = 0.15)))
+  mutate(rt = (300 + 250 * condition) * exp(rnorm(200, sd = 0.35)))
 fit_raw <- lm(rt ~ condition, data = spread)
 fit_log <- lm(log(rt) ~ condition, data = spread)
 ```
@@ -608,10 +678,6 @@ coef(summary(fit_mixed))
 
 The estimate is the same as with `lm`, but the standard error, `r fmt(coef(summary(fit_mixed))["appnew", "Std. Error"], 2)`, is now close to that of the paired t-test, not to the much larger one of `lm`. Mixed-effects models are beyond this book; the generalized versions are mentioned in *Beyond logistic and Poisson regression* (@sec-generalized-linear-models).
 
-### The outcome is not a continuous number
-
-Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of @sec-generalized-linear-models, with the same formulas, and ordinal regression for Likert items (@sec-ordinal-regression).
-
 ### Harmful collinearity
 
 Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see @sec-multicollinearity). Then there are four options:
@@ -635,30 +701,33 @@ p_ind <- coef(summary(fit_both))[c("minutes", "sessions"), 4]
 
 Separately, the two coefficients have p = `r fmt(p_ind[1], 2)` and p = `r fmt(p_ind[2], 2)`; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.
 
-A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins & Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.
+A low VIF does not mean the model is fine, either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins & Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.
 
 ## A checking routine {#sec-checking-routine}
 
 Whatever the p-value, check a model in this order.
 
-Before the data:
+Before data collection:
 
-1. **Independence:** does the design give one observation per person, or a model planned for repeated measures?
-2. **Enough data:** count the coefficients of the planned model, and size the sample for them.
-3. **Predictors:** decided in advance, with their roles, and measured reliably.
-4. **Outcome:** what kind of number it is, and which model suits it.
+1. Independence: does the design give one observation per person, or a model planned for repeated measures?
+2. Enough data: count the coefficients of the planned model, and size the sample for them.
+3. Predictors: decided in advance, with their roles, and measured reliably.
+4. Outcome: what kind of number it is, and which model suits it.
 
-After fitting:
+After fitting, every check has a plot, drawn either with `plot(fit)` and a few other functions, or with the **performance** package:
 
-5. Plot the data, with the points, not only the line.
-6. Residuals vs fitted (`plot(fit, which = 1)`): is a line the right shape? With several predictors, also the component + residual plots (`car::crPlots(fit)`).
-7. QQ plot of the residuals (`which = 2`): are they roughly normal, and does it matter at this sample size? Scale-location (`which = 3`): is the spread constant?
-8. Additivity: residuals by group, or the observed means against the model's.
-9. Cook's distance (`which = 5`): does one point drive the result? If so, fit with and without it.
-10. VIF, read with care (`car::vif(fit)`).
-11. Report what you checked, and what you changed (@sec-assumptions-fail).
+| Check | With `plot(fit)` and base R | With the **performance** package |
+|-------|-----------------------------|----------------------------------|
+| the data | plot the points, not only the line | — |
+| linearity | `plot(fit, which = 1)`; with several predictors, also `car::crPlots(fit)` | *Linearity* panel (nothing like `crPlots`) |
+| normal errors | `plot(fit, which = 2)` (QQ plot) | *Normality of Residuals* panel |
+| constant spread | `plot(fit, which = 3)` (scale-location) | *Homogeneity of Variance* panel |
+| the whole distribution of the outcome | — | *Posterior Predictive Check* panel |
+| influential points | `plot(fit, which = 5)`, `cooks.distance(fit)` | *Influential Observations* panel, `check_outliers(fit)` |
+| additivity | residuals by group; observed means against the model's; a model with the interaction (`anova(m1, m2)`) | — |
+| multicollinearity | `car::vif(fit)`, read with care | *Collinearity* panel, `check_collinearity(fit)` |
 
-`check_model(fit)` of the **performance** package draws the plots of steps 6–10 in one call.
+`plot(fit)` with no `which` draws plots 1, 2, 3 and 5; `check_model(fit)` draws all its panels. Use the plots, not the formal tests. If one point drives the result, fit the model with and without it. Finally, report what you checked, and what you changed (@sec-assumptions-fail).
 
 ## Further reading
 
