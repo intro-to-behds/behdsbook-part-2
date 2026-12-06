@@ -114,7 +114,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/basic-stats/anova.html</loc>
-    <lastmod>2026-12-04T15:09:37.116Z</lastmod>
+    <lastmod>2026-12-06T06:55:59.461Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/basic-stats/multiple-comparisons.html</loc>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/intro-to-linear-models.html</loc>
-    <lastmod>2026-12-04T08:20:16.786Z</lastmod>
+    <lastmod>2026-12-06T08:07:06.543Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/regression.html</loc>
@@ -146,27 +146,31 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/linear-model-framework.html</loc>
-    <lastmod>2026-12-06T06:24:43.485Z</lastmod>
+    <lastmod>2026-12-06T08:06:50.551Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/multiple-regression.html</loc>
-    <lastmod>2026-12-06T06:24:43.487Z</lastmod>
+    <lastmod>2026-12-06T08:07:16.632Z</lastmod>
+  </url>
+  <url>
+    <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/assumptions-checks.html</loc>
+    <lastmod>2026-12-06T08:06:26.563Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/treatment-effect-models.html</loc>
-    <lastmod>2026-12-06T06:24:43.488Z</lastmod>
+    <lastmod>2026-12-06T06:55:59.597Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/model-building.html</loc>
-    <lastmod>2026-12-06T06:24:43.490Z</lastmod>
+    <lastmod>2026-12-06T08:06:58.449Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/glm.html</loc>
-    <lastmod>2026-12-02T08:12:12.749Z</lastmod>
+    <lastmod>2026-12-06T06:55:59.594Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/linear-models/reading-lm.html</loc>
-    <lastmod>2026-12-03T13:35:39.817Z</lastmod>
+    <lastmod>2026-12-06T06:55:59.597Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/intro-interpretation.html</loc>
@@ -174,7 +178,7 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/results-to-conclusions.html</loc>
-    <lastmod>2026-12-03T13:36:01.328Z</lastmod>
+    <lastmod>2026-12-06T06:55:59.593Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/interpretation/credible-evidence.html</loc>
@@ -190,10 +194,10 @@
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/Introduction-to-Behavioural-Data-Science.epub</loc>
-    <lastmod>2026-12-06T06:34:38.395Z</lastmod>
+    <lastmod>2026-12-06T08:16:44.202Z</lastmod>
   </url>
   <url>
     <loc>https://intro-to-behds.github.io/behdsbook-part-2/Introduction-to-Behavioural-Data-Science.pdf</loc>
-    <lastmod>2026-12-06T06:35:23.760Z</lastmod>
+    <lastmod>2026-12-06T08:17:27.682Z</lastmod>
   </url>
 </urlset>

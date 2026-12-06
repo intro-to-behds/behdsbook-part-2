@@ -1,0 +1,690 @@
+# Assumptions and Checks {#sec-assumptions-checks}
+
+_Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*. It brings together, and expands, sections first written for *The Linear Model Framework*, *Multiple Regression* and *Building and Comparing Models*._
+
+:::{.callout-warning}
+## Draft
+This chapter was assembled on 6 December 2026 from sections already reviewed by the instructor in @sec-linear-model-framework, @sec-multiple-regression and @sec-model-building. The opening section *Some checks come before the data*, the section *Not all assumptions are checked the same way*, the section *The performance package* and the merged *A checking routine* are new, and not yet reviewed.
+:::
+
+<!-- 6 Dec 2026 (Claude), at the instructor's request: new chapter. Moved here, with their ids: from linear-model-framework.qmd the subsections of Model diagnostics after "lm() always gives an answer" (Linearity, Normality of the residuals, Constant spread, Outliers, leverage and influence, What to do with an influential point, Independence comes from the design; id sec-diagnostic-plots now on "Diagnostic plots with plot(fit)"), with exercises 15-17; from multiple-regression.qmd the whole of "Checking a multiple regression" (sec-mr-checking, sec-multicollinearity), its Further reading and exercises 4-5; from model-building.qmd "When the assumptions fail" (sec-assumptions-fail) and exercise 6. New: the opening section (checks before the data, at the instructor's request), the four groups of assumptions, the performance package, the merged checking routine. Data and seeds unchanged. To review. -->
+
+```{r}
+#| message: false
+#| echo: false
+#| cache: false
+library(tidyverse)
+library(behdslabs)
+fmt <- function(x, digits = 1) formatC(x, format = "f", digits = digits)
+fmt_p <- function(p) if (p < 0.001) "< 0.001" else paste("=", formatC(p, format = "f", digits = 3))
+p_txt <- function(p) sub("= ", "", fmt_p(p))
+```
+
+The `lm` function always gives an answer: coefficients, standard errors and p-values, whether or not the model describes the data (see the pilot study in @sec-first-checks). How far we can trust that answer depends on the assumptions of the model. This chapter asks which assumptions a linear model makes, which of them can be checked in the data and which must be secured before the data exist, how to check them with the plots of `plot()` and with the **performance** package, and what to do when a check fails.
+
+We use the engagement data of the previous chapters, and the model with one predictor of @sec-linear-model-framework:
+
+```{r}
+engagement <- app_engagement_experiment |>
+  filter(!is.na(consistency_index)) |>
+  mutate(ui_version = relevel(ui_version, ref = "standard")) |>
+  select(engagement = engagement_score, consistency = consistency_index,
+         error_rate = error_rate_pct, sex, ui_version)
+fit <- lm(engagement ~ consistency, data = engagement)
+```
+
+## Some checks come before the data {#sec-checks-before-data}
+
+Checking a model is often seen as something we do after fitting it. But several of the conditions that matter most are settled when the study is planned, and no plot of the residuals can repair them afterwards. They can, and should, be dealt with **before the data are collected**. A study designed with the model in mind avoids problems that later have no good solution. For example, data collected to compare two groups may simply not be enough to fit, satisfactorily, a model with many predictors.
+
+### Independence comes from the design
+
+The errors must be independent: knowing the residual of one observation should tell us nothing about another. No plot of the residuals can check this; the design does. If the same people contribute several observations, such as many trials of a reaction-time task or a measure before and after an intervention, their observations are not independent, and `lm` treats them as more information than they are: the standard errors are too small. The remedies are the paired tests and repeated-measures ANOVA of the *Basic Statistics* part, and, more generally, *mixed-effects models*, which this book only introduces briefly (*Repeated measures* in @sec-assumptions-fail; see also within-subjects designs in @sec-experimental-designs).
+
+More predictors do not fix repeated measures. In this simulation, 30 users each tried *both* apps, so the data have 60 rows but only 30 users:
+
+```{r}
+set.seed(2026)
+within_app <- tibble(user = sprintf("u%02d", 1:30), base = rnorm(30, 60, 12)) |>
+  crossing(app = factor(c("standard", "new"), levels = c("standard", "new"))) |>
+  mutate(engagement = round(base + ifelse(app == "new", 4, 0) + rnorm(60, 0, 4), 1)) |>
+  select(user, app, engagement)
+c_within <- coef(summary(lm(engagement ~ app, data = within_app)))
+w_wide <- pivot_wider(within_app, names_from = app, values_from = engagement)
+t_paired <- t.test(w_wide$new, w_wide$standard, paired = TRUE)
+```
+
+| | new − standard | SE | p |
+|---|---:|---:|---:|
+| `lm()`, 60 rows | `r fmt(c_within[2, 1])` | `r fmt(c_within[2, 2], 2)` | `r sub("= ", "", fmt_p(c_within[2, 4]))` |
+| paired t-test | `r fmt(unname(t_paired$estimate))` | `r fmt(unname(t_paired$stderr), 2)` | `r sub("= ", "", fmt_p(t_paired$p.value))` |
+
+The two rows of a user are not independent: people who are engaged with one app are engaged with the other. `lm` gets the estimate right but the standard error wrong, because it ignores that most of the variability is between users. Use a paired test or a repeated-measures ANOVA (@sec-two-groups, @sec-anova); mixed-effects models extend regression to repeated measures, and are beyond this book.
+
+### How many observations per coefficient?
+
+A model with many predictors needs many observations, and how many is decided when the study is planned (see also @sec-power). Each coefficient uses up information. With more predictors and the same number of people, the confidence intervals widen, and the model fits *this* sample too well. In this simulation, 10 predictors each have a true slope of 0.2 (a population $R^2$ of 0.29), and we vary the number of observations per predictor, with 500 samples for each:
+
+```{r}
+#| cache: true
+set.seed(2026)
+k_sim <- 10
+spv_sim <- map_dfr(c(2, 5, 10, 20, 50), function(spv) map_dfr(1:500, function(i) {
+  n <- k_sim * spv
+  X <- matrix(rnorm(n * k_sim), n)
+  y <- drop(X %*% rep(0.2, k_sim)) + rnorm(n)
+  f <- lm(y ~ X)
+  X_new <- matrix(rnorm(2000 * k_sim), 2000)
+  y_new <- drop(X_new %*% rep(0.2, k_sim)) + rnorm(2000)
+  p_new <- drop(cbind(1, X_new) %*% coef(f))
+  tibble(spv, r2 = summary(f)$r.squared, adj_r2 = summary(f)$adj.r.squared,
+         r2_new = 1 - sum((y_new - p_new)^2) / sum((y_new - mean(y_new))^2),
+         ci_width = diff(confint(f)[2, ]))
+})) |>
+  group_by(spv) |>
+  summarise(across(everything(), mean))
+spv_sim
+```
+
+With 2 observations per predictor, the $R^2$ on these data is `r fmt(spv_sim$r2[1], 2)`, far above the true 0.29, and on new data it is `r fmt(spv_sim$r2_new[1], 2)`: worse than predicting the mean for everyone. The confidence interval of one slope is `r fmt(spv_sim$ci_width[1], 2)` wide, against `r fmt(spv_sim$ci_width[5], 2)` with 50 per predictor. The adjusted $R^2$ stays close to the truth throughout (about `r fmt(mean(spv_sim$adj_r2), 2)`), and @sec-model-performance explains why.
+
+There is no single rule, but several guides:
+
+- with about **2** observations per coefficient, the slopes and their confidence intervals are still honest, but very wide, and $R^2$ is inflated (Austin & Steyerberg, 2015);
+- **10–20** per coefficient is the usual rule of thumb for a stable model (Harrell, 2015);
+- to test each predictor, $n \geq 104 + k$; to test the model as a whole, $n \geq 50 + 8k$, with $k$ the number of predictors (Green, 1991);
+- for a model built to predict, compute the sample size from the expected $R^2$ and the number of coefficients (Riley et al., 2019).
+
+Count coefficients, not variables: a factor with 4 levels uses 3 coefficients, and an interaction term 1. Decide the model, and so the number of coefficients, before collecting the data.
+
+### The predictors, decided and measured in advance
+
+Which predictors enter the model, and which role each plays, is a decision about the question, not about the data: confounders in, mediators out for the total effect, colliders never (see *What can a further variable be?* in @sec-model-definition). The same goes for the interactions we want to test. Written down before the data are seen, for example in a preregistration (*What helps* in @sec-credible-evidence), these choices also protect the results from the flexibility of trying models until one works. The predictors must also be measured well, as the next subsection shows.
+
+### Predictors measured with error
+
+Adjusting for a confounder works only as well as the confounder is measured. In this simulation, `x` has **no** effect on `y`; a confounder drives both, and we observe it with error:
+
+```{r}
+set.seed(2026)
+me <- tibble(conf = rnorm(500)) |>
+  mutate(x = 0.7 * conf + rnorm(500, 0, 0.7),
+         y = 0 * x + 1 * conf + rnorm(500),
+         conf_obs = conf + rnorm(500, 0, 1))
+```
+
+```{r}
+#| echo: false
+rel <- cor(me$conf, me$conf_obs)^2
+b_me <- c(coef(lm(y ~ x, data = me))[["x"]],
+          coef(lm(y ~ x + conf, data = me))[["x"]],
+          coef(lm(y ~ x + conf_obs, data = me))[["x"]])
+p_me <- coef(summary(lm(y ~ x + conf_obs, data = me)))["x", "Pr(>|t|)"]
+```
+
+| Model | Coefficient of `x` |
+|-------|-------------------:|
+| `y ~ x` | `r fmt(b_me[1], 2)` |
+| `y ~ x + conf` (the confounder, measured perfectly) | `r fmt(b_me[2], 2)` |
+| `y ~ x + conf_obs` (measured with reliability `r fmt(rel, 2)`) | `r fmt(b_me[3], 2)`, p `r fmt_p(p_me)` |
+
+Adjusting for a badly measured confounder removes only part of it, and leaves a significant coefficient where the true effect is zero: *residual confounding*. It is the attenuation of @sec-measurement ($X = T + E$) applied to a confounder. We know the truth here only because we simulated the data. In real data, estimate the reliability of your measures; *structural equation models* can take measurement error into account.
+
+### The type of outcome
+
+What kind of number the outcome is, is also known in advance. A continuous score suits a linear model; a right-or-wrong answer, an ordered Likert answer or a count of errors needs a model made for it (@sec-generalized-linear-models). Choosing the outcome measure, and the model that goes with it, is part of the plan.
+
+### When the data are already there
+
+If the data were collected without this planning, some problems can still be handled: repeated measures with averages per participant or a mixed-effects model (*Repeated measures* in @sec-assumptions-fail), too many predictors for the sample with a smaller model decided by the question and reported as such. Others, such as an unmeasured confounder or an unreliable measure, cannot be fixed by any analysis, and must be reported as limits. The rest of this chapter checks what is left: how the data turned out.
+
+## Not all assumptions are checked the same way {#sec-assumption-types}
+
+The assumptions of the linear model are about the errors, which we estimate with the residuals, not about the raw variables. They are not all of the same kind. Some can be checked empirically, in the residuals; some are part of the model we chose, and can be tested only against another model, or not at all; some must be ensured by the design; and a few things we check are not assumptions at all, but properties of the data:
+
+| Group | What | What goes wrong | How we find out |
+|-------|------|-----------------|-----------------|
+| checked in the residuals | linearity | the coefficients: a line is the wrong summary | residuals vs fitted; component + residual plots |
+| | constant spread | standard errors, p-values, confidence intervals | scale-location plot |
+| | normal errors | p-values and intervals in small samples; prediction intervals | QQ plot of the residuals |
+| part of the model | additivity (no missing interaction) | the coefficients | only against a model with the interaction |
+| | the right predictors | the coefficients: bias | the question and the design, not the data |
+| | predictors measured without error | the coefficients: residual confounding | the reliability of the measures |
+| ensured by the design | independence | standard errors, p-values, confidence intervals | the design, not a plot |
+| | enough observations per coefficient | precision; an overfitted model | counting coefficients before collecting |
+| properties of the data | influential points | the whole result can depend on one person | Cook's distance |
+| | multicollinearity | precision of single coefficients | VIF, read with care |
+
+The first group is what the diagnostic plots are for. The second and third are settled by the question and the design (@sec-checks-before-data): a model with a missing confounder, or with repeated measures treated as independent, can have perfect residual plots. Additivity sits between the two: we can test it, but only by fitting the alternative, the interaction, that we chose to consider.
+
+## Diagnostic plots with `plot(fit)` {#sec-diagnostic-plots}
+
+Applied to an `lm` fit, `plot()` draws the diagnostic plots, each made for one assumption: residuals against fitted values for linearity (`which = 1`), the QQ plot of the residuals for normality (`which = 2`), the scale-location plot for constant spread (`which = 3`), and residuals against leverage for influence (`which = 5`). For the engagement model:
+
+```{r engagement-diagnostics}
+#| fig-height: 7
+#| fig-width: 8
+#| out-width: 100%
+par(mfrow = c(2, 2))
+plot(fit, which = c(1, 2, 3, 5))
+```
+
+We now look at each plot in turn, with examples in which the assumption fails.
+
+### Linearity
+
+A line can fit the data significantly and still be the wrong model. Reaction times drop fast with practice and then level off. Here is a simulated practice curve, 200 trials spread over 20 practice blocks:
+
+```{r}
+set.seed(2026)
+practice <- tibble(block = sample(1:20, 200, replace = TRUE)) |>
+  mutate(rt = 400 + 300 * exp(-block / 4) + rnorm(200, 0, 30))
+fit_rt <- lm(rt ~ block, data = practice)
+```
+
+```{r}
+#| echo: false
+sm_rt <- summary(fit_rt)
+```
+
+The slope is `r round(coef(fit_rt)[2], 1)` ms per block, p `r fmt_p(coef(sm_rt)[2, 4])`, and $R^2$ = `r round(sm_rt$r.squared, 2)`. Yet the residuals against the fitted values form a clear U: the line is too high at the start and at the end, and too low in the middle.
+
+```{r practice-curve-residuals}
+#| fig-height: 3.5
+#| fig-width: 4.5
+plot(fit_rt, which = 1)
+```
+
+A small p-value and a high $R^2$ do not mean the model is right. The remedy is to give the model a shape that fits the process: a curve term, `lm(rt ~ block + I(block^2))`, or a transformation of the predictor, `lm(rt ~ log(block))`, which here raises $R^2$ to `r round(summary(lm(rt ~ log(block), data = practice))$r.squared, 2)` and leaves much less pattern in the residuals (check it with `plot()`). Choose the shape for a reason (practice curves level off), not by trying forms until one fits. More flexible curves, such as *splines*, exist for when no simple form is known.
+
+### Normality of the residuals
+
+The assumption is about the errors, so we check the residuals, not the outcome: an outcome can have any distribution if the predictors explain its shape. The QQ plot of the residuals, the second plot that `plot(fit)` draws above (QQ plots are explained in @sec-qqplots), shows that the residuals of the engagement model are skewed to the right: a few users are much more engaged than the line predicts.
+
+```{r}
+#| echo: false
+r_full <- resid(lm(engagement_score ~ consistency_index + sex + ui_version + error_rate_pct,
+                   data = app_engagement_experiment))
+skew <- function(r) mean((r - mean(r))^3) / sd(r)^3
+```
+
+How much does it matter? Less than it seems. With `r nrow(engagement)` users, the central limit theorem makes the sampling distribution of the coefficients close to normal anyway, as we saw in the simulation of *LSE are random variables* in @sec-linear-model-framework. Normality matters more in small samples and for prediction intervals, which describe individual users rather than averages.
+
+Formal tests of normality, such as the Shapiro–Wilk test (`shapiro.test`), answer the wrong question. In large samples they flag departures too small to matter; in small samples, where normality matters most, they miss large ones. For the residuals of a model of engagement with consistency, sex, interface version and error rate, the skewness is `r round(skew(r_full), 2)`, practically symmetric, but the Shapiro–Wilk test gives p = `r formatC(shapiro.test(r_full)$p.value, format = "e", digits = 0)`, far below any threshold. Look at the QQ plot instead. If the residuals are clearly skewed, as reaction times usually are, a log transformation of the outcome often helps; for outcomes that are counts, proportions or ratings, a model built for that type of outcome is better (@sec-generalized-linear-models).
+
+### Constant spread
+
+The linear model assumes the same spread of the errors at every value of the predictors. With reaction times this often fails: slower conditions are also more variable. In this simulation, the spread grows with the difficulty of the task:
+
+```{r}
+set.seed(2026)
+rts <- tibble(difficulty = runif(200, 1, 10)) |>
+  mutate(rt = 500 + 40 * difficulty + rnorm(200, 0, 15 * difficulty))
+fit_spread <- lm(rt ~ difficulty, data = rts)
+```
+
+The residuals open like a funnel, and the scale-location plot, the third of `plot(fit)`, which shows the square root of the absolute standardized residuals against the fitted values, rises:
+
+```{r unequal-spread}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(fit_spread, which = c(1, 3))
+```
+
+Unequal spread does not bias the coefficients: the slope, `r round(coef(fit_spread)[2], 1)` ms per level, is close to the true 40. It makes the standard errors wrong, and with them the p-values and confidence intervals. One remedy is a transformation of the outcome, such as the logarithm, which often makes the spread more equal. Another is to keep the model and compute *robust* standard errors, which do not assume constant spread, with the **sandwich** and **lmtest** packages:
+
+```{r}
+#| message: false
+library(sandwich)
+library(lmtest)
+coeftest(fit_spread, vcov = vcovHC(fit_spread, type = "HC3"))
+```
+
+```{r}
+#| echo: false
+se_ols <- coef(summary(fit_spread))["difficulty", "Std. Error"]
+se_hc <- sqrt(diag(vcovHC(fit_spread, type = "HC3")))["difficulty"]
+```
+
+The estimates are the same; the standard error of the slope goes from `r formatC(se_ols, format = "f", digits = 2)` to `r formatC(se_hc, format = "f", digits = 2)`. Here the difference is small, because the effect is strong; in other data it can change the conclusion. *Weighted least squares*, which gives less weight to the noisier observations, is a third option.
+
+### Outliers, leverage and influence
+
+Three words describe unusual points, and they are not the same thing:
+
+- an **outlier** has a large residual: it is far from the line;
+- a point with high **leverage** has unusual predictor values: it is far from the other points along $x$, so it *can* pull the line. The function `hatvalues` measures it;
+- an **influential** point does pull the line: removing it changes the coefficients.
+
+In the pilot study of @sec-first-checks, one user out of 31 drove the result. We fit it again:
+
+```{r}
+set.seed(2026)
+users <- tibble(x = rnorm(30), y = rnorm(30), extreme = FALSE) |>
+  bind_rows(tibble(x = 6, y = 5, extreme = TRUE))
+pilot <- users |> mutate(app_use = 2 + 0.8 * x, stress = 50 + 10 * y)
+fit_pilot <- lm(stress ~ app_use, data = pilot)
+```
+
+*Cook's distance* measures influence: how much all the fitted values change when one point is left out. It combines leverage and the size of the residual, so a point is influential only if it is both unusual in $x$ and off the line. In the pilot study, the extreme user has leverage `r round(hatvalues(fit_pilot)[31], 2)` (the others at most `r round(max(hatvalues(fit_pilot)[-31]), 2)`) and a Cook's distance of `r round(cooks.distance(fit_pilot)[31], 1)` (the others at most `r round(max(cooks.distance(fit_pilot)[-31]), 2)`). The plot of residuals against leverage, `which = 5`, shows it far in the corner, beyond the dashed contours of Cook's distance:
+
+```{r pilot-cooks-distance}
+#| fig-height: 3.5
+#| fig-width: 4.5
+plot(fit_pilot, which = 5)
+```
+
+```{r}
+#| echo: false
+cook_eng <- cooks.distance(fit)
+n_flag <- sum(cook_eng > 4 / nrow(engagement))
+```
+
+Rules of thumb, such as a Cook's distance above $4/N$ or above 1, are flags that tell us where to look, not rules to delete points. In the engagement data, `r n_flag` users are above $4/N$, but none of them moves the line: the largest distance is `r round(max(cook_eng), 3)`.
+
+### What to do with an influential point
+
+1. Check that it is not a data error: a typo, a test account, a participant who did not follow the instructions. Errors are corrected or removed, and the correction is reported.
+2. If the point is real, fit the model with and without it and report both. If the conclusion depends on one participant, that is the finding to report.
+3. Never drop points silently, and decide the rule for exclusions before seeing the results, ideally in a preregistration. Removing points until a result becomes significant is one of the questionable research practices discussed in @sec-research-ethics and @sec-replication-crisis.
+
+## The performance package {#sec-check-model}
+
+The **performance** package draws the same checks in one call, each panel with a subtitle that says what to look for (the plots need the **see** package too):
+
+```{r engagement-check-model}
+#| message: false
+#| fig-height: 9
+#| fig-width: 9
+#| out-width: 100%
+library(performance)
+check_model(fit)
+```
+
+Four of the panels are the plots of `plot(fit)` in another style: *Linearity* is residuals vs fitted, *Homogeneity of Variance* the scale-location plot, *Influential Observations* residuals vs leverage, with the most influential points labelled by their row number. *Normality of Residuals* is a QQ plot turned flat: it shows how far each residual is from the line of the usual QQ plot, so the dots should lie along the horizontal line. The new panel, *Posterior Predictive Check*, compares the distribution of the outcome (green) with outcomes simulated from the model (blue): here the model predicts a symmetric distribution, while engagement is skewed to the right. With several predictors, `check_model` adds a panel of VIFs (*Multicollinearity* below).
+
+The package also has formal tests, such as `check_normality(fit)` and `check_heteroscedasticity(fit)`. For the engagement model, both print a warning, with p-values of `r formatC(as.numeric(check_normality(fit)), format = "e", digits = 0)` and `r formatC(as.numeric(check_heteroscedasticity(fit)), format = "e", digits = 0)`. With `r nrow(engagement)` users, they flag departures that the plots show to be small, for the reason seen with the Shapiro–Wilk test: they answer the wrong question. Use the plots, and the formal tests at most as a pointer to look again.
+
+## With several predictors {#sec-mr-checking}
+
+With more predictors, the assumptions of the residuals still apply: linearity, constant spread, roughly normal errors. Several predictors add new things to check:
+
+- **linearity for each predictor**, not only overall;
+- **additivity**: that the effects add up, with no missing interaction;
+- **influence in several dimensions**: a point can be unusual in the combination of its predictors;
+- **predictors that are not (almost) the same**, the problem called *multicollinearity*.
+
+Two more, predictors measured well and enough data for the number of coefficients, are decided before the data (@sec-checks-before-data).
+
+### The same plots
+
+We check a model with four predictors:
+
+```{r}
+fit_real <- lm(engagement ~ consistency + error_rate + sex + ui_version,
+               data = engagement)
+```
+
+```{r mr-real-diagnostics}
+#| fig-height: 3
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 3))
+plot(fit_real, which = 1:3)
+```
+
+```{r}
+#| echo: false
+r_real <- resid(fit_real)
+skew_real <- mean((r_real - mean(r_real))^3) / sd(r_real)^3
+```
+
+The residuals show no curve against the fitted values, and the QQ plot is close to the line (skewness `r fmt(skew_real, 2)`). The scale-location line rises: the spread of the residuals grows with the prediction, with larger errors for the most engaged users. The standard errors may be somewhat off; *Constant spread* above shows robust standard errors, and @sec-assumptions-fail what else to do when an assumption fails.
+
+### Linearity, one predictor at a time
+
+The plot of residuals against fitted values mixes all the predictors, and can hide a curve in one of them. In this simulation, the outcome depends linearly on `x1` and in a curved way on `x2`:
+
+```{r}
+set.seed(2026)
+curve_data <- tibble(x1 = rnorm(200), x2 = runif(200, 0, 4)) |>
+  mutate(y = 3 * x1 + 0.8 * (x2 - 2)^2 + rnorm(200))
+fit_curve <- lm(y ~ x1 + x2, data = curve_data)
+```
+
+The residuals against the fitted values look fine (left). The *component + residual* plot of `x2` (right), drawn by `crPlots` of the **car** package, shows each user's partial residual for `x2`: their residual plus the part of the prediction due to `x2`, against `x2`. The straight line is the model; the smooth curve shows the data are curved:
+
+```{r mr-crplots}
+#| fig-height: 3.5
+#| fig-width: 8
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(fit_curve, which = 1)
+car::crPlots(fit_curve, terms = ~ x2, layout = NULL, ask = FALSE)
+```
+
+Check each numerical predictor this way, with `car::crPlots(fit)`. The same partial residuals are useful to show a model (see *Partial residuals* in @sec-mr-reporting).
+
+### Additivity
+
+A model without interactions assumes that the effects add up. With interface version and sex:
+
+```{r}
+fit_add <- lm(engagement ~ ui_version + sex, data = engagement)
+```
+
+the model can only predict parallel lines. Comparing its predictions with the observed means of the four groups shows the problem:
+
+```{r mr-additivity}
+#| fig-height: 3.5
+#| fig-width: 5.5
+add_cells <- engagement |>
+  mutate(pred = fitted(fit_add)) |>
+  group_by(ui_version, sex) |>
+  summarise(data = mean(engagement), `additive model` = mean(pred),
+            .groups = "drop") |>
+  pivot_longer(c(data, `additive model`), names_to = "source", values_to = "mean")
+add_cells
+ggplot(add_cells, aes(ui_version, mean, colour = sex, linetype = source,
+                      group = interaction(sex, source))) +
+  geom_line() +
+  geom_point(data = filter(add_cells, source == "data")) +
+  scale_linetype_manual(values = c(data = "solid", `additive model` = "dashed"))
+```
+
+The data (solid lines) are not parallel: the redesign helps men more. The gaps between the observed means and the additive model's predictions are the residuals of each group, and they differ by group. The model is missing the interaction of @sec-emmeans. Plotting the residuals against each factor, or against combinations of factors, is a quick check.
+
+### Influence in several dimensions
+
+A user can be ordinary on each predictor alone and unusual in their combination. In this simulation, two predictors are correlated, and one user (in red) has a high value of the first and a low value of the second:
+
+```{r}
+set.seed(2026)
+lev <- tibble(x1 = rnorm(60)) |>
+  mutate(x2 = 0.85 * x1 + rnorm(60, 0, 0.5))
+lev <- bind_rows(lev, tibble(x1 = 1.6, x2 = -1.4)) |>
+  mutate(y = x1 + x2 + rnorm(61, 0, 1), odd = row_number() == 61)
+lev$y[61] <- 4
+fit_lev <- lm(y ~ x1 + x2, data = lev)
+```
+
+```{r mr-leverage}
+#| fig-height: 3.5
+#| fig-width: 4.5
+ggplot(lev, aes(x1, x2, colour = odd)) +
+  geom_rug() +
+  geom_point() +
+  scale_colour_manual(values = c("grey40", "red"), guide = "none")
+```
+
+```{r}
+#| echo: false
+hat_lev <- hatvalues(fit_lev)
+cook_lev <- cooks.distance(fit_lev)
+```
+
+The ticks on the axes show that the user is within the range of each predictor. The combination is what makes them unusual: their leverage is `r fmt(hat_lev[61], 2)` (the other 60 users at most `r fmt(max(hat_lev[-61]), 2)`), and, since their outcome is also off the plane, their Cook's distance is `r fmt(cook_lev[61], 2)` (the others at most `r fmt(max(cook_lev[-61]), 2)`). Leverage and Cook's distance (*Outliers, leverage and influence* above) are computed from all the predictors together, so `plot(fit, which = 5)` finds such users even when no plot of one predictor at a time shows them.
+
+### Multicollinearity {#sec-multicollinearity}
+
+When two predictors carry the same information, the model cannot tell their effects apart. In the extreme case, one predictor is an exact combination of others:
+
+```{r}
+set.seed(2026)
+daily <- tibble(morning = rpois(50, 20), evening = rpois(50, 30)) |>
+  mutate(total = morning + evening,
+         wellbeing = 50 + 0.2 * total + rnorm(50, 0, 3))
+coef(lm(wellbeing ~ morning + evening + total, data = daily))
+```
+
+`total` adds nothing that `morning` and `evening` do not already say, and `lm` cannot estimate it: it gives `NA`. This is *perfect collinearity*. More common is *near* collinearity: two predictors that are strongly correlated, such as the minutes spent in an app each day and the number of sessions:
+
+```{r}
+make_usage <- function() {
+  tibble(minutes = rnorm(60, 30, 8)) |>
+    mutate(sessions = 2 + 0.25 * minutes + rnorm(60, 0, 0.6),
+           wellbeing = 40 + 0.15 * minutes + 0.6 * sessions + rnorm(60, 0, 3))
+}
+set.seed(2028)
+usage <- make_usage()
+fit_both <- lm(wellbeing ~ minutes + sessions, data = usage)
+```
+
+```{r}
+#| echo: false
+c_min <- coef(summary(lm(wellbeing ~ minutes, data = usage)))
+c_ses <- coef(summary(lm(wellbeing ~ sessions, data = usage)))
+c_both <- coef(summary(fit_both))
+f_both <- summary(fit_both)$fstatistic
+p_model_both <- pf(f_both[1], f_both[2], f_both[3], lower.tail = FALSE)
+p_txt <- function(p) sub("= ", "", fmt_p(p))
+```
+
+The correlation between the two is `r fmt(cor(usage$minutes, usage$sessions), 2)`.
+
+| | b | SE | p |
+|---|---:|---:|---:|
+| minutes, alone | `r fmt(c_min[2, 1], 2)` | `r fmt(c_min[2, 2], 2)` | `r p_txt(c_min[2, 4])` |
+| sessions, alone | `r fmt(c_ses[2, 1], 2)` | `r fmt(c_ses[2, 2], 2)` | `r p_txt(c_ses[2, 4])` |
+| minutes, together | `r fmt(c_both[2, 1], 2)` | `r fmt(c_both[2, 2], 2)` | `r p_txt(c_both[2, 4])` |
+| sessions, together | `r fmt(c_both[3, 1], 2)` | `r fmt(c_both[3, 2], 2)` | `r p_txt(c_both[3, 4])` |
+
+Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p `r fmt_p(p_model_both)`): the t and F tests of @sec-mr-t-and-f disagree. The data say that usage matters, but not which of the two measures.
+
+**Unbiased, but imprecise.** Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:
+
+```{r mr-collinear-estimates}
+#| fig-height: 3.5
+#| fig-width: 4.5
+set.seed(2026)
+est <- map_dfr(1:500, function(i) {
+  co <- coef(lm(wellbeing ~ minutes + sessions, data = make_usage()))
+  tibble(b_minutes = co[["minutes"]], b_sessions = co[["sessions"]])
+})
+ggplot(est, aes(b_minutes, b_sessions)) +
+  geom_point(alpha = 0.3) +
+  annotate("point", x = 0.15, y = 0.6, colour = "red", size = 4, shape = 4, stroke = 1.5)
+```
+
+The cloud of estimates is centred on the true values (the red cross): the estimates are *unbiased*, that is, right on average over many samples (see *Estimate properties* in @sec-estimates-and-ci). But the cloud is wide, so any single sample can be far off, and when one estimate goes up the other goes down ($r$ = `r fmt(cor(est$b_minutes, est$b_sessions), 2)`). The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.
+
+**The variance inflation factor (VIF).** For each predictor, regress it on the other predictors: the VIF is $1 / (1 - R^2_j)$, where $R^2_j$ is how much of predictor $j$ the others explain. The standard error of its coefficient is multiplied by $\sqrt{\text{VIF}}$ compared with uncorrelated predictors. By hand, and with `vif` of the **car** package:
+
+```{r}
+r2_j <- summary(lm(minutes ~ sessions, data = usage))$r.squared
+1 / (1 - r2_j)
+car::vif(fit_both)
+```
+
+```{r}
+#| echo: false
+vif_real <- car::vif(fit_real)
+```
+
+Here the standard errors are multiplied by about `r fmt(sqrt(car::vif(fit_both)[["minutes"]]), 1)`. In `fit_real`, the model with consistency, error rate, sex and interface, the VIFs go from `r fmt(min(vif_real), 1)` to `r fmt(max(vif_real), 1)`: no problem.
+
+The **performance** package gives the same VIFs, with an interval for each, in `performance::check_collinearity(fit_both)`; `check_model()` draws them as one of its panels.
+
+**Rules of thumb, and their limits.** VIFs above 5 or 10 are often called a problem. But what matters is the precision of the coefficient, which also depends on the sample size and on the residual spread. With the same residual spread, the width of the 95% confidence interval of one coefficient is:
+
+```{r}
+#| echo: false
+ci_width <- function(n, vif, k = 2) 2 * qt(0.975, n - k - 1) * sqrt(vif / (n - 1))
+```
+
+| | VIF = 1 | VIF = 5 | VIF = 10 |
+|---|---:|---:|---:|
+| n = 50 | `r fmt(ci_width(50, 1), 2)` | `r fmt(ci_width(50, 5), 2)` | `r fmt(ci_width(50, 10), 2)` |
+| n = 500 | `r fmt(ci_width(500, 1), 2)` | `r fmt(ci_width(500, 5), 2)` | `r fmt(ci_width(500, 10), 2)` |
+| n = 5000 | `r fmt(ci_width(5000, 1), 2)` | `r fmt(ci_width(5000, 5), 2)` | `r fmt(ci_width(5000, 10), 2)` |
+
+A coefficient with a VIF of 10 and 500 people is estimated as precisely as one with a VIF of 1 and 50 people (O'Brien, 2007). More generally:
+
+1. **Thresholds are arbitrary**: precision also depends on $n$ and on the residual spread (O'Brien, 2007).
+2. **The VIF signals imprecision, not bias**, if the model includes what it should. With a relevant variable missing, collinearity can inflate the bias, even with low VIFs (Morrissey & Ruxton, 2018; Kalnins & Praitis Hill, 2025).
+3. **Dropping a predictor because of its VIF changes the question**, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.
+4. **Factors and interactions**: for a factor, read the generalised VIF that `car::vif` reports; interaction terms raise the VIF by construction (Fox & Monette, 1992).
+
+**What to do instead.** The question decides, not the VIF. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
+
+## When the assumptions fail {#sec-assumptions-fail}
+
+The checks of this chapter tell us that something is wrong. Each problem has a remedy:
+
+| Problem | What you see | What to do |
+|---------|--------------|------------|
+| curvature | a curve in the residuals | a curved term, a transformation |
+| unequal spread | a funnel | a transformation, robust standard errors |
+| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another model |
+| repeated measures | (the design) | averages per participant, mixed-effects models |
+| an outcome that is not a continuous number | 0/1, ordered answers, counts | generalized linear models |
+| harmful collinearity | wide confidence intervals, odd signs | more data, one score, a joint question |
+
+Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.
+
+### Curvature
+
+```{r}
+fit_line <- lm(rt ~ block, data = practice)
+fit_quad <- lm(rt ~ block + I(block^2), data = practice)
+```
+
+For the practice curve of *Linearity* above, a quadratic term, `I(block^2)`, bends the line; the residuals of the curved model show much less pattern:
+
+```{r model-curvature}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(rt ~ block, data = practice, col = "grey50")
+grid_b <- data.frame(block = seq(1, 20, by = 0.2))
+lines(grid_b$block, predict(fit_line, grid_b), lty = 2)
+lines(grid_b$block, predict(fit_quad, grid_b), lwd = 2, col = "steelblue")
+plot(fit_quad, which = 1)
+```
+
+A transformation of the predictor, such as `log(block)`, is another option. When no simple form fits, more flexible curves exist, such as splines and generalized additive models (GAMs).
+
+### Unequal spread
+
+Reaction times are often right-skewed, with a spread that grows with the mean. In this simulation, the spread is proportional to the mean of each of five conditions:
+
+```{r}
+set.seed(2026)
+spread <- tibble(condition = rep(1:5, each = 40)) |>
+  mutate(rt = (450 + 75 * condition) * exp(rnorm(200, sd = 0.15)))
+fit_raw <- lm(rt ~ condition, data = spread)
+fit_log <- lm(log(rt) ~ condition, data = spread)
+```
+
+```{r model-log-spread}
+#| fig-height: 3.5
+#| fig-width: 9
+#| out-width: 100%
+par(mfrow = c(1, 2))
+plot(fitted(fit_raw), resid(fit_raw), main = "RT: a funnel",
+     xlab = "fitted", ylab = "residual")
+plot(fitted(fit_log), resid(fit_log), main = "log(RT): even",
+     xlab = "fitted", ylab = "residual")
+```
+
+The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (*Constant spread* above).
+
+### Non-normal residuals
+
+With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* above). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+
+### Repeated measures
+
+Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (*Independence comes from the design* in @sec-checks-before-data). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of @sec-two-groups and @sec-anova. *Mixed-effects models* handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the **lme4** package, `(1 | user)` gives each user their own intercept. For the 30 users who each tried both apps (*Independence comes from the design*):
+
+```{r}
+#| message: false
+fit_mixed <- lme4::lmer(engagement ~ app + (1 | user), data = within_app)
+coef(summary(fit_mixed))
+```
+
+The estimate is the same as with `lm`, but the standard error, `r fmt(coef(summary(fit_mixed))["appnew", "Std. Error"], 2)`, is now close to that of the paired t-test, not to the much larger one of `lm`. Mixed-effects models are beyond this book; the generalized versions are mentioned in *Beyond logistic and Poisson regression* (@sec-generalized-linear-models).
+
+### The outcome is not a continuous number
+
+Right or wrong answers, ordered answers such as Likert items, and counts such as numbers of errors need a model made for that outcome: the generalized linear models of @sec-generalized-linear-models, with the same formulas, and ordinal regression for Likert items (@sec-ordinal-regression).
+
+### Harmful collinearity
+
+Collinearity is harmful only when the coefficient your question needs is too imprecise to answer it (see @sec-multicollinearity). Then there are four options:
+
+- **more information**: more data, or a design in which the predictors vary separately;
+- **one score**: if the two predictors measure the same construct, combine them into one score, decided before seeing the results;
+- **a joint question**: test the predictors together;
+- **prediction only**: penalized models such as ridge and lasso.
+
+Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:
+
+```{r}
+fit_none <- lm(wellbeing ~ 1, data = usage)
+anova(fit_none, fit_both)
+```
+
+```{r}
+#| echo: false
+p_ind <- coef(summary(fit_both))[c("minutes", "sessions"), 4]
+```
+
+Separately, the two coefficients have p = `r fmt(p_ind[1], 2)` and p = `r fmt(p_ind[2], 2)`; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.
+
+A low VIF is not a certificate either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins & Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.
+
+## A checking routine {#sec-checking-routine}
+
+Whatever the p-value, check a model in this order.
+
+Before the data:
+
+1. **Independence:** does the design give one observation per person, or a model planned for repeated measures?
+2. **Enough data:** count the coefficients of the planned model, and size the sample for them.
+3. **Predictors:** decided in advance, with their roles, and measured reliably.
+4. **Outcome:** what kind of number it is, and which model suits it.
+
+After fitting:
+
+5. Plot the data, with the points, not only the line.
+6. Residuals vs fitted (`plot(fit, which = 1)`): is a line the right shape? With several predictors, also the component + residual plots (`car::crPlots(fit)`).
+7. QQ plot of the residuals (`which = 2`): are they roughly normal, and does it matter at this sample size? Scale-location (`which = 3`): is the spread constant?
+8. Additivity: residuals by group, or the observed means against the model's.
+9. Cook's distance (`which = 5`): does one point drive the result? If so, fit with and without it.
+10. VIF, read with care (`car::vif(fit)`).
+11. Report what you checked, and what you changed (@sec-assumptions-fail).
+
+`check_model(fit)` of the **performance** package draws the plots of steps 6–10 in one call.
+
+## Further reading
+
+- P. C. Austin & E. W. Steyerberg (2015), *The number of subjects per variable required in linear regression analyses*, Journal of Clinical Epidemiology, 68(6), 627–636, <https://doi.org/10.1016/j.jclinepi.2014.12.014>.
+- J. Fox & G. Monette (1992), *Generalized collinearity diagnostics*, Journal of the American Statistical Association, 87(417), 178–183.
+- S. B. Green (1991), *How many subjects does it take to do a regression analysis?*, Multivariate Behavioral Research, 26(3), 499–510, <https://doi.org/10.1207/s15327906mbr2603_7>.
+- M. Gregorich, S. Strohmaier, D. Dunkler & G. Heinze (2021), *Regression with highly correlated predictors: Variable omission is not the solution*, International Journal of Environmental Research and Public Health, 18(8), 4259, <https://doi.org/10.3390/ijerph18084259>.
+- F. E. Harrell (2015), *Regression Modeling Strategies* (2nd ed.), Springer, <https://doi.org/10.1007/978-3-319-19425-7>.
+- A. Kalnins & K. Praitis Hill (2025), *The VIF score. What is it good for? Absolutely nothing*, Organizational Research Methods, 28(1), 58–75, <https://doi.org/10.1177/10944281231216381>.
+- M. B. Morrissey & G. D. Ruxton (2018), *Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity*, Philosophy, Theory, and Practice in Biology, 10(3).
+- R. M. O'Brien (2007), *A caution regarding rules of thumb for variance inflation factors*, Quality & Quantity, 41(5), 673–690, <https://doi.org/10.1007/s11135-006-9018-6>.
+- R. D. Riley et al. (2019), *Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes*, Statistics in Medicine, 38(7), 1262–1275, <https://doi.org/10.1002/sim.7993>.
+- J. Vanhove (2021), *Collinearity isn't a disease that needs curing*, Meta-Psychology, 5, <https://doi.org/10.15626/MP.2020.2548>.
+
+## Exercises
+
+1\. Using `app_engagement_experiment`, fit a model for the error rate (`error_rate_pct`) with the consistency index as predictor. Draw the diagnostic plots with `plot(fit, which = 1:3)`. Is a line the right shape? Are the residuals roughly normal, and is their spread constant? Would your answer change the conclusion about the slope?
+
+2\. For the model of exercise 1, compute Cook's distance with `cooks.distance()`. How many users are above $4/N$? Fit the model again without the user with the largest distance. How much do the slope and its p-value change? What would you report?
+
+3\. Simulate a pilot study with 20 users and no relationship: `x <- rnorm(20)` and `y <- rnorm(20)`. Add one user with `x = 5` and a value of `y` of your choice. For which values of `y` does the slope become significant? Look at `plot(fit, which = 5)` for one of them, and explain why leverage alone is not enough to make a point influential.
+
+4\. Run `check_model()` on the model `lm(engagement ~ consistency + error_rate + sex, data = engagement)`. Match each panel with the plot of `plot(fit)` that shows the same thing. Which panel has no equivalent in `plot(fit)`, and what does it show?
+
+5\. Check the model of exercise 4 following *A checking routine*: residual plots, `car::crPlots()`, Cook's distance, `car::vif()`. Write two sentences on what you checked and what you found, as in *A good report*.
+
+6\. Simulate two predictors with a correlation of about 0.9 and a true slope of 0.5 each, with 40 observations: `x1 <- rnorm(40)`, `x2 <- x1 + rnorm(40, sd = 0.45)`, `y <- 0.5 * x1 + 0.5 * x2 + rnorm(40)`. Fit `lm(y ~ x1 + x2)` and compute the VIFs. Then repeat with 400 observations. How do the standard errors and the VIFs change? What does this say about the rules of thumb for the VIF?
+
+7\. Using the simulated `spread` data of *When the assumptions fail*, compare the coefficient of `condition` in `fit_raw` and in `fit_log`. Use `exp()` to express the second as a percentage change in reaction time per condition. Which is easier to communicate?
