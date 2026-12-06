@@ -2,11 +2,6 @@
 
 _Written for this book by Giorgio Arcara. This chapter is not in Irizarry's *Introduction to Data Science*._
 
-:::{.callout-warning}
-## Draft
-This chapter was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
-:::
-
 <!-- 2 Dec 2026 (Claude), at the instructor's request (planning/Book-plan-Weeks10-12.md, step 4): new chapter for Week 12, from decks 12-01 (model definition), 12-02 (model performance), 12-03 (model selection), 12-Supp-2 (stepwise selection, optional), 12-04 (when the assumptions fail), 12-05 (common mistakes, Lewer et al. 2025), 12-Supp-1 (from linear models to machine learning, optional) and 12-Supp-3 (the regression workflow handout). Same data and seeds as the decks. The lmer example in "Repeated measures" is new (the deck only names lme4). References checked on Crossref on 2 Dec 2026 (Whittingham et al. 2006, Arcara 2024, Lewer et al. 2025) or earlier for the decks. To review. -->
 <!-- 5 Dec 2026 (Claude), at the instructor's request: the optional section "From linear models to machine learning" (sec-lm-to-ml, from deck 12-Supp-1, never reviewed) removed as confusing and outside the course; train/test and cross-validation are now defined in one sentence in "Comparing models". -->
 

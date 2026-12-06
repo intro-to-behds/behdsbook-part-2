@@ -543,19 +543,6 @@ window.Quarto = {
 
 
 <p><em>Original chapter by Rafael A. Irizarry, <em>Treatment Effect Models</em>, from <a href="https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/treatment-effect-models.html"><em>Introduction to Data Science</em></a>. Adapted by Giorgio Arcara: retitled and reframed around categorical predictors; the datasets are replaced with behavioural ones; the introduction, the case study and the one- and two-factor designs are replaced by a short introduction and a callout; new sections <em>Factors with more than two levels</em>, <em>Contrasts and estimated means</em> and <em>Analysis of variance (ANOVA)</em>, in place of Irizarry’s on contrasts and ANOVA; the chapter comes after <em>Multiple Regression</em>; the text is otherwise Irizarry’s. Details in the <a href="https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md">CHANGELOG</a>.</em></p>
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This chapter was reframed for this book on 4 December 2026, and the new introduction is not yet reviewed by the instructor.</p>
-</div>
-</div>
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only). Mapping from behdslabs/REFLAVORING_PLAN.md: body_weight -> engagement_score, bone_density -> consistency_index, percent_fat -> error_rate_pct, diet (chow/hf) -> ui_version (standard/redesigned), gen -> cohort, litter -> test_batch. ui_version is releveled so that "standard" is the reference level, as chow was. Pollsters -> panels: Rasmussen -> Panel 136, Times-Picayune/Lucid -> Panel 168 (checked row by row against dslabs). -->
 <!-- 4 Dec 2026 (Claude), at the instructor's request (review of the drafts): chapter retitled (was "Treatment Effect Models") and moved after Multiple Regression. Irizarry's introduction, the case study, "One-factor design" and "Two-factor designs" (the one-factor model repeated the dummy-variable section of linear-model-framework.qmd, and the two-factor model is now "Two factors" in multiple-regression.qmd) are replaced by a short introduction and a callout with Irizarry's four-cell algebra; the residual boxplots of the additive model are dropped (the additivity check of multiple-regression.qmd covers them); the section "Estimated marginal means" moved to multiple-regression.qmd. To review. -->
 <p>In <a href="linear-model-framework.html#sec-dummy-variables" class="quarto-xref"><span>Section 26.5</span></a> we saw that a factor with two levels enters a linear model as one dummy variable, and that the model then gives the t-test of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a>. In <a href="multiple-regression.html#sec-mr-interactions" class="quarto-xref"><span>Section 27.3</span></a> we added a second factor, and the interaction between the two. Our data come from an experiment in which users were randomly assigned to the standard or the redesigned interface of an app. In a randomised experiment, the coefficient of the treatment can be read as its causal effect, because randomisation balances, on average, every other variable, measured or not (<a href="../behav/randomised-trials.html" class="quarto-xref"><span>Chapter 5</span></a>). Linear models were first developed for experiments of this kind, in agriculture, and the same ideas are used to analyse randomised trials in psychology, medicine and education; this is why they are often called <em>treatment effect models</em>.</p>

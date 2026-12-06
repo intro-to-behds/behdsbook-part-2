@@ -609,19 +609,6 @@ Y_i = \beta_0 + \beta_1 (x_i - \bar{x}) + \varepsilon_i, \, i=1,\dots,N
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-03 ("Many names, one role", "'Independent' is a misleading name", "And 'covariate'?"). To review. -->
 <section id="many-names-one-role" class="level3">
 <h3 class="anchored" data-anchor-id="many-names-one-role">Many names, one role</h3>
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.</p>
-</div>
-</div>
 <p>The two sides of a model formula have many names, which come from different fields but play the same two roles:</p>
 <table class="caption-top table">
 <thead>
@@ -749,19 +736,6 @@ Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
 </div>
 <p>These look normal because the central limit theorem applies here as well: for large enough <span class="math inline">\(N\)</span>, the least squares estimates will be approximately normal with expected value <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\(\beta_1\)</span>, respectively.</p>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): figure from deck 10-04, "Another sample, another line" (20 samples of 25 users, seed 2026). To review. -->
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This paragraph and the figure below were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
-</div>
-</div>
 <p>Each pair of estimates is a line. Drawing the lines of 20 random samples of 25 users on the data shows the same variability in another way: another sample, another line.</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
@@ -809,19 +783,6 @@ Draft
 </section>
 <section id="reading-the-output-of-summarylm" class="level3">
 <h3 class="anchored" data-anchor-id="reading-the-output-of-summarylm">Reading the output of <code>summary(lm())</code></h3>
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.</p>
-</div>
-</div>
 <p>We can now read the whole output of <code>summary</code>, line by line, for the model fitted on all the users:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>fit_all <span class="ot">&lt;-</span> <span class="fu">lm</span>(engagement <span class="sc">~</span> consistency, <span class="at">data =</span> engagement)</span>
@@ -888,19 +849,6 @@ Draft
 </div>
 </div>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): from deck 10-04 ("Show the line", "The slope as an effect size"). To review. -->
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The rest of this section and the subsection <em>The slope as an effect size</em> were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
-</div>
-</div>
 <p>The grey band is the confidence interval of the <em>predicted mean</em>: where the line of the population is likely to be. It is narrow in the middle, where the data are, and wider at the edges. It is not where individual users fall: most points lie outside it. The interval for a single new user, a <em>prediction interval</em>, is much wider, because it adds the variability of users around the line, <span class="math inline">\(\sigma\)</span>; <code>predict(fit, interval = "prediction")</code> computes it. Showing the points together with the line, as here, lets readers judge both.</p>
 </section>
 <section id="the-slope-as-an-effect-size" class="level3">
@@ -945,19 +893,6 @@ r_i = y_i - \hat{y}_i = y_i - \left(\hat{\beta}_0 + \hat{\beta}_1 x_i\right), \m
 <p>This function can produce six different plots, and the argument <code>which</code> lets you specify which you want to see. You can learn more by reading the <code>plot.lm</code> help file. However, some of the plots are based on more advanced concepts beyond the scope of this book. To learn more, we recommend an advanced book on regression analysis included in the Recommended Reading section.</p>
 <p>In <a href="multiple-regression.html" class="quarto-xref"><span>Chapter 27</span></a> and <a href="treatment-effect-models.html" class="quarto-xref"><span>Chapter 28</span></a>, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.</p>
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
-<div class="callout callout-style-simple callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Draft
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>The subsections from here to <em>A checking routine</em> were written for this book on 2 December 2026, and are not yet reviewed by the instructor.</p>
-</div>
-</div>
 <section id="lm-always-gives-an-answer" class="level3">
 <h3 class="anchored" data-anchor-id="lm-always-gives-an-answer"><code>lm()</code> always gives an answer</h3>
 <p>Suppose a pilot study of 31 users measured how many hours a day they used a well-being app and their stress, and found this:</p>

@@ -57,11 +57,6 @@ In @sec-multiple-regression and @sec-treatment-effect-models, we will see how th
 
 ### Many names, one role
 
-:::{.callout-warning}
-## Draft
-This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
-:::
-
 The two sides of a model formula have many names, which come from different fields but play the same two roles:
 
 | Left side of `~` | Right side of `~` |
@@ -174,11 +169,6 @@ These look normal because the central limit theorem applies here as well: for la
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): figure from deck 10-04, "Another sample, another line" (20 samples of 25 users, seed 2026). To review. -->
 
-:::{.callout-warning}
-## Draft
-This paragraph and the figure below were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
-:::
-
 Each pair of estimates is a line. Drawing the lines of 20 random samples of 25 users on the data shows the same variability in another way: another sample, another line.
 
 ```{r another-sample-another-line}
@@ -225,11 +215,6 @@ Hypothesis testing with regression models is commonly used in psychology, epidem
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): new subsection from deck 10-04 ("Reading summary(lm())", "Familiar numbers", "The last line: the whole model", "confint()"). To review. -->
 
 ### Reading the output of `summary(lm())`
-
-:::{.callout-warning}
-## Draft
-This subsection was written for this book on 2 December 2026, and is not yet reviewed by the instructor.
-:::
 
 We can now read the whole output of `summary`, line by line, for the model fitted on all the users:
 
@@ -290,11 +275,6 @@ engagement |> ggplot(aes(consistency, engagement)) + geom_point(alpha = 0.5) +
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 1): from deck 10-04 ("Show the line", "The slope as an effect size"). To review. -->
 
-:::{.callout-warning}
-## Draft
-The rest of this section and the subsection *The slope as an effect size* were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
-:::
-
 The grey band is the confidence interval of the *predicted mean*: where the line of the population is likely to be. It is narrow in the middle, where the data are, and wider at the edges. It is not where individual users fall: most points lie outside it. The interval for a single new user, a *prediction interval*, is much wider, because it adds the variability of users around the line, $\sigma$; `predict(fit, interval = "prediction")` computes it. Showing the points together with the line, as here, lets readers judge both.
 
 ### The slope as an effect size
@@ -349,11 +329,6 @@ This function can produce six different plots, and the argument `which` lets you
 In @sec-multiple-regression and @sec-treatment-effect-models, we introduce data analysis challenges in which we may decide not to include certain variables in the model. In these cases, an important diagnostic test is to check if the residuals are related to variables not included in the model.
 
 <!-- 2 Dec 2026 (Claude), at the instructor's request (Book-plan-Weeks10-12.md, step 2): the section expanded in place for models with one predictor, from deck 10-05 (pilot example and practice curve, both seed 2026, the same code as the deck; Cook's distance; what to do with an influential point; independence) and from the 23 Nov plan in Weeks10-12-plan.md (normality and formal tests, unequal spread with a seeded simulation and robust standard errors). The checks that several predictors add are in the chapter on multiple regression (step 3). To review. -->
-
-:::{.callout-warning}
-## Draft
-The subsections from here to *A checking routine* were written for this book on 2 December 2026, and are not yet reviewed by the instructor.
-:::
 
 ### `lm()` always gives an answer
 

@@ -2,11 +2,6 @@
 
 _Original chapter by Rafael A. Irizarry, *Treatment Effect Models*, from [*Introduction to Data Science*](https://rafalab.dfci.harvard.edu/dsbook-part-2/linear-models/treatment-effect-models.html). Adapted by Giorgio Arcara: retitled and reframed around categorical predictors; the datasets are replaced with behavioural ones; the introduction, the case study and the one- and two-factor designs are replaced by a short introduction and a callout; new sections *Factors with more than two levels*, *Contrasts and estimated means* and *Analysis of variance (ANOVA)*, in place of Irizarry's on contrasts and ANOVA; the chapter comes after *Multiple Regression*; the text is otherwise Irizarry's. Details in the [CHANGELOG](https://github.com/intro-to-behds/behdsbook-part-2/blob/main/CHANGELOG.md)._
 
-:::{.callout-warning}
-## Draft
-This chapter was reframed for this book on 4 December 2026, and the new introduction is not yet reviewed by the instructor.
-:::
-
 <!-- 22 Nov 2026 (Claude): reflavoured with /reflavour-chapter (Pass A, dataset swap only). Mapping from behdslabs/REFLAVORING_PLAN.md: body_weight -> engagement_score, bone_density -> consistency_index, percent_fat -> error_rate_pct, diet (chow/hf) -> ui_version (standard/redesigned), gen -> cohort, litter -> test_batch. ui_version is releveled so that "standard" is the reference level, as chow was. Pollsters -> panels: Rasmussen -> Panel 136, Times-Picayune/Lucid -> Panel 168 (checked row by row against dslabs). -->
 
 ```{r}
