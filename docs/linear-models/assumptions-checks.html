@@ -546,6 +546,7 @@ window.Quarto = {
   <li><a href="#curvature" id="toc-curvature" class="nav-link" data-scroll-target="#curvature">Curvature</a></li>
   <li><a href="#unequal-spread" id="toc-unequal-spread" class="nav-link" data-scroll-target="#unequal-spread">Unequal spread</a></li>
   <li><a href="#non-normal-residuals" id="toc-non-normal-residuals" class="nav-link" data-scroll-target="#non-normal-residuals">Non-normal residuals</a></li>
+  <li><a href="#sec-another-model" id="toc-sec-another-model" class="nav-link" data-scroll-target="#sec-another-model">Another model: link function and error distribution</a></li>
   <li><a href="#repeated-measures" id="toc-repeated-measures" class="nav-link" data-scroll-target="#repeated-measures">Repeated measures</a></li>
   <li><a href="#harmful-collinearity" id="toc-harmful-collinearity" class="nav-link" data-scroll-target="#harmful-collinearity">Harmful collinearity</a></li>
   </ul></li>
@@ -1282,7 +1283,16 @@ Collinearity in one sentence
 </section>
 <section id="sec-assumptions-fail" class="level2" data-number="28.4">
 <h2 data-number="28.4" class="anchored" data-anchor-id="sec-assumptions-fail"><span class="header-section-number">28.4</span> When the assumptions fail</h2>
-<p>The checks of this chapter tell us when something is wrong. Each problem has its usual remedies:</p>
+<!-- 16 Dec 2026 (Claude), at the instructor's request: "another model" made explicit. New: the paragraph on the five places a remedy can act, the table entries on other distributions, the subsection "Another model: link function and error distribution" (sec-another-model, with a Gamma GLM on the `spread` simulation and the ex-Gaussian, code not run), pointers from "Unequal spread" and "Non-normal residuals", two references. To review. -->
+<p>The checks of this chapter tell us when something is wrong. What we can change depends on what went wrong, and a remedy can act on five different things:</p>
+<ul>
+<li>the <strong>predictors</strong>: a curved term or an interaction, when the shape of the relation is wrong;</li>
+<li>the <strong>data</strong>: a transformation of the outcome, such as its logarithm;</li>
+<li>the <strong>link function</strong>: how the mean of the outcome depends on the predictors, for example directly (identity) or through its logarithm (log);</li>
+<li>the <strong>error distribution</strong>: how the observations scatter around that mean, for example normal, Gamma, binomial or Poisson;</li>
+<li>only the <strong>standard errors</strong>: robust standard errors, or models for repeated measures.</li>
+</ul>
+<p><code>lm</code> is one particular choice: an identity link and normal errors. When the outcome does not fit it, transforming the data is not the only way out: we can move to <em>another model</em>, with the link and the error distribution that suit the outcome (<a href="#sec-another-model" class="quarto-xref"><span>Section 28.4.4</span></a>). The usual remedies for each problem:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -1300,17 +1310,17 @@ Collinearity in one sentence
 <tr class="odd">
 <td>curvature</td>
 <td>a curve in the residuals</td>
-<td>a curved term, a transformation</td>
+<td>a curved term, a transformation, another link function</td>
 </tr>
 <tr class="even">
 <td>unequal spread</td>
 <td>a funnel</td>
-<td>a transformation, robust standard errors</td>
+<td>a transformation, robust standard errors, an error distribution whose spread grows with the mean (Gamma)</td>
 </tr>
 <tr class="odd">
 <td>non-normal residuals</td>
 <td>a bent QQ plot</td>
-<td>often nothing; or a transformation, or another model</td>
+<td>often nothing; or a transformation, or another error distribution (Gamma, ex-Gaussian for reaction times)</td>
 </tr>
 <tr class="even">
 <td>repeated measures</td>
@@ -1318,9 +1328,9 @@ Collinearity in one sentence
 <td>averages per participant, mixed-effects models</td>
 </tr>
 <tr class="odd">
-<td>an outcome that is not a continuous number</td>
-<td>0/1, ordered answers, counts</td>
-<td>generalized linear models</td>
+<td>an outcome the normal model does not suit</td>
+<td>0/1, ordered answers, counts, positive skewed times</td>
+<td>generalized linear models and other error distributions</td>
 </tr>
 <tr class="even">
 <td>harmful collinearity</td>
@@ -1378,21 +1388,122 @@ Collinearity in one sentence
 </div>
 </div>
 </div>
-<p>The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (<em>Constant spread</em> above).</p>
+<p>The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternatives are to keep the model and use robust standard errors (<em>Constant spread</em> above), or to keep reaction times in milliseconds and use a model whose error distribution has a spread that grows with the mean (<a href="#sec-another-model" class="quarto-xref"><span>Section 28.4.4</span></a>).</p>
 </section>
 <section id="non-normal-residuals" class="level3">
 <h3 class="anchored" data-anchor-id="non-normal-residuals">Non-normal residuals</h3>
-<p>With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (<em>Normality of the residuals</em> above). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.</p>
+<p>With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (<em>Normality of the residuals</em> above). With small samples, or a clearly skewed outcome, transform the outcome or use a model with another error distribution (<a href="#sec-another-model" class="quarto-xref"><span>Section 28.4.4</span></a>). As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.</p>
+</section>
+<section id="sec-another-model" class="level3">
+<h3 class="anchored" data-anchor-id="sec-another-model">Another model: link function and error distribution</h3>
+<p>A regression model makes two choices besides the predictors. The <strong>link function</strong> says how the mean of the outcome depends on the predictors; the <strong>error distribution</strong> says how the single observations scatter around that mean. <code>lm</code> uses the identity link (the mean <em>is</em> the linear combination of the predictors) and normal errors. Generalized linear models (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>) let us choose both, with the <code>family</code> argument of <code>glm</code>. The choice follows from what the outcome is:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 42%">
+<col style="width: 25%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th>Error distribution</th>
+<th>Usual link</th>
+<th>In R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>continuous, roughly symmetric</td>
+<td>normal</td>
+<td>identity</td>
+<td><code>lm()</code></td>
+</tr>
+<tr class="even">
+<td>positive and right-skewed (reaction times, durations)</td>
+<td>Gamma, inverse Gaussian</td>
+<td>identity or log</td>
+<td><code>glm(family = Gamma(link = "identity"))</code></td>
+</tr>
+<tr class="odd">
+<td>0/1 (correct or not)</td>
+<td>binomial</td>
+<td>logit</td>
+<td><code>glm(family = binomial)</code>, <a href="glm.html#sec-glm" class="quarto-xref"><span>Section 31.2</span></a></td>
+</tr>
+<tr class="even">
+<td>counts (errors in a task)</td>
+<td>Poisson, negative binomial</td>
+<td>log</td>
+<td><code>glm(family = poisson)</code>, <a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a></td>
+</tr>
+<tr class="odd">
+<td>ordered answers (a Likert item)</td>
+<td>ordinal</td>
+<td>cumulative logit</td>
+<td><code>ordinal::clm()</code>, <a href="glm.html#sec-ordinal-regression" class="quarto-xref"><span>Section 31.3.4</span></a></td>
+</tr>
+</tbody>
+</table>
+<p>For the reaction times of <em>Unequal spread</em> above, the Gamma distribution fits what we saw: only positive values, a long right tail, and a spread that grows with the mean. With the identity link, the coefficient stays in milliseconds:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fit_gamma <span class="ot">&lt;-</span> <span class="fu">glm</span>(rt <span class="sc">~</span> condition, <span class="at">family =</span> <span class="fu">Gamma</span>(<span class="at">link =</span> <span class="st">"identity"</span>), <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 52%">
+<col style="width: 9%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Slope of <code>condition</code></th>
+<th style="text-align: right;">SE</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lm(rt ~ condition)</code></td>
+<td style="text-align: right;">291</td>
+<td style="text-align: right;">21.3</td>
+<td>ms per condition; the SE assumes constant spread, which is false</td>
+</tr>
+<tr class="even">
+<td><code>lm(log(rt) ~ condition)</code></td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.017</td>
+<td>on the log scale: each condition multiplies the typical (geometric mean) RT by 1.32</td>
+</tr>
+<tr class="odd">
+<td><code>glm(rt ~ condition, family = Gamma(link = "identity"))</code></td>
+<td style="text-align: right;">284</td>
+<td style="text-align: right;">18.8</td>
+<td>ms per condition, with a spread that grows with the mean</td>
+</tr>
+</tbody>
+</table>
+<p>The Gamma model keeps the scale of the question, milliseconds, and takes care of the funnel in its error distribution rather than in the data. Since the outcome is the same, the AIC of <a href="model-building.html" class="quarto-xref"><span>Chapter 30</span></a> can compare it with the normal model: 2994 for <code>lm</code>, 2911 for the Gamma model, lower is better. Its residuals need checking too: <code>performance::check_model(fit_gamma)</code> works on <code>glm</code> objects as on <code>lm</code> ones.</p>
+<p><strong>Transform the data, or change the link?</strong> The two are not the same. <code>lm(log(rt) ~ condition)</code> models the <em>mean of the log</em> reaction times, and its results are about log milliseconds. <code>glm(rt ~ condition, family = Gamma(link = "log"))</code> models the <em>log of the mean</em> reaction time: the effects are still multiplicative, but they are about reaction times, and the predictions come back in milliseconds. Lo and Andrews (2015) argue that, for reaction times, a model with a Gamma or inverse Gaussian distribution and an identity link usually answers the question better than a transformation, because the effects of interest are differences in milliseconds.</p>
+<p><strong>The ex-Gaussian distribution.</strong> In cognitive psychology, the distribution of reaction times is often described as <em>ex-Gaussian</em>: a normal component, with mean <span class="math inline">\(\mu\)</span> and standard deviation <span class="math inline">\(\sigma\)</span>, plus an exponential tail with mean <span class="math inline">\(\tau\)</span>, made by the slow responses. A manipulation can move the whole distribution (a change in <span class="math inline">\(\mu\)</span>) or only lengthen its tail (a change in <span class="math inline">\(\tau\)</span>), and two conditions with the same mean can differ in both (Balota &amp; Yap, 2011). The ex-Gaussian is not one of the distributions of <code>glm</code>, but <em>distributional</em> regression models can let the predictors act on <span class="math inline">\(\mu\)</span> and <span class="math inline">\(\tau\)</span> separately. With the <strong>brms</strong> package, for example (code not run here; these models are beyond this book):</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_exg <span class="ot">&lt;-</span> brms<span class="sc">::</span><span class="fu">brm</span>(brms<span class="sc">::</span><span class="fu">bf</span>(rt <span class="sc">~</span> condition, beta <span class="sc">~</span> condition),</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">family =</span> brms<span class="sc">::</span><span class="fu">exgaussian</span>(), <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>In <strong>brms</strong>, <code>rt ~ condition</code> is the effect on the mean of the whole distribution (<span class="math inline">\(\mu + \tau\)</span>), and <code>beta ~ condition</code> the effect on <span class="math inline">\(\tau\)</span>, the tail.</p>
+<p>Whatever the model, choose the distribution from what the outcome is (reaction times, counts, answers on a scale), if possible before seeing the data, check the residuals of the new model, and report the change.</p>
 </section>
 <section id="repeated-measures" class="level3">
 <h3 class="anchored" data-anchor-id="repeated-measures">Repeated measures</h3>
 <p>Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (<em>Independence comes from the design</em> in <a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a> and <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. <em>Mixed-effects models</em> handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the <strong>lme4</strong> package, <code>(1 | user)</code> gives each user their own intercept. For the 30 users who each tried both apps (<em>Independence comes from the design</em>):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fit_mixed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(engagement <span class="sc">~</span> app <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> user), <span class="at">data =</span> within_app)</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_mixed))</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value</span></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    58.20      2.600    22.4</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; appnew          5.39      0.979     5.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>fit_mixed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(engagement <span class="sc">~</span> app <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> user), <span class="at">data =</span> within_app)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_mixed))</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    58.20      2.600    22.4</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; appnew          5.39      0.979     5.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The estimate is the same as with <code>lm</code>, but the standard error, 0.98, is now close to that of the paired t-test, not to the much larger one of <code>lm</code>. Mixed-effects models are beyond this book; the generalized versions are mentioned in <em>Beyond logistic and Poisson regression</em> (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>).</p>
 </section>
@@ -1407,17 +1518,17 @@ Collinearity in one sentence
 </ul>
 <p>Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_none <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> usage)</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_none, fit_both)</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: wellbeing ~ 1</span></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: wellbeing ~ minutes + sessions</span></span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df RSS Df Sum of Sq    F  Pr(&gt;F)    </span></span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     59 716                              </span></span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     57 474  2       242 14.6 7.8e-06 ***</span></span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>fit_none <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> usage)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_none, fit_both)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: wellbeing ~ 1</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: wellbeing ~ minutes + sessions</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df RSS Df Sum of Sq    F  Pr(&gt;F)    </span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     59 716                              </span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     57 474  2       242 14.6 7.8e-06 ***</span></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Separately, the two coefficients have p = 0.61 and p = 0.26; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.</p>
 <p>A low VIF does not mean the model is fine, either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins &amp; Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.</p>
@@ -1496,11 +1607,13 @@ Collinearity in one sentence
 <h2 data-number="28.6" class="anchored" data-anchor-id="further-reading"><span class="header-section-number">28.6</span> Further reading</h2>
 <ul>
 <li>P. C. Austin &amp; E. W. Steyerberg (2015), <em>The number of subjects per variable required in linear regression analyses</em>, Journal of Clinical Epidemiology, 68(6), 627–636, <a href="https://doi.org/10.1016/j.jclinepi.2014.12.014" class="uri">https://doi.org/10.1016/j.jclinepi.2014.12.014</a>.</li>
+<li>D. A. Balota &amp; M. J. Yap (2011), <em>Moving beyond the mean in studies of mental chronometry: The power of response time distributional analyses</em>, Current Directions in Psychological Science, 20(3), 160–166, <a href="https://doi.org/10.1177/0963721411408885" class="uri">https://doi.org/10.1177/0963721411408885</a>.</li>
 <li>J. Fox &amp; G. Monette (1992), <em>Generalized collinearity diagnostics</em>, Journal of the American Statistical Association, 87(417), 178–183.</li>
 <li>S. B. Green (1991), <em>How many subjects does it take to do a regression analysis?</em>, Multivariate Behavioral Research, 26(3), 499–510, <a href="https://doi.org/10.1207/s15327906mbr2603_7" class="uri">https://doi.org/10.1207/s15327906mbr2603_7</a>.</li>
 <li>M. Gregorich, S. Strohmaier, D. Dunkler &amp; G. Heinze (2021), <em>Regression with highly correlated predictors: Variable omission is not the solution</em>, International Journal of Environmental Research and Public Health, 18(8), 4259, <a href="https://doi.org/10.3390/ijerph18084259" class="uri">https://doi.org/10.3390/ijerph18084259</a>.</li>
 <li>F. E. Harrell (2015), <em>Regression Modeling Strategies</em> (2nd ed.), Springer, <a href="https://doi.org/10.1007/978-3-319-19425-7" class="uri">https://doi.org/10.1007/978-3-319-19425-7</a>.</li>
 <li>A. Kalnins &amp; K. Praitis Hill (2025), <em>The VIF score. What is it good for? Absolutely nothing</em>, Organizational Research Methods, 28(1), 58–75, <a href="https://doi.org/10.1177/10944281231216381" class="uri">https://doi.org/10.1177/10944281231216381</a>.</li>
+<li>S. Lo &amp; S. Andrews (2015), <em>To transform or not to transform: Using generalized linear mixed models to analyse reaction time data</em>, Frontiers in Psychology, 6, 1171, <a href="https://doi.org/10.3389/fpsyg.2015.01171" class="uri">https://doi.org/10.3389/fpsyg.2015.01171</a>.</li>
 <li>M. B. Morrissey &amp; G. D. Ruxton (2018), <em>Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity</em>, Philosophy, Theory, and Practice in Biology, 10(3).</li>
 <li>R. M. O’Brien (2007), <em>A caution regarding rules of thumb for variance inflation factors</em>, Quality &amp; Quantity, 41(5), 673–690, <a href="https://doi.org/10.1007/s11135-006-9018-6" class="uri">https://doi.org/10.1007/s11135-006-9018-6</a>.</li>
 <li>R. D. Riley et al.&nbsp;(2019), <em>Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes</em>, Statistics in Medicine, 38(7), 1262–1275, <a href="https://doi.org/10.1002/sim.7993" class="uri">https://doi.org/10.1002/sim.7993</a>.</li>

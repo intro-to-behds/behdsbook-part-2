@@ -1316,8 +1316,8 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <h3 class="anchored" data-anchor-id="beyond-logistic-and-poisson-regression">Beyond logistic and Poisson regression</h3>
 <p>Logistic and Poisson regression are the two most widely used GLMs because binary and count outcomes are common in scientific applications. However, the GLM framework is more general:</p>
 <ul>
-<li><em>Negative binomial regression</em> handles count data for which the variability is larger than what is predicted by the Poisson model.</li>
-<li><em>Gamma regression</em> is useful for positive continuous outcomes such as reaction times or insurance claim sizes.</li>
+<li><em>Negative binomial regression</em> handles count data for which the variability is larger than what is predicted by the Poisson model. <!-- 16 Dec 2026 (Claude): pointer to sec-another-model added to the next item. --></li>
+<li><em>Gamma regression</em> is useful for positive continuous outcomes such as reaction times or insurance claim sizes (see <a href="assumptions-checks.html#sec-another-model" class="quarto-xref"><span>Section 28.4.4</span></a>, with an example on reaction times).</li>
 <li><em>Quasi-likelihood GLMs</em> allow modeling of mean–variance relationships without fully specifying a distribution. <!-- 23 Nov 2026 (Claude), Pass B: the next two items are new. --></li>
 <li><em>Ordinal regression</em>, for example with the <code>clm</code> function of the <strong>ordinal</strong> package, models ordered categories, such as the answers to a Likert item (<a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), without treating them as equally spaced numbers (see <a href="#sec-ordinal-regression" class="quarto-xref"><span>Section 31.3.4</span></a> above).</li>
 <li><em>Mixed-effects</em> (or <em>multilevel</em>) GLMs, for example with the <code>glmer</code> function of the <strong>lme4</strong> package, are needed when each participant contributes many trials, as in most behavioural experiments: the trials of the same participant are not independent, and the models above would underestimate the uncertainty.</li>

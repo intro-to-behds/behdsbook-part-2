@@ -665,15 +665,25 @@ A coefficient with a VIF of 10 and 500 people is estimated as precisely as one w
 
 ## When the assumptions fail {#sec-assumptions-fail}
 
-The checks of this chapter tell us when something is wrong. Each problem has its usual remedies:
+<!-- 16 Dec 2026 (Claude), at the instructor's request: "another model" made explicit. New: the paragraph on the five places a remedy can act, the table entries on other distributions, the subsection "Another model: link function and error distribution" (sec-another-model, with a Gamma GLM on the `spread` simulation and the ex-Gaussian, code not run), pointers from "Unequal spread" and "Non-normal residuals", two references. To review. -->
+
+The checks of this chapter tell us when something is wrong. What we can change depends on what went wrong, and a remedy can act on five different things:
+
+- the **predictors**: a curved term or an interaction, when the shape of the relation is wrong;
+- the **data**: a transformation of the outcome, such as its logarithm;
+- the **link function**: how the mean of the outcome depends on the predictors, for example directly (identity) or through its logarithm (log);
+- the **error distribution**: how the observations scatter around that mean, for example normal, Gamma, binomial or Poisson;
+- only the **standard errors**: robust standard errors, or models for repeated measures.
+
+`lm` is one particular choice: an identity link and normal errors. When the outcome does not fit it, transforming the data is not the only way out: we can move to *another model*, with the link and the error distribution that suit the outcome (@sec-another-model). The usual remedies for each problem:
 
 | Problem | What you see | What to do |
 |---------|--------------|------------|
-| curvature | a curve in the residuals | a curved term, a transformation |
-| unequal spread | a funnel | a transformation, robust standard errors |
-| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another model |
+| curvature | a curve in the residuals | a curved term, a transformation, another link function |
+| unequal spread | a funnel | a transformation, robust standard errors, an error distribution whose spread grows with the mean (Gamma) |
+| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another error distribution (Gamma, ex-Gaussian for reaction times) |
 | repeated measures | (the design) | averages per participant, mixed-effects models |
-| an outcome that is not a continuous number | 0/1, ordered answers, counts | generalized linear models |
+| an outcome the normal model does not suit | 0/1, ordered answers, counts, positive skewed times | generalized linear models and other error distributions |
 | harmful collinearity | wide confidence intervals, odd signs | more data, one score, a joint question |
 
 Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.
@@ -724,11 +734,58 @@ plot(fitted(fit_log), resid(fit_log), main = "log(RT): even",
      xlab = "fitted", ylab = "residual")
 ```
 
-The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (*Constant spread* above).
+The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternatives are to keep the model and use robust standard errors (*Constant spread* above), or to keep reaction times in milliseconds and use a model whose error distribution has a spread that grows with the mean (@sec-another-model).
 
 ### Non-normal residuals
 
-With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* above). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* above). With small samples, or a clearly skewed outcome, transform the outcome or use a model with another error distribution (@sec-another-model). As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+
+### Another model: link function and error distribution {#sec-another-model}
+
+A regression model makes two choices besides the predictors. The **link function** says how the mean of the outcome depends on the predictors; the **error distribution** says how the single observations scatter around that mean. `lm` uses the identity link (the mean *is* the linear combination of the predictors) and normal errors. Generalized linear models (@sec-generalized-linear-models) let us choose both, with the `family` argument of `glm`. The choice follows from what the outcome is:
+
+| Outcome | Error distribution | Usual link | In R |
+|---------|--------------------|------------|------|
+| continuous, roughly symmetric | normal | identity | `lm()` |
+| positive and right-skewed (reaction times, durations) | Gamma, inverse Gaussian | identity or log | `glm(family = Gamma(link = "identity"))` |
+| 0/1 (correct or not) | binomial | logit | `glm(family = binomial)`, @sec-glm |
+| counts (errors in a task) | Poisson, negative binomial | log | `glm(family = poisson)`, @sec-generalized-linear-models |
+| ordered answers (a Likert item) | ordinal | cumulative logit | `ordinal::clm()`, @sec-ordinal-regression |
+
+For the reaction times of *Unequal spread* above, the Gamma distribution fits what we saw: only positive values, a long right tail, and a spread that grows with the mean. With the identity link, the coefficient stays in milliseconds:
+
+```{r}
+fit_gamma <- glm(rt ~ condition, family = Gamma(link = "identity"), data = spread)
+```
+
+```{r}
+#| echo: false
+b_raw <- coef(summary(fit_raw))["condition", ]
+b_log <- coef(summary(fit_log))["condition", ]
+b_gam <- coef(summary(fit_gamma))["condition", ]
+```
+
+| Model | Slope of `condition` | SE | Meaning |
+|-------|---------------------:|---:|---------|
+| `lm(rt ~ condition)` | `r fmt(b_raw[1], 0)` | `r fmt(b_raw[2], 1)` | ms per condition; the SE assumes constant spread, which is false |
+| `lm(log(rt) ~ condition)` | `r fmt(b_log[1], 3)` | `r fmt(b_log[2], 3)` | on the log scale: each condition multiplies the typical (geometric mean) RT by `r fmt(exp(b_log[1]), 2)` |
+| `glm(rt ~ condition, family = Gamma(link = "identity"))` | `r fmt(b_gam[1], 0)` | `r fmt(b_gam[2], 1)` | ms per condition, with a spread that grows with the mean |
+
+The Gamma model keeps the scale of the question, milliseconds, and takes care of the funnel in its error distribution rather than in the data. Since the outcome is the same, the AIC of @sec-model-building can compare it with the normal model: `r fmt(AIC(fit_raw), 0)` for `lm`, `r fmt(AIC(fit_gamma), 0)` for the Gamma model, lower is better. Its residuals need checking too: `performance::check_model(fit_gamma)` works on `glm` objects as on `lm` ones.
+
+**Transform the data, or change the link?** The two are not the same. `lm(log(rt) ~ condition)` models the *mean of the log* reaction times, and its results are about log milliseconds. `glm(rt ~ condition, family = Gamma(link = "log"))` models the *log of the mean* reaction time: the effects are still multiplicative, but they are about reaction times, and the predictions come back in milliseconds. Lo and Andrews (2015) argue that, for reaction times, a model with a Gamma or inverse Gaussian distribution and an identity link usually answers the question better than a transformation, because the effects of interest are differences in milliseconds.
+
+**The ex-Gaussian distribution.** In cognitive psychology, the distribution of reaction times is often described as *ex-Gaussian*: a normal component, with mean $\mu$ and standard deviation $\sigma$, plus an exponential tail with mean $\tau$, made by the slow responses. A manipulation can move the whole distribution (a change in $\mu$) or only lengthen its tail (a change in $\tau$), and two conditions with the same mean can differ in both (Balota & Yap, 2011). The ex-Gaussian is not one of the distributions of `glm`, but *distributional* regression models can let the predictors act on $\mu$ and $\tau$ separately. With the **brms** package, for example (code not run here; these models are beyond this book):
+
+```{r}
+#| eval: false
+fit_exg <- brms::brm(brms::bf(rt ~ condition, beta ~ condition),
+                     family = brms::exgaussian(), data = spread)
+```
+
+In **brms**, `rt ~ condition` is the effect on the mean of the whole distribution ($\mu + \tau$), and `beta ~ condition` the effect on $\tau$, the tail.
+
+Whatever the model, choose the distribution from what the outcome is (reaction times, counts, answers on a scale), if possible before seeing the data, check the residuals of the new model, and report the change.
 
 ### Repeated measures
 
@@ -796,11 +853,13 @@ After fitting, every check has a plot, drawn either with `plot(fit)` and a few o
 ## Further reading
 
 - P. C. Austin & E. W. Steyerberg (2015), *The number of subjects per variable required in linear regression analyses*, Journal of Clinical Epidemiology, 68(6), 627–636, <https://doi.org/10.1016/j.jclinepi.2014.12.014>.
+- D. A. Balota & M. J. Yap (2011), *Moving beyond the mean in studies of mental chronometry: The power of response time distributional analyses*, Current Directions in Psychological Science, 20(3), 160–166, <https://doi.org/10.1177/0963721411408885>.
 - J. Fox & G. Monette (1992), *Generalized collinearity diagnostics*, Journal of the American Statistical Association, 87(417), 178–183.
 - S. B. Green (1991), *How many subjects does it take to do a regression analysis?*, Multivariate Behavioral Research, 26(3), 499–510, <https://doi.org/10.1207/s15327906mbr2603_7>.
 - M. Gregorich, S. Strohmaier, D. Dunkler & G. Heinze (2021), *Regression with highly correlated predictors: Variable omission is not the solution*, International Journal of Environmental Research and Public Health, 18(8), 4259, <https://doi.org/10.3390/ijerph18084259>.
 - F. E. Harrell (2015), *Regression Modeling Strategies* (2nd ed.), Springer, <https://doi.org/10.1007/978-3-319-19425-7>.
 - A. Kalnins & K. Praitis Hill (2025), *The VIF score. What is it good for? Absolutely nothing*, Organizational Research Methods, 28(1), 58–75, <https://doi.org/10.1177/10944281231216381>.
+- S. Lo & S. Andrews (2015), *To transform or not to transform: Using generalized linear mixed models to analyse reaction time data*, Frontiers in Psychology, 6, 1171, <https://doi.org/10.3389/fpsyg.2015.01171>.
 - M. B. Morrissey & G. D. Ruxton (2018), *Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity*, Philosophy, Theory, and Practice in Biology, 10(3).
 - R. M. O'Brien (2007), *A caution regarding rules of thumb for variance inflation factors*, Quality & Quantity, 41(5), 673–690, <https://doi.org/10.1007/s11135-006-9018-6>.
 - R. D. Riley et al. (2019), *Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes*, Statistics in Medicine, 38(7), 1262–1275, <https://doi.org/10.1002/sim.7993>.
