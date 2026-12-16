@@ -53,7 +53,7 @@ b_unadj <- coef(lm(engagement ~ consistency, data = engagement))[["consistency"]
 b_adj <- coef(lm(engagement ~ consistency + sex, data = engagement))[["consistency"]]
 ```
 
-In @sec-adjusting-confounder, the slope of consistency was `r fmt(b_unadj)` alone and `r fmt(b_adj)` taking sex into account. Is the second number "better"? The statistics cannot say: it depends on what the added variable *is*, which is a causal question. Any further variable Z that we consider adding to a model, a third one, but also a fourth, a fifth and so on, can play one of four roles in the relation between a predictor X and an outcome Y:
+In @sec-adjusting-confounder, the slope of consistency was `r fmt(b_unadj)` alone and `r fmt(b_adj)` taking sex into account. Is the second number "better"? The statistics cannot say: it depends on what the added variable *is*, which is a causal question. Any further variable Z that we consider adding to a model, a third one, but also a fourth, a fifth and so on, can play different roles in the relation between a predictor X and an outcome Y. Four common ones are:
 
 | Z is a… | Causal structure | Should we add it? |
 |---------|------------------|-------------------|
