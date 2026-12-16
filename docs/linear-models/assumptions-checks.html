@@ -1098,6 +1098,20 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 </section>
 <section id="sec-multicollinearity" class="level3">
 <h3 class="anchored" data-anchor-id="sec-multicollinearity">Multicollinearity</h3>
+<!-- 16 Dec 2026 (Claude), at the instructor's request: the section made clearer around one take-home (collinearity gives less precise estimates: larger standard errors, wider confidence intervals), following Vanhove's blog post (2019), now cited. New: the callout, the CI column of the table, make_usage(correlated), the simulation with uncorrelated predictors as a reference, the figure of confidence intervals, the mean width and coverage of the intervals. The data of `usage` (seed 2028) are unchanged. To review. -->
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Collinearity in one sentence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When predictors are strongly correlated, their coefficients are estimated <em>less precisely</em>: the standard errors are larger and the confidence intervals wider. The estimates are not wrong on average, and nothing in the model is broken: the wider intervals are the model’s honest report that the data cannot tell the predictors apart (Vanhove, 2019).</p>
+</div>
+</div>
 <p>When two predictors carry the same information, the model cannot tell their effects apart. In the extreme case, one predictor is an exact combination of others:</p>
 <div class="cell" data-layout-align="center">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
@@ -1110,14 +1124,15 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 </div>
 <p><code>total</code> adds nothing that <code>morning</code> and <code>evening</code> do not already say, and <code>lm</code> cannot estimate it: it gives <code>NA</code>. This is <em>perfect collinearity</em>. More common is <em>near</em> collinearity: two predictors that are strongly correlated, such as the minutes spent in an app each day and the number of sessions:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>make_usage <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>make_usage <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">correlated =</span> <span class="cn">TRUE</span>) {</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">minutes =</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">30</span>, <span class="dv">8</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">sessions =</span> <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.25</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.6</span>),</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">wellbeing =</span> <span class="dv">40</span> <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> sessions <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">3</span>))</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2028</span>)</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>usage <span class="ot">&lt;-</span> <span class="fu">make_usage</span>()</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>fit_both <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> usage)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">sessions =</span> <span class="cf">if</span> (correlated) <span class="dv">2</span> <span class="sc">+</span> <span class="fl">0.25</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="fl">0.6</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">else</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="fl">9.5</span>, <span class="fl">2.09</span>),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">wellbeing =</span> <span class="dv">40</span> <span class="sc">+</span> <span class="fl">0.15</span> <span class="sc">*</span> minutes <span class="sc">+</span> <span class="fl">0.6</span> <span class="sc">*</span> sessions <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="dv">0</span>, <span class="dv">3</span>))</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2028</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>usage <span class="ot">&lt;-</span> <span class="fu">make_usage</span>()</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>fit_both <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> usage)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The correlation between the two is 0.95.</p>
 <table class="caption-top table">
@@ -1126,6 +1141,7 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <th></th>
 <th style="text-align: right;">b</th>
 <th style="text-align: right;">SE</th>
+<th style="text-align: right;">95% CI</th>
 <th style="text-align: right;">p</th>
 </tr>
 </thead>
@@ -1134,56 +1150,92 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <td>minutes, alone</td>
 <td style="text-align: right;">0.23</td>
 <td style="text-align: right;">0.04</td>
+<td style="text-align: right;">[0.14, 0.32]</td>
 <td style="text-align: right;">&lt; 0.001</td>
 </tr>
 <tr class="even">
 <td>sessions, alone</td>
 <td style="text-align: right;">0.95</td>
 <td style="text-align: right;">0.18</td>
+<td style="text-align: right;">[0.60, 1.30]</td>
 <td style="text-align: right;">&lt; 0.001</td>
 </tr>
 <tr class="odd">
 <td>minutes, together</td>
 <td style="text-align: right;">0.07</td>
 <td style="text-align: right;">0.14</td>
+<td style="text-align: right;">[-0.22, 0.36]</td>
 <td style="text-align: right;">0.613</td>
 </tr>
 <tr class="even">
 <td>sessions, together</td>
 <td style="text-align: right;">0.67</td>
 <td style="text-align: right;">0.58</td>
+<td style="text-align: right;">[-0.50, 1.83]</td>
 <td style="text-align: right;">0.258</td>
 </tr>
 </tbody>
 </table>
-<p>Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p &lt; 0.001): the t and F tests of <a href="multiple-regression.html#sec-mr-t-and-f" class="quarto-xref"><span>Section 27.1.2</span></a> disagree. The data say that usage matters, but not which of the two measures.</p>
-<p><strong>Unbiased, but imprecise.</strong> Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:</p>
+<p>Each predictor alone is significant. Together, the standard errors grow a lot: for <code>minutes</code>, from 0.04 to 0.14, so its 95% confidence interval widens from [0.14, 0.32] to [-0.22, 0.36], which includes 0. Neither predictor is significant, while the model as a whole is (p &lt; 0.001): the t and F tests of <a href="multiple-regression.html#sec-mr-t-and-f" class="quarto-xref"><span>Section 27.1.2</span></a> disagree. The data say that usage matters, but not which of the two measures.</p>
+<p>The comparison in the table mixes two things, though: alone, each coefficient also absorbs the effect of the other predictor. To see what collinearity alone does, compare the same model in two populations that differ only in the correlation between the predictors. <code>make_usage(correlated = FALSE)</code> draws <code>sessions</code> with the same mean and spread, but independently of <code>minutes</code>; the true coefficients are the same, 0.15 and 0.6. For 500 samples of 60 users from each population, we keep the two estimates and the 95% confidence interval of <code>minutes</code>:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) {</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  co <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> <span class="fu">make_usage</span>()))</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">b_minutes =</span> co[[<span class="st">"minutes"</span>]], <span class="at">b_sessions =</span> co[[<span class="st">"sessions"</span>]])</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(est, <span class="fu">aes</span>(b_minutes, b_sessions)) <span class="sc">+</span></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fl">0.15</span>, <span class="at">y =</span> <span class="fl">0.6</span>, <span class="at">colour =</span> <span class="st">"red"</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>sim_usage <span class="ot">&lt;-</span> <span class="cf">function</span>(correlated) {</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map_dfr</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>, <span class="cf">function</span>(i) {</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> minutes <span class="sc">+</span> sessions, <span class="at">data =</span> <span class="fu">make_usage</span>(correlated))</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    ci <span class="ot">&lt;-</span> <span class="fu">confint</span>(fit)[<span class="st">"minutes"</span>, ]</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">sample =</span> i, <span class="at">b_minutes =</span> <span class="fu">coef</span>(fit)[[<span class="st">"minutes"</span>]],</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">b_sessions =</span> <span class="fu">coef</span>(fit)[[<span class="st">"sessions"</span>]],</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">lower =</span> ci[[<span class="dv">1</span>]], <span class="at">upper =</span> ci[[<span class="dv">2</span>]])</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="at">uncorrelated =</span> <span class="fu">sim_usage</span>(<span class="cn">FALSE</span>), <span class="at">correlated =</span> <span class="fu">sim_usage</span>(<span class="cn">TRUE</span>),</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>                 <span class="at">.id =</span> <span class="st">"predictors"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">predictors =</span> <span class="fu">factor</span>(predictors, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"uncorrelated"</span>, <span class="st">"correlated"</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>Unbiased, but imprecise.</strong> Each point is the pair of estimates from one sample:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(est, <span class="fu">aes</span>(b_minutes, b_sessions)) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fl">0.15</span>, <span class="at">y =</span> <span class="fl">0.6</span>, <span class="at">colour =</span> <span class="st">"red"</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> predictors)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="assumptions-checks_files/figure-html/mr-collinear-estimates-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+<p><img src="assumptions-checks_files/figure-html/mr-collinear-estimates-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:90.0%"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>The cloud of estimates is centred on the true values (the red cross): the estimates are <em>unbiased</em>, that is, right on average over many samples (see <em>Estimate properties</em> in <a href="../inference/estimates-confidence-intervals.html" class="quarto-xref"><span>Chapter 15</span></a>). But the cloud is wide, so any single sample can be far off, and when one estimate goes up the other goes down (<span class="math inline">\(r\)</span> = -0.95). The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.</p>
-<p><strong>The variance inflation factor (VIF).</strong> For each predictor, regress it on the other predictors: the VIF is <span class="math inline">\(1 / (1 - R^2_j)\)</span>, where <span class="math inline">\(R^2_j\)</span> is how much of predictor <span class="math inline">\(j\)</span> the others explain. The standard error of its coefficient is multiplied by <span class="math inline">\(\sqrt{\text{VIF}}\)</span> compared with uncorrelated predictors. By hand, and with <code>vif</code> of the <strong>car</strong> package:</p>
+<p>Both clouds are centred on the true values (the red cross): with or without collinearity, the estimates are <em>unbiased</em>, that is, right on average over many samples (see <em>Estimate properties</em> in <a href="../inference/estimates-confidence-intervals.html" class="quarto-xref"><span>Chapter 15</span></a>). What changes is the spread. With correlated predictors the cloud is much wider, so any single sample can be far off, and when one estimate goes up the other goes down (<span class="math inline">\(r\)</span> = -0.96).</p>
+<p><strong>Wider confidence intervals.</strong> The confidence intervals of each sample show the same thing. Here are those of <code>minutes</code> in the first 25 samples of each population, with the true value as a vertical line:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>r2_j <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(minutes <span class="sc">~</span> sessions, <span class="at">data =</span> usage))<span class="sc">$</span>r.squared</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> r2_j)</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 10.9</span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit_both)</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  minutes sessions </span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     10.9     10.9</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>est <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sample <span class="sc">&lt;=</span> <span class="dv">25</span>) <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">y =</span> sample, <span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper, <span class="at">x =</span> b_minutes)) <span class="sc">+</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.15</span>, <span class="at">colour =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(<span class="at">size =</span> <span class="fl">0.2</span>) <span class="sc">+</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> predictors) <span class="sc">+</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"estimate of minutes, with its 95% CI"</span>, <span class="at">y =</span> <span class="st">"sample"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="assumptions-checks_files/figure-html/mr-collinear-ci-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:90.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>On average, the interval is 0.20 wide with uncorrelated predictors and 0.70 with correlated ones, about 3.5 times wider. Both kinds of interval still do their job: they contain the true value in 94% and 95% of the samples, close to the promised 95%. The cost is power: the interval excludes 0 in 86% of the samples with uncorrelated predictors, but only in 14% with correlated ones.</p>
+<p>This is the take-home of the section. Collinearity is a <em>lack of information</em>: the data contain few users with many minutes and few sessions, or the reverse, so they say little about the effect of one predictor with the other held constant. The model output already reports it, with larger standard errors and wider confidence intervals, and those intervals are correct (Vanhove, 2019). A non-significant coefficient here does not mean that the predictor has no effect, only that these data cannot separate it from the other. The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.</p>
+<p><strong>The variance inflation factor (VIF).</strong> The VIF says how much wider. For each predictor, regress it on the other predictors: the VIF is <span class="math inline">\(1 / (1 - R^2_j)\)</span>, where <span class="math inline">\(R^2_j\)</span> is how much of predictor <span class="math inline">\(j\)</span> the others explain. The standard error of its coefficient, and so the width of its confidence interval, is multiplied by <span class="math inline">\(\sqrt{\text{VIF}}\)</span> compared with uncorrelated predictors. By hand, and with <code>vif</code> of the <strong>car</strong> package:</p>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>r2_j <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(minutes <span class="sc">~</span> sessions, <span class="at">data =</span> usage))<span class="sc">$</span>r.squared</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> r2_j)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 10.9</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit_both)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  minutes sessions </span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;     10.9     10.9</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Here the standard errors are multiplied by about 3.3. In <code>fit_real</code>, the model with consistency, error rate, sex and interface, the VIFs go from 1.3 to 1.4: no problem.</p>
 <p>The <strong>performance</strong> package gives the same VIFs, with an interval for each, in <code>performance::check_collinearity(fit_both)</code>; <code>check_model()</code> draws them as one of its panels.</p>
@@ -1225,7 +1277,7 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <li><strong>Dropping a predictor because of its VIF changes the question</strong>, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.</li>
 <li><strong>Factors and interactions</strong>: for a factor, read the generalised VIF that <code>car::vif</code> reports; interaction terms raise the VIF by construction (Fox &amp; Monette, 1992).</li>
 </ol>
-<p><strong>What to do instead.</strong> What to do depends on the question. For <em>explanation</em>, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure <em>the same construct twice</em> (two questionnaires of the same thing, <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), combine them into one score, decided before seeing the results. For <em>prediction</em>, there is nothing to fix.</p>
+<p><strong>What to do instead.</strong> Collinearity is not a disease that needs curing (Vanhove, 2019): the model has already taken it into account, in its standard errors. No statistical trick adds information that the data do not contain, and the usual “cures” (dropping a predictor, residualizing one on the other) answer a different question. What to do depends on the question. For <em>explanation</em>, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure <em>the same construct twice</em> (two questionnaires of the same thing, <a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), combine them into one score, decided before seeing the results. For <em>prediction</em>, there is nothing to fix.</p>
 </section>
 </section>
 <section id="sec-assumptions-fail" class="level2" data-number="28.4">
@@ -1281,17 +1333,17 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <section id="curvature" class="level3">
 <h3 class="anchored" data-anchor-id="curvature">Curvature</h3>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fit_line <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>fit_quad <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block <span class="sc">+</span> <span class="fu">I</span>(block<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> practice)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fit_line <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>fit_quad <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> block <span class="sc">+</span> <span class="fu">I</span>(block<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> practice)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>For the practice curve of <em>Linearity</em> above, a quadratic term, <code>I(block^2)</code>, bends the line; the residuals of the curved model show much less pattern:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice, <span class="at">col =</span> <span class="st">"grey50"</span>)</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>grid_b <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">block =</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">20</span>, <span class="at">by =</span> <span class="fl">0.2</span>))</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_line, grid_b), <span class="at">lty =</span> <span class="dv">2</span>)</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_quad, grid_b), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_quad, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(rt <span class="sc">~</span> block, <span class="at">data =</span> practice, <span class="at">col =</span> <span class="st">"grey50"</span>)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>grid_b <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">block =</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">20</span>, <span class="at">by =</span> <span class="fl">0.2</span>))</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_line, grid_b), <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(grid_b<span class="sc">$</span>block, <span class="fu">predict</span>(fit_quad, grid_b), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"steelblue"</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_quad, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1306,18 +1358,18 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <h3 class="anchored" data-anchor-id="unequal-spread">Unequal spread</h3>
 <p>Reaction times are often right-skewed, with a spread that grows with the mean. In this simulation, the spread is proportional to the mean of each of five conditions:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>spread <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">condition =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">each =</span> <span class="dv">40</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> (<span class="dv">300</span> <span class="sc">+</span> <span class="dv">250</span> <span class="sc">*</span> condition) <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.35</span>)))</span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>fit_raw <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>fit_log <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(rt) <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>spread <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">condition =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">each =</span> <span class="dv">40</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rt =</span> (<span class="dv">300</span> <span class="sc">+</span> <span class="dv">250</span> <span class="sc">*</span> condition) <span class="sc">*</span> <span class="fu">exp</span>(<span class="fu">rnorm</span>(<span class="dv">200</span>, <span class="at">sd =</span> <span class="fl">0.35</span>)))</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>fit_raw <span class="ot">&lt;-</span> <span class="fu">lm</span>(rt <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>fit_log <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(rt) <span class="sc">~</span> condition, <span class="at">data =</span> spread)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_raw), <span class="fu">resid</span>(fit_raw), <span class="at">main =</span> <span class="st">"RT: a funnel"</span>,</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_log), <span class="fu">resid</span>(fit_log), <span class="at">main =</span> <span class="st">"log(RT): even"</span>,</span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_raw), <span class="fu">resid</span>(fit_raw), <span class="at">main =</span> <span class="st">"RT: a funnel"</span>,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit_log), <span class="fu">resid</span>(fit_log), <span class="at">main =</span> <span class="st">"log(RT): even"</span>,</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"fitted"</span>, <span class="at">ylab =</span> <span class="st">"residual"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -1336,11 +1388,11 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <h3 class="anchored" data-anchor-id="repeated-measures">Repeated measures</h3>
 <p>Trials or measures of the same person are not independent, and ignoring it makes the confidence intervals too narrow (<em>Independence comes from the design</em> in <a href="#sec-checks-before-data" class="quarto-xref"><span>Section 28.1</span></a>). The simplest fix is to average the trials of each participant, and analyse one value per participant per condition with the paired tests and repeated-measures ANOVA of <a href="../basic-stats/comparing-two-groups.html" class="quarto-xref"><span>Chapter 18</span></a> and <a href="../basic-stats/anova.html" class="quarto-xref"><span>Chapter 19</span></a>. <em>Mixed-effects models</em> handle repeated measures directly: besides the usual coefficients, they estimate how much participants differ. With the <strong>lme4</strong> package, <code>(1 | user)</code> gives each user their own intercept. For the 30 users who each tried both apps (<em>Independence comes from the design</em>):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>fit_mixed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(engagement <span class="sc">~</span> app <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> user), <span class="at">data =</span> within_app)</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_mixed))</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    58.20      2.600    22.4</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; appnew          5.39      0.979     5.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>fit_mixed <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(engagement <span class="sc">~</span> app <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> user), <span class="at">data =</span> within_app)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(fit_mixed))</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;             Estimate Std. Error t value</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; (Intercept)    58.20      2.600    22.4</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; appnew          5.39      0.979     5.5</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>The estimate is the same as with <code>lm</code>, but the standard error, 0.98, is now close to that of the paired t-test, not to the much larger one of <code>lm</code>. Mixed-effects models are beyond this book; the generalized versions are mentioned in <em>Beyond logistic and Poisson regression</em> (<a href="glm.html" class="quarto-xref"><span>Chapter 31</span></a>).</p>
 </section>
@@ -1355,17 +1407,17 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 </ul>
 <p>Dropping a predictor because of its VIF is not a remedy: it changes the question. Control variables that are collinear only with each other do not widen the confidence interval of the coefficient you care about. For the joint question, compare the model with a model without the two predictors:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>fit_none <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> usage)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_none, fit_both)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: wellbeing ~ 1</span></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: wellbeing ~ minutes + sessions</span></span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df RSS Df Sum of Sq    F  Pr(&gt;F)    </span></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     59 716                              </span></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     57 474  2       242 14.6 7.8e-06 ***</span></span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
-<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fit_none <span class="ot">&lt;-</span> <span class="fu">lm</span>(wellbeing <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data =</span> usage)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit_none, fit_both)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Analysis of Variance Table</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 1: wellbeing ~ 1</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Model 2: wellbeing ~ minutes + sessions</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   Res.Df RSS Df Sum of Sq    F  Pr(&gt;F)    </span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 1     59 716                              </span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; 2     57 474  2       242 14.6 7.8e-06 ***</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; ---</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Separately, the two coefficients have p = 0.61 and p = 0.26; together, app use is clearly related to well-being. Which of the two measures matters, these data cannot tell.</p>
 <p>A low VIF does not mean the model is fine, either. If a relevant variable is missing from the model, correlated predictors can get inflated coefficients with opposite signs even with low VIFs, and leaving variables out lowers the VIFs (Kalnins &amp; Praitis Hill, 2025). Check that correlated predictors have the expected signs, test only simple, clear hypotheses about them, and think about what is missing from the model.</p>
@@ -1452,6 +1504,7 @@ Figure&nbsp;28.1: When each kind of check is made, and with which tool. The boxe
 <li>M. B. Morrissey &amp; G. D. Ruxton (2018), <em>Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity</em>, Philosophy, Theory, and Practice in Biology, 10(3).</li>
 <li>R. M. O’Brien (2007), <em>A caution regarding rules of thumb for variance inflation factors</em>, Quality &amp; Quantity, 41(5), 673–690, <a href="https://doi.org/10.1007/s11135-006-9018-6" class="uri">https://doi.org/10.1007/s11135-006-9018-6</a>.</li>
 <li>R. D. Riley et al.&nbsp;(2019), <em>Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes</em>, Statistics in Medicine, 38(7), 1262–1275, <a href="https://doi.org/10.1002/sim.7993" class="uri">https://doi.org/10.1002/sim.7993</a>.</li>
+<li>J. Vanhove (2019), <em>Collinearity isn’t a disease that needs curing</em>, blog post, <a href="https://janhove.github.io/posts/2019-09-11-collinearity/" class="uri">https://janhove.github.io/posts/2019-09-11-collinearity/</a>. A short, readable version of the paper below, with simulations like those of this section.</li>
 <li>J. Vanhove (2021), <em>Collinearity isn’t a disease that needs curing</em>, Meta-Psychology, 5, <a href="https://doi.org/10.15626/MP.2020.2548" class="uri">https://doi.org/10.15626/MP.2020.2548</a>.</li>
 </ul>
 </section>

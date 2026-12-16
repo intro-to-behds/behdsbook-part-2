@@ -499,6 +499,13 @@ The ticks on the axes show that the user is within the range of each predictor. 
 
 ### Multicollinearity {#sec-multicollinearity}
 
+<!-- 16 Dec 2026 (Claude), at the instructor's request: the section made clearer around one take-home (collinearity gives less precise estimates: larger standard errors, wider confidence intervals), following Vanhove's blog post (2019), now cited. New: the callout, the CI column of the table, make_usage(correlated), the simulation with uncorrelated predictors as a reference, the figure of confidence intervals, the mean width and coverage of the intervals. The data of `usage` (seed 2028) are unchanged. To review. -->
+
+:::{.callout-tip}
+## Collinearity in one sentence
+When predictors are strongly correlated, their coefficients are estimated *less precisely*: the standard errors are larger and the confidence intervals wider. The estimates are not wrong on average, and nothing in the model is broken: the wider intervals are the model's honest report that the data cannot tell the predictors apart (Vanhove, 2019).
+:::
+
 When two predictors carry the same information, the model cannot tell their effects apart. In the extreme case, one predictor is an exact combination of others:
 
 ```{r}
@@ -512,9 +519,10 @@ coef(lm(wellbeing ~ morning + evening + total, data = daily))
 `total` adds nothing that `morning` and `evening` do not already say, and `lm` cannot estimate it: it gives `NA`. This is *perfect collinearity*. More common is *near* collinearity: two predictors that are strongly correlated, such as the minutes spent in an app each day and the number of sessions:
 
 ```{r}
-make_usage <- function() {
+make_usage <- function(correlated = TRUE) {
   tibble(minutes = rnorm(60, 30, 8)) |>
-    mutate(sessions = 2 + 0.25 * minutes + rnorm(60, 0, 0.6),
+    mutate(sessions = if (correlated) 2 + 0.25 * minutes + rnorm(60, 0, 0.6)
+                      else rnorm(60, 9.5, 2.09),
            wellbeing = 40 + 0.15 * minutes + 0.6 * sessions + rnorm(60, 0, 3))
 }
 set.seed(2028)
@@ -530,37 +538,93 @@ c_both <- coef(summary(fit_both))
 f_both <- summary(fit_both)$fstatistic
 p_model_both <- pf(f_both[1], f_both[2], f_both[3], lower.tail = FALSE)
 p_txt <- function(p) sub("= ", "", fmt_p(p))
+ci_min <- confint(lm(wellbeing ~ minutes, data = usage))
+ci_ses <- confint(lm(wellbeing ~ sessions, data = usage))
+ci_both <- confint(fit_both)
+ci_txt <- function(ci) paste0("[", fmt(ci[1], 2), ", ", fmt(ci[2], 2), "]")
 ```
 
 The correlation between the two is `r fmt(cor(usage$minutes, usage$sessions), 2)`.
 
-| | b | SE | p |
-|---|---:|---:|---:|
-| minutes, alone | `r fmt(c_min[2, 1], 2)` | `r fmt(c_min[2, 2], 2)` | `r p_txt(c_min[2, 4])` |
-| sessions, alone | `r fmt(c_ses[2, 1], 2)` | `r fmt(c_ses[2, 2], 2)` | `r p_txt(c_ses[2, 4])` |
-| minutes, together | `r fmt(c_both[2, 1], 2)` | `r fmt(c_both[2, 2], 2)` | `r p_txt(c_both[2, 4])` |
-| sessions, together | `r fmt(c_both[3, 1], 2)` | `r fmt(c_both[3, 2], 2)` | `r p_txt(c_both[3, 4])` |
+| | b | SE | 95% CI | p |
+|---|---:|---:|---:|---:|
+| minutes, alone | `r fmt(c_min[2, 1], 2)` | `r fmt(c_min[2, 2], 2)` | `r ci_txt(ci_min[2, ])` | `r p_txt(c_min[2, 4])` |
+| sessions, alone | `r fmt(c_ses[2, 1], 2)` | `r fmt(c_ses[2, 2], 2)` | `r ci_txt(ci_ses[2, ])` | `r p_txt(c_ses[2, 4])` |
+| minutes, together | `r fmt(c_both[2, 1], 2)` | `r fmt(c_both[2, 2], 2)` | `r ci_txt(ci_both[2, ])` | `r p_txt(c_both[2, 4])` |
+| sessions, together | `r fmt(c_both[3, 1], 2)` | `r fmt(c_both[3, 2], 2)` | `r ci_txt(ci_both[3, ])` | `r p_txt(c_both[3, 4])` |
 
-Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p `r fmt_p(p_model_both)`): the t and F tests of @sec-mr-t-and-f disagree. The data say that usage matters, but not which of the two measures.
+Each predictor alone is significant. Together, the standard errors grow a lot: for `minutes`, from `r fmt(c_min[2, 2], 2)` to `r fmt(c_both[2, 2], 2)`, so its 95% confidence interval widens from `r ci_txt(ci_min[2, ])` to `r ci_txt(ci_both[2, ])`, which includes 0. Neither predictor is significant, while the model as a whole is (p `r fmt_p(p_model_both)`): the t and F tests of @sec-mr-t-and-f disagree. The data say that usage matters, but not which of the two measures.
 
-**Unbiased, but imprecise.** Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:
+The comparison in the table mixes two things, though: alone, each coefficient also absorbs the effect of the other predictor. To see what collinearity alone does, compare the same model in two populations that differ only in the correlation between the predictors. `make_usage(correlated = FALSE)` draws `sessions` with the same mean and spread, but independently of `minutes`; the true coefficients are the same, 0.15 and 0.6. For 500 samples of 60 users from each population, we keep the two estimates and the 95% confidence interval of `minutes`:
+
+```{r}
+sim_usage <- function(correlated) {
+  map_dfr(1:500, function(i) {
+    fit <- lm(wellbeing ~ minutes + sessions, data = make_usage(correlated))
+    ci <- confint(fit)["minutes", ]
+    tibble(sample = i, b_minutes = coef(fit)[["minutes"]],
+           b_sessions = coef(fit)[["sessions"]],
+           lower = ci[[1]], upper = ci[[2]])
+  })
+}
+set.seed(2026)
+est <- bind_rows(uncorrelated = sim_usage(FALSE), correlated = sim_usage(TRUE),
+                 .id = "predictors") |>
+  mutate(predictors = factor(predictors, levels = c("uncorrelated", "correlated")))
+```
+
+```{r}
+#| echo: false
+est_sum <- est |>
+  group_by(predictors) |>
+  summarise(width = mean(upper - lower),
+            coverage = mean(lower < 0.15 & upper > 0.15),
+            above0 = mean(lower > 0),
+            r_est = cor(b_minutes, b_sessions))
+w_unc <- est_sum$width[est_sum$predictors == "uncorrelated"]
+w_cor <- est_sum$width[est_sum$predictors == "correlated"]
+cov_unc <- est_sum$coverage[est_sum$predictors == "uncorrelated"]
+cov_cor <- est_sum$coverage[est_sum$predictors == "correlated"]
+a0_unc <- est_sum$above0[est_sum$predictors == "uncorrelated"]
+a0_cor <- est_sum$above0[est_sum$predictors == "correlated"]
+r_cor <- est_sum$r_est[est_sum$predictors == "correlated"]
+```
+
+**Unbiased, but imprecise.** Each point is the pair of estimates from one sample:
 
 ```{r mr-collinear-estimates}
 #| fig-height: 3.5
-#| fig-width: 4.5
-set.seed(2026)
-est <- map_dfr(1:500, function(i) {
-  co <- coef(lm(wellbeing ~ minutes + sessions, data = make_usage()))
-  tibble(b_minutes = co[["minutes"]], b_sessions = co[["sessions"]])
-})
+#| fig-width: 8
+#| out-width: 90%
 ggplot(est, aes(b_minutes, b_sessions)) +
   geom_point(alpha = 0.3) +
-  annotate("point", x = 0.15, y = 0.6, colour = "red", size = 4, shape = 4, stroke = 1.5)
+  annotate("point", x = 0.15, y = 0.6, colour = "red", size = 4, shape = 4, stroke = 1.5) +
+  facet_wrap(~ predictors)
 ```
 
-The cloud of estimates is centred on the true values (the red cross): the estimates are *unbiased*, that is, right on average over many samples (see *Estimate properties* in @sec-estimates-and-ci). But the cloud is wide, so any single sample can be far off, and when one estimate goes up the other goes down ($r$ = `r fmt(cor(est$b_minutes, est$b_sessions), 2)`). The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.
+Both clouds are centred on the true values (the red cross): with or without collinearity, the estimates are *unbiased*, that is, right on average over many samples (see *Estimate properties* in @sec-estimates-and-ci). What changes is the spread. With correlated predictors the cloud is much wider, so any single sample can be far off, and when one estimate goes up the other goes down ($r$ = `r fmt(r_cor, 2)`).
 
-**The variance inflation factor (VIF).** For each predictor, regress it on the other predictors: the VIF is $1 / (1 - R^2_j)$, where $R^2_j$ is how much of predictor $j$ the others explain. The standard error of its coefficient is multiplied by $\sqrt{\text{VIF}}$ compared with uncorrelated predictors. By hand, and with `vif` of the **car** package:
+**Wider confidence intervals.** The confidence intervals of each sample show the same thing. Here are those of `minutes` in the first 25 samples of each population, with the true value as a vertical line:
+
+```{r mr-collinear-ci}
+#| fig-height: 3.5
+#| fig-width: 8
+#| out-width: 90%
+est |>
+  filter(sample <= 25) |>
+  ggplot(aes(y = sample, xmin = lower, xmax = upper, x = b_minutes)) +
+  geom_vline(xintercept = 0.15, colour = "red") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_pointrange(size = 0.2) +
+  facet_wrap(~ predictors) +
+  labs(x = "estimate of minutes, with its 95% CI", y = "sample")
+```
+
+On average, the interval is `r fmt(w_unc, 2)` wide with uncorrelated predictors and `r fmt(w_cor, 2)` with correlated ones, about `r fmt(w_cor / w_unc, 1)` times wider. Both kinds of interval still do their job: they contain the true value in `r round(100 * cov_unc)`% and `r round(100 * cov_cor)`% of the samples, close to the promised 95%. The cost is power: the interval excludes 0 in `r round(100 * a0_unc)`% of the samples with uncorrelated predictors, but only in `r round(100 * a0_cor)`% with correlated ones.
+
+This is the take-home of the section. Collinearity is a *lack of information*: the data contain few users with many minutes and few sessions, or the reverse, so they say little about the effect of one predictor with the other held constant. The model output already reports it, with larger standard errors and wider confidence intervals, and those intervals are correct (Vanhove, 2019). A non-significant coefficient here does not mean that the predictor has no effect, only that these data cannot separate it from the other. The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.
+
+**The variance inflation factor (VIF).** The VIF says how much wider. For each predictor, regress it on the other predictors: the VIF is $1 / (1 - R^2_j)$, where $R^2_j$ is how much of predictor $j$ the others explain. The standard error of its coefficient, and so the width of its confidence interval, is multiplied by $\sqrt{\text{VIF}}$ compared with uncorrelated predictors. By hand, and with `vif` of the **car** package:
 
 ```{r}
 r2_j <- summary(lm(minutes ~ sessions, data = usage))$r.squared
@@ -597,7 +661,7 @@ A coefficient with a VIF of 10 and 500 people is estimated as precisely as one w
 3. **Dropping a predictor because of its VIF changes the question**, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.
 4. **Factors and interactions**: for a factor, read the generalised VIF that `car::vif` reports; interaction terms raise the VIF by construction (Fox & Monette, 1992).
 
-**What to do instead.** What to do depends on the question. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
+**What to do instead.** Collinearity is not a disease that needs curing (Vanhove, 2019): the model has already taken it into account, in its standard errors. No statistical trick adds information that the data do not contain, and the usual "cures" (dropping a predictor, residualizing one on the other) answer a different question. What to do depends on the question. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
 
 ## When the assumptions fail {#sec-assumptions-fail}
 
@@ -740,6 +804,7 @@ After fitting, every check has a plot, drawn either with `plot(fit)` and a few o
 - M. B. Morrissey & G. D. Ruxton (2018), *Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity*, Philosophy, Theory, and Practice in Biology, 10(3).
 - R. M. O'Brien (2007), *A caution regarding rules of thumb for variance inflation factors*, Quality & Quantity, 41(5), 673–690, <https://doi.org/10.1007/s11135-006-9018-6>.
 - R. D. Riley et al. (2019), *Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes*, Statistics in Medicine, 38(7), 1262–1275, <https://doi.org/10.1002/sim.7993>.
+- J. Vanhove (2019), *Collinearity isn't a disease that needs curing*, blog post, <https://janhove.github.io/posts/2019-09-11-collinearity/>. A short, readable version of the paper below, with simulations like those of this section.
 - J. Vanhove (2021), *Collinearity isn't a disease that needs curing*, Meta-Psychology, 5, <https://doi.org/10.15626/MP.2020.2548>.
 
 ## Exercises
