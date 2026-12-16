@@ -391,26 +391,34 @@ ci_a <- confint(fit_sleep)["app", ]
 
 **Mistake 3: fishing among many predictors.** With $k$ candidate predictors, none of them real, the chance that at least one is significant at the 5% level is $1 - 0.95^k$: `r round(100 * (1 - 0.95^10))`% with 10 candidates, `r round(100 * (1 - 0.95^20))`% with 20. Stepwise selection automates the fishing (see *Why not stepwise selection*).
 
-**Mistake 4: two predictors that say the same thing.** Two questionnaires measuring the same construct, entered together:
+<!-- 16 Dec 2026 (Claude), at the instructor's request: Mistake 4 was "two predictors that say the same thing" (multicollinearity, still in @sec-multicollinearity); it is now "focusing only on p-values to interpret", as in deck 12-05. Simulation seed 2036. -->
+**Mistake 4: focusing only on p-values to interpret.** A p-value mixes two things: the size of the effect and the size of the sample. Consider two simulated studies of the same app, with well-being measured on a scale with a standard deviation of 10: a large study with a tiny effect, and a small study with a larger one.
 
 ```{r}
-set.seed(2026)
-anxiety <- rnorm(60)
-quest <- tibble(q1 = anxiety + rnorm(60, sd = 0.25),
-                q2 = anxiety + rnorm(60, sd = 0.25),
-                y = 0.5 * anxiety + rnorm(60))
+set.seed(2036)
+one_study <- function(n, effect) {
+  d <- tibble(app = rep(0:1, each = n),
+              wellbeing = 50 + effect * app + rnorm(2 * n, 0, 10))
+  lm(wellbeing ~ app, data = d)
+}
+study_large <- one_study(2000, 1.5)   # 2,000 per group
+study_small <- one_study(20, 6)       # 20 per group
 ```
 
 ```{r}
 #| echo: false
-c_q1 <- coef(summary(lm(y ~ q1, data = quest)))
-fit_q12 <- lm(y ~ q1 + q2, data = quest)
-c_q12 <- coef(summary(fit_q12))
-f_q12 <- summary(fit_q12)$fstatistic
-p_q12 <- pf(f_q12[1], f_q12[2], f_q12[3], lower.tail = FALSE)
+cl <- coef(summary(study_large))["app", ]
+cs <- coef(summary(study_small))["app", ]
+ci_l <- confint(study_large)["app", ]
+ci_s <- confint(study_small)["app", ]
 ```
 
-The two correlate `r fmt(cor(quest$q1, quest$q2), 2)`. Alone, questionnaire 1 has a coefficient of `r fmt(c_q1[2, 1], 2)` (p `r fmt_p(c_q1[2, 4])`); together, the coefficients are `r fmt(c_q12[2, 1], 2)` (p `r fmt_p(c_q12[2, 4])`) and `r fmt(c_q12[3, 1], 2)` (p `r fmt_p(c_q12[3, 4])`), while the model as a whole has p `r fmt_p(p_q12)`. This is the multicollinearity of @sec-multicollinearity: choose one measure, or combine them into one score, decided before seeing the results.
+| Study | Per group | Effect of the app | 95% CI | p |
+|-------|----------:|------------------:|--------|---|
+| large | 2,000 | `r fmt(cl[1])` | `r fmt(ci_l[1])` to `r fmt(ci_l[2])` | `r p_txt(cl[4])` |
+| small | 20 | `r fmt(cs[1])` | `r fmt(ci_s[1])` to `r fmt(ci_s[2])` | `r p_txt(cs[4])` |
+
+Read only the p-values, and the large study "found an effect" while the small one "found none". Read the estimates, and the picture turns around. The "significant" effect is about a tenth of a standard deviation, possibly too small to matter. The "not significant" one is compatible both with no effect and with a large one: the study is too small to tell, which is not the same as showing that the app does nothing. Report the estimate with its confidence interval, and ask whether its size matters in practice (@sec-effect-size).
 
 **Mistake 5: reading main effects with an interaction.** In `lm(engagement ~ ui_version * sex)`, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (@sec-emmeans).
 
