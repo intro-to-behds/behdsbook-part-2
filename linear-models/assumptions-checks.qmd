@@ -499,6 +499,13 @@ The ticks on the axes show that the user is within the range of each predictor. 
 
 ### Multicollinearity {#sec-multicollinearity}
 
+<!-- 16 Dec 2026 (Claude), at the instructor's request: the section made clearer around one take-home (collinearity gives less precise estimates: larger standard errors, wider confidence intervals), following Vanhove's blog post (2019), now cited. New: the callout, the CI column of the table, make_usage(correlated), the simulation with uncorrelated predictors as a reference, the figure of confidence intervals, the mean width and coverage of the intervals. The data of `usage` (seed 2028) are unchanged. To review. -->
+
+:::{.callout-tip}
+## Collinearity in one sentence
+When predictors are strongly correlated, their coefficients are estimated *less precisely*: the standard errors are larger and the confidence intervals wider. The estimates are not wrong on average, and nothing in the model is broken: the wider intervals are the model's honest report that the data cannot tell the predictors apart (Vanhove, 2019).
+:::
+
 When two predictors carry the same information, the model cannot tell their effects apart. In the extreme case, one predictor is an exact combination of others:
 
 ```{r}
@@ -512,9 +519,10 @@ coef(lm(wellbeing ~ morning + evening + total, data = daily))
 `total` adds nothing that `morning` and `evening` do not already say, and `lm` cannot estimate it: it gives `NA`. This is *perfect collinearity*. More common is *near* collinearity: two predictors that are strongly correlated, such as the minutes spent in an app each day and the number of sessions:
 
 ```{r}
-make_usage <- function() {
+make_usage <- function(correlated = TRUE) {
   tibble(minutes = rnorm(60, 30, 8)) |>
-    mutate(sessions = 2 + 0.25 * minutes + rnorm(60, 0, 0.6),
+    mutate(sessions = if (correlated) 2 + 0.25 * minutes + rnorm(60, 0, 0.6)
+                      else rnorm(60, 9.5, 2.09),
            wellbeing = 40 + 0.15 * minutes + 0.6 * sessions + rnorm(60, 0, 3))
 }
 set.seed(2028)
@@ -530,37 +538,93 @@ c_both <- coef(summary(fit_both))
 f_both <- summary(fit_both)$fstatistic
 p_model_both <- pf(f_both[1], f_both[2], f_both[3], lower.tail = FALSE)
 p_txt <- function(p) sub("= ", "", fmt_p(p))
+ci_min <- confint(lm(wellbeing ~ minutes, data = usage))
+ci_ses <- confint(lm(wellbeing ~ sessions, data = usage))
+ci_both <- confint(fit_both)
+ci_txt <- function(ci) paste0("[", fmt(ci[1], 2), ", ", fmt(ci[2], 2), "]")
 ```
 
 The correlation between the two is `r fmt(cor(usage$minutes, usage$sessions), 2)`.
 
-| | b | SE | p |
-|---|---:|---:|---:|
-| minutes, alone | `r fmt(c_min[2, 1], 2)` | `r fmt(c_min[2, 2], 2)` | `r p_txt(c_min[2, 4])` |
-| sessions, alone | `r fmt(c_ses[2, 1], 2)` | `r fmt(c_ses[2, 2], 2)` | `r p_txt(c_ses[2, 4])` |
-| minutes, together | `r fmt(c_both[2, 1], 2)` | `r fmt(c_both[2, 2], 2)` | `r p_txt(c_both[2, 4])` |
-| sessions, together | `r fmt(c_both[3, 1], 2)` | `r fmt(c_both[3, 2], 2)` | `r p_txt(c_both[3, 4])` |
+| | b | SE | 95% CI | p |
+|---|---:|---:|---:|---:|
+| minutes, alone | `r fmt(c_min[2, 1], 2)` | `r fmt(c_min[2, 2], 2)` | `r ci_txt(ci_min[2, ])` | `r p_txt(c_min[2, 4])` |
+| sessions, alone | `r fmt(c_ses[2, 1], 2)` | `r fmt(c_ses[2, 2], 2)` | `r ci_txt(ci_ses[2, ])` | `r p_txt(c_ses[2, 4])` |
+| minutes, together | `r fmt(c_both[2, 1], 2)` | `r fmt(c_both[2, 2], 2)` | `r ci_txt(ci_both[2, ])` | `r p_txt(c_both[2, 4])` |
+| sessions, together | `r fmt(c_both[3, 1], 2)` | `r fmt(c_both[3, 2], 2)` | `r ci_txt(ci_both[3, ])` | `r p_txt(c_both[3, 4])` |
 
-Each predictor alone is significant. Together, the standard errors grow a lot, and neither is significant, while the model as a whole is (p `r fmt_p(p_model_both)`): the t and F tests of @sec-mr-t-and-f disagree. The data say that usage matters, but not which of the two measures.
+Each predictor alone is significant. Together, the standard errors grow a lot: for `minutes`, from `r fmt(c_min[2, 2], 2)` to `r fmt(c_both[2, 2], 2)`, so its 95% confidence interval widens from `r ci_txt(ci_min[2, ])` to `r ci_txt(ci_both[2, ])`, which includes 0. Neither predictor is significant, while the model as a whole is (p `r fmt_p(p_model_both)`): the t and F tests of @sec-mr-t-and-f disagree. The data say that usage matters, but not which of the two measures.
 
-**Unbiased, but imprecise.** Collinearity does not make the estimates wrong on average. Drawing 500 samples of 60 users from the same population:
+The comparison in the table mixes two things, though: alone, each coefficient also absorbs the effect of the other predictor. To see what collinearity alone does, compare the same model in two populations that differ only in the correlation between the predictors. `make_usage(correlated = FALSE)` draws `sessions` with the same mean and spread, but independently of `minutes`; the true coefficients are the same, 0.15 and 0.6. For 500 samples of 60 users from each population, we keep the two estimates and the 95% confidence interval of `minutes`:
+
+```{r}
+sim_usage <- function(correlated) {
+  map_dfr(1:500, function(i) {
+    fit <- lm(wellbeing ~ minutes + sessions, data = make_usage(correlated))
+    ci <- confint(fit)["minutes", ]
+    tibble(sample = i, b_minutes = coef(fit)[["minutes"]],
+           b_sessions = coef(fit)[["sessions"]],
+           lower = ci[[1]], upper = ci[[2]])
+  })
+}
+set.seed(2026)
+est <- bind_rows(uncorrelated = sim_usage(FALSE), correlated = sim_usage(TRUE),
+                 .id = "predictors") |>
+  mutate(predictors = factor(predictors, levels = c("uncorrelated", "correlated")))
+```
+
+```{r}
+#| echo: false
+est_sum <- est |>
+  group_by(predictors) |>
+  summarise(width = mean(upper - lower),
+            coverage = mean(lower < 0.15 & upper > 0.15),
+            above0 = mean(lower > 0),
+            r_est = cor(b_minutes, b_sessions))
+w_unc <- est_sum$width[est_sum$predictors == "uncorrelated"]
+w_cor <- est_sum$width[est_sum$predictors == "correlated"]
+cov_unc <- est_sum$coverage[est_sum$predictors == "uncorrelated"]
+cov_cor <- est_sum$coverage[est_sum$predictors == "correlated"]
+a0_unc <- est_sum$above0[est_sum$predictors == "uncorrelated"]
+a0_cor <- est_sum$above0[est_sum$predictors == "correlated"]
+r_cor <- est_sum$r_est[est_sum$predictors == "correlated"]
+```
+
+**Unbiased, but imprecise.** Each point is the pair of estimates from one sample:
 
 ```{r mr-collinear-estimates}
 #| fig-height: 3.5
-#| fig-width: 4.5
-set.seed(2026)
-est <- map_dfr(1:500, function(i) {
-  co <- coef(lm(wellbeing ~ minutes + sessions, data = make_usage()))
-  tibble(b_minutes = co[["minutes"]], b_sessions = co[["sessions"]])
-})
+#| fig-width: 8
+#| out-width: 90%
 ggplot(est, aes(b_minutes, b_sessions)) +
   geom_point(alpha = 0.3) +
-  annotate("point", x = 0.15, y = 0.6, colour = "red", size = 4, shape = 4, stroke = 1.5)
+  annotate("point", x = 0.15, y = 0.6, colour = "red", size = 4, shape = 4, stroke = 1.5) +
+  facet_wrap(~ predictors)
 ```
 
-The cloud of estimates is centred on the true values (the red cross): the estimates are *unbiased*, that is, right on average over many samples (see *Estimate properties* in @sec-estimates-and-ci). But the cloud is wide, so any single sample can be far off, and when one estimate goes up the other goes down ($r$ = `r fmt(cor(est$b_minutes, est$b_sessions), 2)`). The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.
+Both clouds are centred on the true values (the red cross): with or without collinearity, the estimates are *unbiased*, that is, right on average over many samples (see *Estimate properties* in @sec-estimates-and-ci). What changes is the spread. With correlated predictors the cloud is much wider, so any single sample can be far off, and when one estimate goes up the other goes down ($r$ = `r fmt(r_cor, 2)`).
 
-**The variance inflation factor (VIF).** For each predictor, regress it on the other predictors: the VIF is $1 / (1 - R^2_j)$, where $R^2_j$ is how much of predictor $j$ the others explain. The standard error of its coefficient is multiplied by $\sqrt{\text{VIF}}$ compared with uncorrelated predictors. By hand, and with `vif` of the **car** package:
+**Wider confidence intervals.** The confidence intervals of each sample show the same thing. Here are those of `minutes` in the first 25 samples of each population, with the true value as a vertical line:
+
+```{r mr-collinear-ci}
+#| fig-height: 3.5
+#| fig-width: 8
+#| out-width: 90%
+est |>
+  filter(sample <= 25) |>
+  ggplot(aes(y = sample, xmin = lower, xmax = upper, x = b_minutes)) +
+  geom_vline(xintercept = 0.15, colour = "red") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_pointrange(size = 0.2) +
+  facet_wrap(~ predictors) +
+  labs(x = "estimate of minutes, with its 95% CI", y = "sample")
+```
+
+On average, the interval is `r fmt(w_unc, 2)` wide with uncorrelated predictors and `r fmt(w_cor, 2)` with correlated ones, about `r fmt(w_cor / w_unc, 1)` times wider. Both kinds of interval still do their job: they contain the true value in `r round(100 * cov_unc)`% and `r round(100 * cov_cor)`% of the samples, close to the promised 95%. The cost is power: the interval excludes 0 in `r round(100 * a0_unc)`% of the samples with uncorrelated predictors, but only in `r round(100 * a0_cor)`% with correlated ones.
+
+This is the take-home of the section. Collinearity is a *lack of information*: the data contain few users with many minutes and few sessions, or the reverse, so they say little about the effect of one predictor with the other held constant. The model output already reports it, with larger standard errors and wider confidence intervals, and those intervals are correct (Vanhove, 2019). A non-significant coefficient here does not mean that the predictor has no effect, only that these data cannot separate it from the other. The predictions do not suffer: collinearity matters for interpreting single coefficients, not for predicting. And the estimates are unbiased only if the model includes what it should.
+
+**The variance inflation factor (VIF).** The VIF says how much wider. For each predictor, regress it on the other predictors: the VIF is $1 / (1 - R^2_j)$, where $R^2_j$ is how much of predictor $j$ the others explain. The standard error of its coefficient, and so the width of its confidence interval, is multiplied by $\sqrt{\text{VIF}}$ compared with uncorrelated predictors. By hand, and with `vif` of the **car** package:
 
 ```{r}
 r2_j <- summary(lm(minutes ~ sessions, data = usage))$r.squared
@@ -597,19 +661,29 @@ A coefficient with a VIF of 10 and 500 people is estimated as precisely as one w
 3. **Dropping a predictor because of its VIF changes the question**, and can bring back the confounding it removed (Vanhove, 2021; Gregorich et al., 2021). A high VIF is never a reason to drop a confounder.
 4. **Factors and interactions**: for a factor, read the generalised VIF that `car::vif` reports; interaction terms raise the VIF by construction (Fox & Monette, 1992).
 
-**What to do instead.** What to do depends on the question. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
+**What to do instead.** Collinearity is not a disease that needs curing (Vanhove, 2019): the model has already taken it into account, in its standard errors. No statistical trick adds information that the data do not contain, and the usual "cures" (dropping a predictor, residualizing one on the other) answer a different question. What to do depends on the question. For *explanation*, keep the variables the question needs, report the wider confidence intervals, and, if possible, collect more data. If two predictors measure *the same construct twice* (two questionnaires of the same thing, @sec-measurement), combine them into one score, decided before seeing the results. For *prediction*, there is nothing to fix.
 
 ## When the assumptions fail {#sec-assumptions-fail}
 
-The checks of this chapter tell us when something is wrong. Each problem has its usual remedies:
+<!-- 16 Dec 2026 (Claude), at the instructor's request: "another model" made explicit. New: the paragraph on the five places a remedy can act, the table entries on other distributions, the subsection "Another model: link function and error distribution" (sec-another-model, with a Gamma GLM on the `spread` simulation and the ex-Gaussian, code not run), pointers from "Unequal spread" and "Non-normal residuals", two references. To review. -->
+
+The checks of this chapter tell us when something is wrong. What we can change depends on what went wrong, and a remedy can act on five different things:
+
+- the **predictors**: a curved term or an interaction, when the shape of the relation is wrong;
+- the **data**: a transformation of the outcome, such as its logarithm;
+- the **link function**: how the mean of the outcome depends on the predictors, for example directly (identity) or through its logarithm (log);
+- the **error distribution**: how the observations scatter around that mean, for example normal, Gamma, binomial or Poisson;
+- only the **standard errors**: robust standard errors, or models for repeated measures.
+
+`lm` is one particular choice: an identity link and normal errors. When the outcome does not fit it, transforming the data is not the only way out: we can move to *another model*, with the link and the error distribution that suit the outcome (@sec-another-model). The usual remedies for each problem:
 
 | Problem | What you see | What to do |
 |---------|--------------|------------|
-| curvature | a curve in the residuals | a curved term, a transformation |
-| unequal spread | a funnel | a transformation, robust standard errors |
-| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another model |
+| curvature | a curve in the residuals | a curved term, a transformation, another link function |
+| unequal spread | a funnel | a transformation, robust standard errors, an error distribution whose spread grows with the mean (Gamma) |
+| non-normal residuals | a bent QQ plot | often nothing; or a transformation, or another error distribution (Gamma, ex-Gaussian for reaction times) |
 | repeated measures | (the design) | averages per participant, mixed-effects models |
-| an outcome that is not a continuous number | 0/1, ordered answers, counts | generalized linear models |
+| an outcome the normal model does not suit | 0/1, ordered answers, counts, positive skewed times | generalized linear models and other error distributions |
 | harmful collinearity | wide confidence intervals, odd signs | more data, one score, a joint question |
 
 Change the model, not the data, and never drop points or switch models silently: report what you checked and what you changed.
@@ -660,11 +734,58 @@ plot(fitted(fit_log), resid(fit_log), main = "log(RT): even",
      xlab = "fitted", ylab = "residual")
 ```
 
-The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternative is to keep the model and use robust standard errors (*Constant spread* above).
+The logarithm of the outcome makes the spread even; the coefficients are then differences on the log scale, roughly proportional changes. The alternatives are to keep the model and use robust standard errors (*Constant spread* above), or to keep reaction times in milliseconds and use a model whose error distribution has a spread that grows with the mean (@sec-another-model).
 
 ### Non-normal residuals
 
-With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* above). With small samples, or a clearly skewed outcome, transform the outcome or use a model made for it. As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+With large samples, non-normal residuals rarely matter for the coefficients and their confidence intervals (*Normality of the residuals* above). With small samples, or a clearly skewed outcome, transform the outcome or use a model with another error distribution (@sec-another-model). As always, check the residuals, not the outcome, and look at the QQ plot rather than at a normality test.
+
+### Another model: link function and error distribution {#sec-another-model}
+
+A regression model makes two choices besides the predictors. The **link function** says how the mean of the outcome depends on the predictors; the **error distribution** says how the single observations scatter around that mean. `lm` uses the identity link (the mean *is* the linear combination of the predictors) and normal errors. Generalized linear models (@sec-generalized-linear-models) let us choose both, with the `family` argument of `glm`. The choice follows from what the outcome is:
+
+| Outcome | Error distribution | Usual link | In R |
+|---------|--------------------|------------|------|
+| continuous, roughly symmetric | normal | identity | `lm()` |
+| positive and right-skewed (reaction times, durations) | Gamma, inverse Gaussian | identity or log | `glm(family = Gamma(link = "identity"))` |
+| 0/1 (correct or not) | binomial | logit | `glm(family = binomial)`, @sec-glm |
+| counts (errors in a task) | Poisson, negative binomial | log | `glm(family = poisson)`, @sec-generalized-linear-models |
+| ordered answers (a Likert item) | ordinal | cumulative logit | `ordinal::clm()`, @sec-ordinal-regression |
+
+For the reaction times of *Unequal spread* above, the Gamma distribution fits what we saw: only positive values, a long right tail, and a spread that grows with the mean. With the identity link, the coefficient stays in milliseconds:
+
+```{r}
+fit_gamma <- glm(rt ~ condition, family = Gamma(link = "identity"), data = spread)
+```
+
+```{r}
+#| echo: false
+b_raw <- coef(summary(fit_raw))["condition", ]
+b_log <- coef(summary(fit_log))["condition", ]
+b_gam <- coef(summary(fit_gamma))["condition", ]
+```
+
+| Model | Slope of `condition` | SE | Meaning |
+|-------|---------------------:|---:|---------|
+| `lm(rt ~ condition)` | `r fmt(b_raw[1], 0)` | `r fmt(b_raw[2], 1)` | ms per condition; the SE assumes constant spread, which is false |
+| `lm(log(rt) ~ condition)` | `r fmt(b_log[1], 3)` | `r fmt(b_log[2], 3)` | on the log scale: each condition multiplies the typical (geometric mean) RT by `r fmt(exp(b_log[1]), 2)` |
+| `glm(rt ~ condition, family = Gamma(link = "identity"))` | `r fmt(b_gam[1], 0)` | `r fmt(b_gam[2], 1)` | ms per condition, with a spread that grows with the mean |
+
+The Gamma model keeps the scale of the question, milliseconds, and takes care of the funnel in its error distribution rather than in the data. Since the outcome is the same, the AIC of @sec-model-building can compare it with the normal model: `r fmt(AIC(fit_raw), 0)` for `lm`, `r fmt(AIC(fit_gamma), 0)` for the Gamma model, lower is better. Its residuals need checking too: `performance::check_model(fit_gamma)` works on `glm` objects as on `lm` ones.
+
+**Transform the data, or change the link?** The two are not the same. `lm(log(rt) ~ condition)` models the *mean of the log* reaction times, and its results are about log milliseconds. `glm(rt ~ condition, family = Gamma(link = "log"))` models the *log of the mean* reaction time: the effects are still multiplicative, but they are about reaction times, and the predictions come back in milliseconds. Lo and Andrews (2015) argue that, for reaction times, a model with a Gamma or inverse Gaussian distribution and an identity link usually answers the question better than a transformation, because the effects of interest are differences in milliseconds.
+
+**The ex-Gaussian distribution.** In cognitive psychology, the distribution of reaction times is often described as *ex-Gaussian*: a normal component, with mean $\mu$ and standard deviation $\sigma$, plus an exponential tail with mean $\tau$, made by the slow responses. A manipulation can move the whole distribution (a change in $\mu$) or only lengthen its tail (a change in $\tau$), and two conditions with the same mean can differ in both (Balota & Yap, 2011). The ex-Gaussian is not one of the distributions of `glm`, but *distributional* regression models can let the predictors act on $\mu$ and $\tau$ separately. With the **brms** package, for example (code not run here; these models are beyond this book):
+
+```{r}
+#| eval: false
+fit_exg <- brms::brm(brms::bf(rt ~ condition, beta ~ condition),
+                     family = brms::exgaussian(), data = spread)
+```
+
+In **brms**, `rt ~ condition` is the effect on the mean of the whole distribution ($\mu + \tau$), and `beta ~ condition` the effect on $\tau$, the tail.
+
+Whatever the model, choose the distribution from what the outcome is (reaction times, counts, answers on a scale), if possible before seeing the data, check the residuals of the new model, and report the change.
 
 ### Repeated measures
 
@@ -732,14 +853,17 @@ After fitting, every check has a plot, drawn either with `plot(fit)` and a few o
 ## Further reading
 
 - P. C. Austin & E. W. Steyerberg (2015), *The number of subjects per variable required in linear regression analyses*, Journal of Clinical Epidemiology, 68(6), 627–636, <https://doi.org/10.1016/j.jclinepi.2014.12.014>.
+- D. A. Balota & M. J. Yap (2011), *Moving beyond the mean in studies of mental chronometry: The power of response time distributional analyses*, Current Directions in Psychological Science, 20(3), 160–166, <https://doi.org/10.1177/0963721411408885>.
 - J. Fox & G. Monette (1992), *Generalized collinearity diagnostics*, Journal of the American Statistical Association, 87(417), 178–183.
 - S. B. Green (1991), *How many subjects does it take to do a regression analysis?*, Multivariate Behavioral Research, 26(3), 499–510, <https://doi.org/10.1207/s15327906mbr2603_7>.
 - M. Gregorich, S. Strohmaier, D. Dunkler & G. Heinze (2021), *Regression with highly correlated predictors: Variable omission is not the solution*, International Journal of Environmental Research and Public Health, 18(8), 4259, <https://doi.org/10.3390/ijerph18084259>.
 - F. E. Harrell (2015), *Regression Modeling Strategies* (2nd ed.), Springer, <https://doi.org/10.1007/978-3-319-19425-7>.
 - A. Kalnins & K. Praitis Hill (2025), *The VIF score. What is it good for? Absolutely nothing*, Organizational Research Methods, 28(1), 58–75, <https://doi.org/10.1177/10944281231216381>.
+- S. Lo & S. Andrews (2015), *To transform or not to transform: Using generalized linear mixed models to analyse reaction time data*, Frontiers in Psychology, 6, 1171, <https://doi.org/10.3389/fpsyg.2015.01171>.
 - M. B. Morrissey & G. D. Ruxton (2018), *Multiple regression is not multiple regressions: The meaning of multiple regression and the non-problem of collinearity*, Philosophy, Theory, and Practice in Biology, 10(3).
 - R. M. O'Brien (2007), *A caution regarding rules of thumb for variance inflation factors*, Quality & Quantity, 41(5), 673–690, <https://doi.org/10.1007/s11135-006-9018-6>.
 - R. D. Riley et al. (2019), *Minimum sample size for developing a multivariable prediction model: Part I – Continuous outcomes*, Statistics in Medicine, 38(7), 1262–1275, <https://doi.org/10.1002/sim.7993>.
+- J. Vanhove (2019), *Collinearity isn't a disease that needs curing*, blog post, <https://janhove.github.io/posts/2019-09-11-collinearity/>. A short, readable version of the paper below, with simulations like those of this section.
 - J. Vanhove (2021), *Collinearity isn't a disease that needs curing*, Meta-Psychology, 5, <https://doi.org/10.15626/MP.2020.2548>.
 
 ## Exercises
