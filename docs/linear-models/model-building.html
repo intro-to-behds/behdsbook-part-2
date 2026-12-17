@@ -1080,15 +1080,46 @@ R^2_\text{adj} = 1 - (1 - R^2)\,\frac{n - 1}{n - k - 1},
 </table>
 <p><strong>Mistake 2: reading every coefficient as an effect.</strong> In <code>lm(wellbeing ~ app + age + sex + education)</code>, only the coefficient of <code>app</code> answers the question. The others are adjustments, not findings: the model was not built to estimate them, and the variables that would be confounders for <em>their</em> effects are not in it. Reading them as effects is called the “table 2 fallacy” (Lewer et al., 2025).</p>
 <p><strong>Mistake 3: fishing among many predictors.</strong> With <span class="math inline">\(k\)</span> candidate predictors, none of them real, the chance that at least one is significant at the 5% level is <span class="math inline">\(1 - 0.95^k\)</span>: 40% with 10 candidates, 64% with 20. Stepwise selection automates the fishing (see <em>Why not stepwise selection</em>).</p>
-<p><strong>Mistake 4: two predictors that say the same thing.</strong> Two questionnaires measuring the same construct, entered together:</p>
+<!-- 16 Dec 2026 (Claude), at the instructor's request: Mistake 4 was "two predictors that say the same thing" (multicollinearity, still in @sec-multicollinearity); it is now "focusing only on p-values to interpret", as in deck 12-05. Simulation seed 2036. -->
+<p><strong>Mistake 4: focusing only on p-values to interpret.</strong> A p-value mixes two things: the size of the effect and the size of the sample. Consider two simulated studies of the same app, with well-being measured on a scale with a standard deviation of 10: a large study with a tiny effect, and a small study with a larger one.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>anxiety <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">60</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>quest <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">q1 =</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> <span class="fl">0.25</span>),</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">q2 =</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>, <span class="at">sd =</span> <span class="fl">0.25</span>),</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> <span class="fl">0.5</span> <span class="sc">*</span> anxiety <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">60</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2036</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>one_study <span class="ot">&lt;-</span> <span class="cf">function</span>(n, effect) {</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">app =</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each =</span> n),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">wellbeing =</span> <span class="dv">50</span> <span class="sc">+</span> effect <span class="sc">*</span> app <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="dv">0</span>, <span class="dv">10</span>))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lm</span>(wellbeing <span class="sc">~</span> app, <span class="at">data =</span> d)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>study_large <span class="ot">&lt;-</span> <span class="fu">one_study</span>(<span class="dv">2000</span>, <span class="fl">1.5</span>)   <span class="co"># 2,000 per group</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>study_small <span class="ot">&lt;-</span> <span class="fu">one_study</span>(<span class="dv">20</span>, <span class="dv">6</span>)       <span class="co"># 20 per group</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The two correlate 0.94. Alone, questionnaire 1 has a coefficient of 0.56 (p &lt; 0.001); together, the coefficients are 0.53 (p = 0.184) and 0.04 (p = 0.923), while the model as a whole has p &lt; 0.001. This is the multicollinearity of <a href="assumptions-checks.html#sec-multicollinearity" class="quarto-xref"><span>Section 28.3.5</span></a>: choose one measure, or combine them into one score, decided before seeing the results.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Study</th>
+<th style="text-align: right;">Per group</th>
+<th style="text-align: right;">Effect of the app</th>
+<th>95% CI</th>
+<th>p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>large</td>
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">1.2</td>
+<td>0.6 to 1.8</td>
+<td>&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td>small</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">4.9</td>
+<td>-0.6 to 10.4</td>
+<td>0.078</td>
+</tr>
+</tbody>
+</table>
+<p>Read only the p-values, and the large study “found an effect” while the small one “found none”. Read the estimates, and the picture turns around. The “significant” effect is about a tenth of a standard deviation, possibly too small to matter. The “not significant” one is compatible both with no effect and with a large one: the study is too small to tell, which is not the same as showing that the app does nothing. Report the estimate with its confidence interval, and ask whether its size matters in practice (<a href="../basic-stats/effect-size.html" class="quarto-xref"><span>Chapter 22</span></a>).</p>
 <p><strong>Mistake 5: reading main effects with an interaction.</strong> In <code>lm(engagement ~ ui_version * sex)</code>, the coefficient of the redesign is its effect for the reference group, women, only. Ask for the effect at each level of the other factor (<a href="multiple-regression.html#sec-emmeans" class="quarto-xref"><span>Section 27.5</span></a>).</p>
 <p><strong>Mistake 6: predicting outside the data.</strong> A line is estimated where there are data; outside that range, it is a guess. The intercept of a model, the prediction at 0 for every predictor, is often such a guess (see <em>Going beyond the range of the data</em> in <a href="../interpretation/results-to-conclusions.html#sec-several-predictors" class="quarto-xref"><span>Section 32.4</span></a>).</p>
 <p><strong>Mistake 7: forgetting the diagnostics.</strong> A small p-value is not a model that fits: one user out of 31 can make a “result” (<a href="linear-model-framework.html#sec-first-checks" class="quarto-xref"><span>Section 26.4</span></a>).</p>
