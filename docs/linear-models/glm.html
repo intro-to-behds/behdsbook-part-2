@@ -537,6 +537,7 @@ window.Quarto = {
   <li><a href="#poisson-regression-example-errors-in-a-proofreading-task" id="toc-poisson-regression-example-errors-in-a-proofreading-task" class="nav-link" data-scroll-target="#poisson-regression-example-errors-in-a-proofreading-task">Poisson regression example: Errors in a proofreading task</a></li>
   <li><a href="#sec-ordinal-regression" id="toc-sec-ordinal-regression" class="nav-link" data-scroll-target="#sec-ordinal-regression">Ordinal regression: a Likert item</a></li>
   <li><a href="#beyond-logistic-and-poisson-regression" id="toc-beyond-logistic-and-poisson-regression" class="nav-link" data-scroll-target="#beyond-logistic-and-poisson-regression">Beyond logistic and Poisson regression</a></li>
+  <li><a href="#sec-glm-checks" id="toc-sec-glm-checks" class="nav-link" data-scroll-target="#sec-glm-checks">Checking a GLM</a></li>
   </ul></li>
   <li><a href="#large-samples-small-p-values" id="toc-large-samples-small-p-values" class="nav-link" data-scroll-target="#large-samples-small-p-values"><span class="header-section-number">31.4</span> Large samples, small p-values</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">31.5</span> Exercises</a></li>
@@ -1322,7 +1323,19 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <li><em>Ordinal regression</em>, for example with the <code>clm</code> function of the <strong>ordinal</strong> package, models ordered categories, such as the answers to a Likert item (<a href="../behav/measurement.html" class="quarto-xref"><span>Chapter 1</span></a>), without treating them as equally spaced numbers (see <a href="#sec-ordinal-regression" class="quarto-xref"><span>Section 31.3.4</span></a> above).</li>
 <li><em>Mixed-effects</em> (or <em>multilevel</em>) GLMs, for example with the <code>glmer</code> function of the <strong>lme4</strong> package, are needed when each participant contributes many trials, as in most behavioural experiments: the trials of the same participant are not independent, and the models above would underestimate the uncertainty.</li>
 </ul>
-<p>In practice, GLMs require careful model checking. Diagnostic plots and residual analysis are especially important here because, unlike ordinary least squares, we are explicitly assuming a particular outcome distribution.</p>
+</section>
+<section id="sec-glm-checks" class="level3">
+<h3 class="anchored" data-anchor-id="sec-glm-checks">Checking a GLM</h3>
+<!-- 17 Dec 2026 (Claude), at the instructor's request: short subsection on checking GLMs (performance, DHARMa), replacing one generic sentence. Panels of check_model() verified with performance 0.19.0. Code not run (DHARMa is not in renv). To review. -->
+<p>A GLM has assumptions too, starting with the outcome distribution we chose. But the residual plots of <a href="assumptions-checks.html" class="quarto-xref"><span>Chapter 28</span></a> cannot be read in the same way: with a 0/1 or a count outcome the residuals form stripes, and they are not expected to be normal or to have a constant spread, even when the model is right. Two packages help:</p>
+<ul>
+<li><code>check_model()</code> of the <strong>performance</strong> package (<a href="assumptions-checks.html#sec-check-model" class="quarto-xref"><span>Section 28.2.6</span></a>) works on <code>glm</code> objects as well, and adapts its panels to the family: binned residuals for a logistic regression, a check of overdispersion for a Poisson one. See <a href="https://easystats.github.io/performance/" class="uri">https://easystats.github.io/performance/</a>.</li>
+<li>The <strong>DHARMa</strong> package simulates new outcomes from the fitted model and turns the residuals into values that, if the model is right, are uniform between 0 and 1, whatever the family. Then they can be checked with the usual plots. Its vignette is a practical guide: <a href="https://cran.r-project.org/web/packages/DHARMa/vignettes/DHARMa.html" class="uri">https://cran.r-project.org/web/packages/DHARMa/vignettes/DHARMa.html</a>.</li>
+</ul>
+<div class="cell" data-layout-align="center">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>performance<span class="sc">::</span><span class="fu">check_model</span>(fit)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(DHARMa<span class="sc">::</span><span class="fu">simulateResiduals</span>(fit))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
 <p>To go further, consult the recommended readings listed at the end of the chapter. They cover link functions, likelihood theory, diagnostics, and extensions in much greater detail.</p>
 </section>
 </section>
@@ -1331,9 +1344,9 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <p>As mentioned earlier, reporting only p-values is not always a useful way to report the results of data analysis. In scientific journals, some studies seem to overemphasize p-values. Some of these studies have large sample sizes and report impressively small p-values. Yet by looking closely at the results, we realize that the odds ratios are quite modest: barely bigger than 1. In this case, the difference may not be <em>practically significant</em> or <em>scientifically significant</em>.</p>
 <p>Note that the relationship between the odds ratio and the p-value is not one-to-one; it depends on the sample size. Therefore, a very small p-value does not necessarily mean a very large odds ratio. Observe what happens to the p-value if we multiply our two-by-two table by 10, which does not change the odds ratio:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>ox10 <span class="ot">&lt;-</span> o <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">men =</span> men<span class="sc">*</span><span class="dv">10</span>, <span class="at">women =</span> women<span class="sc">*</span><span class="dv">10</span>)</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">chisq.test</span>(o)<span class="sc">$</span>p.value, <span class="fu">chisq.test</span>(ox10)<span class="sc">$</span>p.value)</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 5.16e-03 3.60e-19</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>ox10 <span class="ot">&lt;-</span> o <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">men =</span> men<span class="sc">*</span><span class="dv">10</span>, <span class="at">women =</span> women<span class="sc">*</span><span class="dv">10</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">chisq.test</span>(o)<span class="sc">$</span>p.value, <span class="fu">chisq.test</span>(ox10)<span class="sc">$</span>p.value)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; [1] 5.16e-03 3.60e-19</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="exercises" class="level2" data-number="31.5">
@@ -1355,8 +1368,8 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 <p>9. Use <code>emmeans(fit, ~ image_type, type = "response")</code> on the model of exercise 8 to estimate the probability of a correct answer for photos and for illustrations. Is accuracy above the 50% expected by guessing for both types of image?</p>
 <p>10. Fit a logistic regression model with <code>correct</code> as the outcome and <code>image_type</code> and <code>time_pressure</code> as the predictors:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">+</span> time_pressure, <span class="at">family =</span> binomial, <span class="at">data =</span> real_or_ai)</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">+</span> time_pressure, <span class="at">family =</span> binomial, <span class="at">data =</span> real_or_ai)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Interpret the sign of the coefficient for <code>time_pressure</code>.</li>
@@ -1365,9 +1378,9 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 </ol>
 <p>11. Fit a model with an interaction term:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>fit_interaction <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">*</span> time_pressure, <span class="at">family =</span> binomial,</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">data =</span> real_or_ai)</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_interaction)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>fit_interaction <span class="ot">&lt;-</span> <span class="fu">glm</span>(correct <span class="sc">~</span> image_type <span class="sc">*</span> time_pressure, <span class="at">family =</span> binomial,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">data =</span> real_or_ai)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_interaction)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Does the effect of time pressure vary by image type?</li>
@@ -1376,14 +1389,14 @@ g\left(\mathrm{E}[Y_i]\right) = \beta_0 + \sum_{j=1}^J \beta_j x_{ij}
 </ol>
 <p>12. Recreate the <code>proofreading</code> data with the code in <em>Poisson regression example</em> above. Recall the Poisson regression model:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(errors <span class="sc">~</span> display, <span class="at">family =</span> poisson, <span class="at">data =</span> proofreading)</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_glm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>fit_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(errors <span class="sc">~</span> display, <span class="at">family =</span> poisson, <span class="at">data =</span> proofreading)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_glm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Fit a linear regression model to the log-transformed counts (we have to add 0.5 because some counts are 0):</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>proofreading<span class="sc">$</span>log_errors <span class="ot">&lt;-</span> <span class="fu">log</span>(proofreading<span class="sc">$</span>errors <span class="sc">+</span> <span class="fl">0.5</span>)</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_errors <span class="sc">~</span> display, <span class="at">data =</span> proofreading)</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_lm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>proofreading<span class="sc">$</span>log_errors <span class="ot">&lt;-</span> <span class="fu">log</span>(proofreading<span class="sc">$</span>errors <span class="sc">+</span> <span class="fl">0.5</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(log_errors <span class="sc">~</span> display, <span class="at">data =</span> proofreading)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_lm)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Compare the estimated display effects from <code>fit_glm</code> and <code>fit_lm</code>.</li>
@@ -1405,11 +1418,11 @@ r_i = \frac{y_i - \hat{\mu}_i}{\sqrt{\hat{\mu}_i}}.
 <p>These residuals are scaled so that they are approximately centered at 0 with variance 1, which makes them useful for diagnostic plots.</p>
 <p>You can plot Pearson residuals in R using:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_glm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_glm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>To compare this to fitting a linear model to log-transformed counts:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_lm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_lm, <span class="at">which =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <ol type="a">
 <li>Which model appears to better describe the data?</li>
